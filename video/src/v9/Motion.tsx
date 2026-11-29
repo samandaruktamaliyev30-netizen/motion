@@ -8,9 +8,6 @@ import { LOW } from "./timeline";
 // Apple-style motion (same family as "Sadoqat"): clear glass, thin white frame, system tints, blur-in springs.
 const BLUE = "#0A84FF";
 const RED = "#FF453A";
-const ORANGE = "#FF9F0A";
-const GREEN = "#30D158";
-const PURPLE = "#BF5AF2";
 const YELLOW = "#FFD60A";
 const INK = "#111317";
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
@@ -31,7 +28,7 @@ export const Title: React.FC<{ dur: number }> = ({ dur }) => {
   const word: React.CSSProperties = { fontFamily: INTER, fontWeight: 900, letterSpacing: -1.5, lineHeight: 1, whiteSpace: "nowrap" };
   const block = (bg: string): React.CSSProperties => ({ position: "relative", overflow: "hidden", background: bg, borderRadius: 14, padding: "14px 30px 18px", boxShadow: "0 16px 36px rgba(0,0,0,0.45)" });
   return (
-    <div style={{ position: "absolute", top: LOW - 60, left: 0, right: 0, display: "flex", flexDirection: "column", alignItems: "center", gap: 10, transform: "rotate(-2deg)" }}>
+    <div style={{ position: "absolute", top: LOW + 40, left: 0, right: 0, display: "flex", flexDirection: "column", alignItems: "center", gap: 10, transform: "rotate(-2deg)" }}>
       <div style={{ ...block("#FFFFFF"), transform: `translateX(${(1 - a) * -700 - o1 * 900}px)`, filter: `blur(${o1 * 12}px)`, opacity: 1 - o1 * 0.8 }}>
         <div style={{ ...word, fontSize: 82, color: INK, transform: `translateY(${(1 - t1) * 110}%)` }}>KIM BILAN BIZNES</div>
         <div style={{ position: "absolute", top: 0, bottom: 0, left: `${shine}%`, width: "18%", background: "linear-gradient(90deg, transparent, rgba(255,255,255,0.7), transparent)", transform: "skewX(-20deg)", mixBlendMode: "overlay" }} />
@@ -81,7 +78,7 @@ const FactorIcon: React.FC<{ n: number }> = ({ n }) => {
     </Ico>
   );
 };
-const TINT = [RED, ORANGE, BLUE, PURPLE, GREEN];
+const TINT = [BLUE, BLUE, BLUE, BLUE, BLUE]; // one colour for all five (user: no rainbow)
 
 export const Factor: React.FC<{ dur: number; n: number; label: string; top?: number; children?: React.ReactNode }> = ({ dur, n, label, top = LOW - 30, children }) => {
   const f = useCurrentFrame();
@@ -133,7 +130,7 @@ export const TwoFaces: React.FC<{ a: number; b: number }> = ({ a, b }) => (
   <div style={{ display: "flex", gap: 16 }}>
     <Appear delay={a}>
       <div style={{ ...glass(999), display: "flex", alignItems: "center", gap: 12, padding: "12px 26px 12px 14px" }}>
-        <div style={{ width: 48, height: 48, borderRadius: 24, background: GREEN, display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <div style={{ width: 48, height: 48, borderRadius: 24, background: BLUE, display: "flex", alignItems: "center", justifyContent: "center" }}>
           <Ico size={30} w={2.4}><path d="M4 16l5-5 4 4 7-7" /><path d="M15 8h5v5" /></Ico>
         </div>
         <span style={T(36, 700)}>{N("Muvaffaqiyatda")}</span>
@@ -141,7 +138,7 @@ export const TwoFaces: React.FC<{ a: number; b: number }> = ({ a, b }) => (
     </Appear>
     <Appear delay={b}>
       <div style={{ ...glass(999), display: "flex", alignItems: "center", gap: 12, padding: "12px 26px 12px 14px" }}>
-        <div style={{ width: 48, height: 48, borderRadius: 24, background: RED, display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <div style={{ width: 48, height: 48, borderRadius: 24, background: BLUE, display: "flex", alignItems: "center", justifyContent: "center" }}>
           <Ico size={30} w={2.4}><path d="M4 8l5 5 4-4 7 7" /><path d="M15 16h5v-5" /></Ico>
         </div>
         <span style={T(36, 700)}>{N("Qiyinchilikda")}</span>
