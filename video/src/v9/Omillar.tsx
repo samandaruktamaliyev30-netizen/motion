@@ -71,7 +71,7 @@ const BRollClip: React.FC<{ src: string; trim: number; dur: number; t: Trans; la
     <AbsoluteFill style={{ overflow: "hidden" }}>
       <DirBlur id={id} sx={sx} sy={sy} />
       <AbsoluteFill style={{ transform: `${tf} scale(${push * (1 + out * 0.4)})`, filter: `${BGRADE} blur(${blur + out * 14}px)${filterUrl}`, opacity: 1 - out }}>
-        <Video src={staticFile(src)} trimBefore={trim} muted style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+        <Video src={staticFile(src)} trimBefore={trim} muted objectFit="cover" style={{ width: "100%", height: "100%" }} />
       </AbsoluteFill>
     </AbsoluteFill>
   );
