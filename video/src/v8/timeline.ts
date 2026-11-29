@@ -1,6 +1,5 @@
 // "Sadoqat" — source footage/v8/kadr/main.mp4 (Bobodost, dark suit, 50 s, 4K).
-// public/v8/raw.mp4 = 4K light 1.12x crop (x 232..2160, rows 0..3428, speaker centred) + face clean-up,
-// scaled to 1080x1920. Pauses between sentences are cut (CLIPS).
+// public/v8/raw.mp4 = full 4K frame (nothing cut off) + face clean-up (shine/redness), scaled to 1080x1920. Pauses between sentences are cut (CLIPS).
 export const FPS = 30;
 
 const KEEP: [number, number][] = [
@@ -31,9 +30,9 @@ export const at = (sec: number): number => {
   return DURATION;
 };
 
-// Speaker: face centre (570, 780), chin ≈ 930. Text & motion sit on the chest, below the chin.
-export const FACE = { cx: 570, cy: 780 };
-export const LOW = 1090;
+// Speaker (full frame): face centre (630, 680), chin ≈ 820. Text & motion sit on the chest, below the chin.
+export const FACE = { cx: 630, cy: 680 };
+export const LOW = 960;
 
 const r = (a: number, b: number) => ({ from: at(a), to: at(b) });
 
@@ -68,5 +67,5 @@ const SHOTS_SRC: [number, number, number, number][] = [
 ];
 export const SHOTS: [number, number, number, number][] = SHOTS_SRC.map(([a, b, s0, s1]) => [at(a), at(b), s0, s1]);
 
-// Music (LoVibe): the beat comes in 10.9 s into the track — delay it so it lands on "Sadoqat 3 narsada…".
-export const MUSIC_DELAY = Math.max(0, at(11.76) - Math.round(10.9 * FPS));
+// Music: ICEGERGERT — "Aktrisa" (chorus section, prepared in public/v8/music.wav), starts with the video.
+export const MUSIC_DELAY = 0;

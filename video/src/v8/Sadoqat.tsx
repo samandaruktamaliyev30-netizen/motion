@@ -3,7 +3,7 @@ import { AbsoluteFill, interpolate, Easing, Sequence, staticFile, useCurrentFram
 import { Audio, Video } from "@remotion/media";
 import { at, CLIPS, DURATION, FACE, LOW, M, MUSIC_DELAY, SHOTS, TITLE } from "./timeline";
 import { PHRASES } from "./captions";
-import { StyleCaptions } from "../shared/StyleCaptions";
+import { LyricCaptions } from "./LyricCaptions";
 import { End, Eye, Friend, Love, Sodiq, Title, Values } from "./Motion";
 
 const RAW = staticFile("v8/raw.mp4");
@@ -68,7 +68,7 @@ export const Sadoqat: React.FC = () => (
     <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(0,0,0,0.15) 0%, transparent 25%, transparent 48%, rgba(0,0,0,0.35) 62%, rgba(0,0,0,0.2) 100%)" }} />
     <Flash at={Object.values(M).map((r) => r.from)} />
 
-    <StyleCaptions phrases={PHRASES} top={LOW} hide={HIDE} />
+    <LyricCaptions phrases={PHRASES} top={LOW + 10} hide={HIDE} />
 
     <S name="Sarlavha: SADOQAT 3 NARSADA NAMOYON BÖLADI" r={TITLE}><Title dur={d(TITLE)} /></S>
     <S name="Hurmat · Sha'n · Prinsip" r={M.values}>
@@ -104,8 +104,8 @@ export const Sadoqat: React.FC = () => (
         <Audio src={VOICE} trimBefore={c.srcStart} />
       </Sequence>
     ))}
-    <Sequence name="Music: LoVibe - a good man with a broken heart (Kimyo papkasidan)" from={MUSIC_DELAY}>
-      <Audio src={staticFile("v8/music.wav")} volume={(fr) => Math.min(1, fr / 10) * 1.0} />
+    <Sequence name="Music: ICEGERGERT - Aktrisa (Kimyo papkasidan)" from={MUSIC_DELAY}>
+      <Audio src={staticFile("v8/music.wav")} volume={1} />
     </Sequence>
   </AbsoluteFill>
 );
