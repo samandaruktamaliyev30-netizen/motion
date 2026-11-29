@@ -17,6 +17,7 @@ import { DURATION as ODDIY_DURATION } from "./v11/data";
 import { DURATION as TIPS_DURATION } from "./v10/data";
 import { Doktor, DOKTOR_DURATION } from "./v12/Doktor";
 import { Sirop, SIROP_DURATION } from "./v13/Sirop";
+import { Format, FORMAT_DURATION } from "./v14/Format";
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -49,6 +50,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="BiologiyaImtihon" component={Oddiy} durationInFrames={ODDIY_DURATION} fps={30} width={1080} height={1920} />
       <Composition id="YaxshiDoktor" component={Doktor} durationInFrames={DOKTOR_DURATION} fps={30} width={1080} height={1920} />
       <Composition id="SiropMuddati" component={Sirop} durationInFrames={SIROP_DURATION} fps={30} width={1080} height={1920} />
+      <Composition id="SertifikatFormat" component={Format} durationInFrames={FORMAT_DURATION} fps={30} width={1080} height={1920} />
     </>
   );
 };
