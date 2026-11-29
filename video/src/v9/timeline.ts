@@ -1,6 +1,6 @@
 // "Kim bilan biznes qurib bo'lmaydi?" — source footage/v9/kadr/main.mp4 (Bobodost, "3.mp4", 82.5 s, 4K).
 // public/v9/raw.mp4 = 4K crop x 224..1996, rows 0..3150 (black strip under the desk removed, speaker centred)
-// + face clean-up (shine/redness), scaled to 1080x1920. Voice untouched; only pauses are cut (CLIPS).
+// scaled to 1080x1920 — no face processing (user: keep the natural skin colour). Voice untouched; only pauses are cut (CLIPS).
 export const FPS = 30;
 
 const KEEP: [number, number][] = [
@@ -11,8 +11,8 @@ const KEEP: [number, number][] = [
   [41.46, 44.68],
   [44.97, 52.76],
   [52.98, 74.79],
-  [74.97, 76.9],
-  [77.14, 82.3],
+  [74.97, 76.3],
+  [77.38, 82.3], // 76.3–77.38: a false start ("imm") and the pause after it
 ];
 export const CLIPS: { srcStart: number; srcEnd: number; out: number }[] = (() => {
   let out = 0;
@@ -37,7 +37,7 @@ export const at = (sec: number): number => {
 
 // Speaker: face centre (600, 870), chin ≈ 1005. Text & motion sit on the chest, below the chin.
 export const FACE = { cx: 600, cy: 870 };
-export const LOW = 1110;
+export const LOW = 1210; // a bit lower on the chest (user)
 
 const r = (a: number, b: number) => ({ from: at(a), to: at(b) });
 
