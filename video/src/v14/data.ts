@@ -1,9 +1,11 @@
-// v14 "Sertifikat formati" — one take, NOT cut (voice left untouched). Times in frames (30 fps).
-const at = (s: number) => Math.round(s * 30);
-export const DURATION = 1045; // 34.83 s
+// v14 "Sertifikat formati" — one take, voice not cleaned or re-levelled. Times in frames (30 fps).
+// the first 2.77 s ("Yaxshimisiz? Xo‘p") are cut off, as asked
+export const CUT = 83;
+const at = (s: number) => Math.round(s * 30) - CUT;
+export const DURATION = 1045 - CUT;
 
 export const M = {
-  hook: { from: at(0.3), to: at(4.85) },
+  hook: { from: 0, to: at(4.85) },
   stamp: { from: at(5.05), to: at(6.84) },
   old: { from: at(8.9), to: at(17.6) },
   neu: { from: at(19.8), to: at(28.4) },
@@ -16,8 +18,7 @@ export const NEW_AT = [0, at(22.0) - M.neu.from, at(25.2) - M.neu.from];
 export const SCALE_AT = at(30.46) - M.scale.from; // "kimga foydasi, kimga zarari"
 
 export const PHRASES = [
-  { from: at(0.6), to: at(1.5), text: "Yaxshimisiz?" },
-  { from: at(1.58), to: at(5.05), text: "Xo‘p, sertifikat formati o‘zgaradi degan gaplar yuribdi." },
+  { from: 0, to: at(5.05), text: "Sertifikat formati o‘zgaradi degan gaplar yuribdi." },
   { from: at(5.05), to: at(6.84), text: "Demak, bu ma’lumotlar hali tasdiqlanmagan." },
   { from: at(6.84), to: at(8.9), text: "Agar tasdiqlansa, quyidagicha o‘zgarish bo‘ladi." },
   { from: at(8.9), to: at(10.4), text: "Avvallari 35, 5, 3." },

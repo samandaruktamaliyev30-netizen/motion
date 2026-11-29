@@ -2,10 +2,11 @@ import React from "react";
 import { AbsoluteFill, Sequence, staticFile } from "remotion";
 import { Audio, Video } from "@remotion/media";
 import { StyleCaptions } from "../shared/StyleCaptions";
-import { DURATION, M, NEW_AT, OLD_AT, PHRASES, SCALE_AT } from "./data";
+import { CUT, DURATION, M, NEW_AT, OLD_AT, PHRASES, SCALE_AT } from "./data";
 import { Balance, Cta, Hook, NewFormat, OldFormat, Stamp, Vignette } from "./Motion";
 
-// "Sertifikat formati o‘zgaradimi?" — as asked: the voice is untouched (no cuts, no cleaning, no level change)
+// "Sertifikat formati o‘zgaradimi?" — the voice is untouched (no cleaning, no level change); only the
+// greeting at the start is cut.
 // and the face is untouched (no zoom, no grade; HDR→SDR conversion only). Motion cards below the chin.
 const F = (p: string) => staticFile(`v14/${p}`);
 type R = { from: number; to: number };
@@ -34,7 +35,7 @@ const S: React.FC<{ name: string; r: R; children: React.ReactNode }> = ({ name, 
 
 export const Format: React.FC = () => (
   <AbsoluteFill style={{ backgroundColor: "black" }}>
-    <Video name="Main (uncut)" src={F("main.mp4")} muted />
+    <Video name="Main" src={F("main.mp4")} muted trimBefore={CUT} />
     <Vignette />
     <StyleCaptions phrases={PHRASES} top={CAP_TOP} hide={HIDE} />
     <S name="HOOK: format o‘zgaradimi?" r={M.hook}><Hook dur={d(M.hook)} /></S>
@@ -44,7 +45,7 @@ export const Format: React.FC = () => (
     <S name="Foydali / zararli" r={M.scale}><Balance dur={d(M.scale)} at={SCALE_AT} /></S>
     <S name="CTA" r={M.cta}><Cta dur={d(M.cta)} clickAt={CLICK} /></S>
 
-    <Audio name="Voice (original, untouched)" src={F("voice.wav")} />
+    <Audio name="Voice (original, untouched)" src={F("voice.wav")} trimBefore={CUT} />
     <Audio name="Music: LoVibe (quiet)" src={F("music.wav")} />
     {SFX.map(([fr, file, v], i) => (
       <Sequence key={i} from={fr} durationInFrames={50} name={`sfx ${file}`}>
