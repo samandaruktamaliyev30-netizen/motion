@@ -54,8 +54,8 @@ export const LyricCaptions: React.FC<{ phrases: Phrase[]; top: number; hide?: [n
                 fontSize: 64,
                 lineHeight: 1.18,
                 letterSpacing: -1,
-                color: `rgba(255,255,255,${0.38 + lit * 0.62})`,
-                textShadow: `0 2px 12px rgba(0,0,0,0.5), 0 0 ${lit * 22}px rgba(255,255,255,${lit * 0.35})`,
+                color: `rgba(255,255,255,${0.55 + lit * 0.45})`,
+                textShadow: `0 2px 4px rgba(0,0,0,0.55), 0 4px 18px rgba(0,0,0,0.55), 0 0 ${lit * 22}px rgba(255,255,255,${lit * 0.35})`,
                 transform: `translateY(${(1 - lit) * 4}px) scale(${1 + lit * 0.02})`,
               }}
             >
