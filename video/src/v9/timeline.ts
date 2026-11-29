@@ -1,0 +1,89 @@
+// "Kim bilan biznes qurib bo'lmaydi?" — source footage/v9/kadr/main.mp4 (Bobodost, "3.mp4", 82.5 s, 4K).
+// public/v9/raw.mp4 = 4K crop x 224..1996, rows 0..3150 (black strip under the desk removed, speaker centred)
+// + face clean-up (shine/redness), scaled to 1080x1920. Voice untouched; only pauses are cut (CLIPS).
+export const FPS = 30;
+
+const KEEP: [number, number][] = [
+  [0, 10.41],
+  [10.6, 18.46],
+  [18.62, 23.25],
+  [23.47, 41.29],
+  [41.46, 44.68],
+  [44.97, 52.76],
+  [52.98, 74.79],
+  [74.97, 76.9],
+  [77.14, 82.3],
+];
+export const CLIPS: { srcStart: number; srcEnd: number; out: number }[] = (() => {
+  let out = 0;
+  return KEEP.map(([a, b]) => {
+    const c = { srcStart: Math.round(a * FPS), srcEnd: Math.round(b * FPS), out };
+    out += c.srcEnd - c.srcStart;
+    return c;
+  });
+})();
+const lastClip = CLIPS[CLIPS.length - 1];
+export const DURATION = lastClip.out + lastClip.srcEnd - lastClip.srcStart;
+
+/** Source seconds → output frame (times inside a cut snap to the next clip). */
+export const at = (sec: number): number => {
+  const f = Math.round(sec * FPS);
+  for (const c of CLIPS) {
+    if (f < c.srcStart) return c.out;
+    if (f < c.srcEnd) return c.out + (f - c.srcStart);
+  }
+  return DURATION;
+};
+
+// Speaker: face centre (600, 870), chin ≈ 1005. Text & motion sit on the chest, below the chin.
+export const FACE = { cx: 600, cy: 870 };
+export const LOW = 1110;
+
+const r = (a: number, b: number) => ({ from: at(a), to: at(b) });
+
+export const TITLE = { from: 0, to: at(3.0) };
+
+// Reason 2 is read from the phone: the phone is in shot from 13.6 s to 33.2 s (source) → fully covered by B-roll.
+export type Trans = "zoom" | "whip" | "slide";
+export const BROLL: { name: string; src: string; trim: number; r: { from: number; to: number }; t: Trans }[] = [
+  { name: "Kadr: ishbilarmon (mavqe, boylik)", src: "v9/k4.mp4", trim: 0, r: r(13.6, 18.62), t: "zoom" },
+  { name: "Kadr: uchrashuv (ta'sir doirasi keng insonlar)", src: "v9/k2.mp4", trim: 0, r: r(18.62, 23.47), t: "whip" },
+  { name: "Kadr: jamoa (foydasi tegmaydigan odamlar)", src: "v9/k3.mp4", trim: 0, r: r(23.47, 28.29), t: "slide" },
+  { name: "Kadr: pul (manfaatni hurmat qiladi)", src: "v9/k1.mp4", trim: 0, r: r(28.29, 33.22), t: "whip" },
+];
+export const BROLL_END = at(33.22);
+
+// Factor cards ("1…5" counted on screen) and other motion; subtitles hidden while each is on screen.
+export const M = {
+  f1: r(3.0, 6.0), // "o'z xatolarini tan olmaydigan odam"
+  f2: r(13.68, 16.8), // "odamlarga mavqei va boyligiga qarab…" (over B-roll)
+  benefit: r(28.29, 33.0), // "insonni emas, undan keladigan manfaatni hurmat qiladi" (over B-roll)
+  f3: r(33.02, 35.58), // "o'rganishni istamaydigan odam"
+  f4: r(44.97, 47.3), // "so'zida turmaydigan inson"
+  f5: r(56.57, 61.7), // "muvaffaqiyat va qiyinchiliklarda o'zini turlicha tutadigan odam"
+  cta: { from: at(79.9), to: DURATION }, // "fikrlaringizni izohlarda yozib qoldiring"
+};
+
+// Camera on the speaker: [from, to, scaleFrom, scaleTo] (source seconds). Small steps hide the jump cuts.
+const SHOTS_SRC: [number, number, number, number][] = [
+  [0, 3.0, 1.0, 1.02],
+  [3.0, 6.02, 1.0, 1.02],
+  [6.02, 10.54, 1.04, 1.05],
+  [10.54, 13.6, 1.0, 1.02],
+  [33.22, 35.58, 1.0, 1.02],
+  [35.58, 41.22, 1.04, 1.05],
+  [41.22, 44.97, 1.0, 1.02],
+  [44.97, 47.3, 1.0, 1.02],
+  [47.3, 52.76, 1.04, 1.05],
+  [52.98, 56.57, 1.0, 1.02],
+  [56.57, 61.72, 1.0, 1.02],
+  [61.72, 68.48, 1.04, 1.05],
+  [68.48, 74.88, 1.0, 1.02],
+  [74.88, 79.9, 1.04, 1.05],
+  [79.9, 83, 1.0, 1.03],
+];
+export const SHOTS: [number, number, number, number][] = SHOTS_SRC.map(([a, b, s0, s1]) => [at(a), at(b), s0, s1]);
+
+// Music: Pharrell Williams — "Freedom" (instrumental). From 21 s in: quiet under the title, build into
+// reason 2 (B-roll), full section there, quiet for 3–4, second build/full for 5 and the ending.
+export const MUSIC_TRIM = 0; // public/v9/music.wav is already cut from 21 s

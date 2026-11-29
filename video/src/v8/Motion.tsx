@@ -22,21 +22,21 @@ export const glass = (r = 34): React.CSSProperties => ({
   boxShadow: "inset 0 1.5px 0 rgba(255,255,255,0.55), inset 0 -1px 0 rgba(255,255,255,0.12), 0 22px 50px rgba(0,0,0,0.28)",
   borderRadius: r,
 });
-const T = (size: number, weight = 700): React.CSSProperties => ({ fontFamily: INTER, fontSize: size, fontWeight: weight, color: "white", letterSpacing: -0.4, textShadow: SH, whiteSpace: "nowrap" });
+export const T = (size: number, weight = 700): React.CSSProperties => ({ fontFamily: INTER, fontSize: size, fontWeight: weight, color: "white", letterSpacing: -0.4, textShadow: SH, whiteSpace: "nowrap" });
 
 /** iOS-like spring: blur-in + scale-up + rise. */
-const useAppear = (delay: number) => {
+export const useAppear = (delay: number) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   return f < delay ? 0 : spring({ frame: f - delay, fps, config: { damping: 18, stiffness: 140, mass: 0.9 } });
 };
-const Appear: React.FC<{ delay: number; children: React.ReactNode; style?: React.CSSProperties }> = ({ delay, children, style }) => {
+export const Appear: React.FC<{ delay: number; children: React.ReactNode; style?: React.CSSProperties }> = ({ delay, children, style }) => {
   const s = useAppear(delay);
   return <div style={{ opacity: Math.min(1, s * 1.3), transform: `translateY(${(1 - s) * 26}px) scale(${0.92 + s * 0.08})`, filter: `blur(${(1 - Math.min(1, s)) * 12}px)`, ...style }}>{children}</div>;
 };
 
 /** Whole-insert container: blur-out on exit. */
-const Low: React.FC<{ dur: number; children: React.ReactNode; top?: number; gap?: number }> = ({ dur, children, top = LOW - 20, gap = 18 }) => {
+export const Low: React.FC<{ dur: number; children: React.ReactNode; top?: number; gap?: number }> = ({ dur, children, top = LOW - 20, gap = 18 }) => {
   const f = useCurrentFrame();
   const out = interpolate(f, [dur - 8, dur], [0, 1], { ...clamp, easing: Easing.in(Easing.cubic) });
   return (
@@ -48,12 +48,12 @@ const Low: React.FC<{ dur: number; children: React.ReactNode; top?: number; gap?
 
 /* ---------- line icons (SF Symbols-like) ---------- */
 type IP = { size: number; color?: string; w?: number };
-const Ico: React.FC<IP & { children: React.ReactNode; fill?: string }> = ({ size, color = "white", w = 1.8, children, fill = "none" }) => (
+export const Ico: React.FC<IP & { children: React.ReactNode; fill?: string }> = ({ size, color = "white", w = 1.8, children, fill = "none" }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill={fill} stroke={color} strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" style={{ filter: "drop-shadow(0 2px 6px rgba(0,0,0,0.3))" }}>
     {children}
   </svg>
 );
-const CheckCircle: React.FC<{ size: number; k: number }> = ({ size, k }) => (
+export const CheckCircle: React.FC<{ size: number; k: number }> = ({ size, k }) => (
   <svg width={size} height={size} viewBox="0 0 24 24">
     <circle cx="12" cy="12" r="11" fill={GREEN} opacity={Math.min(1, k * 2)} />
     <path d="M7 12.5l3.2 3.2L17.2 8.8" fill="none" stroke="white" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - k} />
