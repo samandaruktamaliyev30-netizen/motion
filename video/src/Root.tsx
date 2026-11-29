@@ -9,6 +9,7 @@ import { Reel2, REEL2_DURATION } from "./reel2/Reel2";
 import { Sertifikat3, DURATION as S3_DURATION } from "./v5/Sertifikat3";
 import { Choy, CHOY_DURATION } from "./v6/Choy";
 import { Biznes, BIZNES_DURATION } from "./v7/Biznes";
+import { Sadoqat, SADOQAT_DURATION } from "./v8/Sadoqat";
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -33,6 +34,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="KIUT" component={Kiut2} durationInFrames={KIUT2_DURATION} fps={30} width={1080} height={1920} />
       <Composition id="MilliySertifikat2" component={Reel2} durationInFrames={REEL2_DURATION} fps={30} width={1080} height={1920} />
       <Composition id="SertifikatFikr" component={Sertifikat3} durationInFrames={S3_DURATION} fps={30} width={1080} height={1920} />
+      <Composition id="Sadoqat" component={Sadoqat} durationInFrames={SADOQAT_DURATION} fps={30} width={1080} height={1920} />
       <Composition id="BiznesRivojlanmaydi" component={Biznes} durationInFrames={BIZNES_DURATION} fps={30} width={1080} height={1920} />
       <Composition id="ChoyNegaSekin" component={Choy} durationInFrames={CHOY_DURATION} fps={30} width={1080} height={1920} />
     </>
