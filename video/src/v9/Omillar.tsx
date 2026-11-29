@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill, interpolate, Easing, Sequence, staticFile, useCurrentFrame } from "remotion";
+import { AbsoluteFill, interpolate, Easing, OffthreadVideo, Sequence, staticFile, useCurrentFrame } from "remotion";
 import { Audio, Video } from "@remotion/media";
 import { at, BROLL, BROLL_END, CLIPS, DURATION, FACE, LOW, M, MUSIC_TRIM, SHOTS, TITLE, type Trans } from "./timeline";
 import { PHRASES } from "./captions";
@@ -38,6 +38,8 @@ const Camera: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const back = f < BROLL_END ? 0 : interpolate(f, [BROLL_END, BROLL_END + 10], [1, 0], { ...clamp, easing: Easing.out(Easing.cubic) });
   s *= 1 + into * 0.3 + back * 0.25;
   blur += into * 12 + back * 10;
+  // fully hidden under the B-roll block → skip decoding the speaker there (big render-time saving)
+  if (f >= BROLL[0].r.from + TR && f < BROLL_END) return null;
   return (
     <AbsoluteFill style={{ transform: `scale(${s})`, transformOrigin: `${FACE.cx}px ${FACE.cy}px`, filter: `${GRADE} blur(${blur}px)` }}>
       {children}
@@ -69,9 +71,9 @@ const BRollClip: React.FC<{ src: string; trim: number; dur: number; t: Trans; la
   const filterUrl = sx || sy ? ` url(#${id})` : "";
   return (
     <AbsoluteFill style={{ overflow: "hidden" }}>
-      <DirBlur id={id} sx={sx} sy={sy} />
-      <AbsoluteFill style={{ transform: `${tf} scale(${push * (1 + out * 0.4)})`, filter: `${BGRADE} blur(${blur + out * 14}px)${filterUrl}`, opacity: 1 - out }}>
-        <Video src={staticFile(src)} trimBefore={trim} muted objectFit="cover" style={{ width: "100%", height: "100%" }} />
+      {sx || sy ? <DirBlur id={id} sx={sx} sy={sy} /> : null}
+      <AbsoluteFill style={{ transform: `${tf} scale(${push * (1 + out * 0.4)})`, filter: blur + out > 0 || filterUrl ? `${BGRADE} blur(${blur + out * 14}px)${filterUrl}` : BGRADE, opacity: 1 - out }}>
+        <OffthreadVideo src={staticFile(src)} trimBefore={trim} muted style={{ width: "100%", height: "100%", objectFit: "cover" }} />
       </AbsoluteFill>
     </AbsoluteFill>
   );
