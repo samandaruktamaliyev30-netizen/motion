@@ -84,6 +84,6 @@ const SHOTS_SRC: [number, number, number, number][] = [
 ];
 export const SHOTS: [number, number, number, number][] = SHOTS_SRC.map(([a, b, s0, s1]) => [at(a), at(b), s0, s1]);
 
-// Music: Pharrell Williams — "Freedom" (instrumental). From 21 s in: quiet under the title, build into
-// reason 2 (B-roll), full section there, quiet for 3–4, second build/full for 5 and the ending.
-export const MUSIC_TRIM = 0; // public/v9/music.wav is already cut from 21 s
+// Music: "my head is empty — i was only temporary (slowed + reverb)" — calm, low-toned (user: Freedom was too playful).
+// public/v9/music.wav is cut from 5 s in, so the track opens up right as reason 2 (B-roll) starts.
+export const MUSIC_TRIM = 0;

@@ -160,7 +160,7 @@ export const Omillar: React.FC = () => (
         <Audio src={VOICE} trimBefore={c.srcStart} />
       </Sequence>
     ))}
-    <Audio name="Music: Pharrell Williams - Freedom (instrumental, Kimyo papkasidan)" src={staticFile("v9/music.wav")} trimBefore={MUSIC_TRIM} volume={0.9} />
+    <Audio name="Music: my head is empty - slowed + reverb (Kimyo papkasidan)" src={staticFile("v9/music.wav")} trimBefore={MUSIC_TRIM} volume={0.9} />
   </AbsoluteFill>
 );
 
