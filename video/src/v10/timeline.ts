@@ -1,5 +1,6 @@
 // "Biznesdagi ikki xil odam" — source footage/v10/kadr/main.mp4 (Bobodost, "6.mp4", 64.9 s, 4K).
-// public/v10/raw.mp4 = 4K crop x 126..1898, rows 0..3150 (speaker centred), 1080x1920, no face processing.
+// public/v10/raw.mp4 = 4K crop x 193..1965, rows 0..3150 (speaker centred: body+face median at x≈540), 1080x1920, no face processing.
+// faceTrack.ts was measured on the earlier x 126 crop — it is only used for close-up offsets, which assume that crop.
 // Voice untouched; only two pauses are cut.
 import { FACE_X } from "./faceTrack";
 
@@ -97,5 +98,6 @@ export const CLOSE_TX: number[] = SHOTS_SRC.map(([a, b, s0]) => {
   if (s0 < 1.1) return 0;
   const i0 = Math.round((a * FPS) / 3);
   const xs = FACE_X.slice(i0, Math.max(i0 + 1, Math.round((b * FPS) / 3)));
-  return Math.max(-(CLOSE_W - 1080), Math.min(0, Math.round(540 - (median(xs) + 30) * 1.15)));
+  // centre between face and body (his body sits ~26 px left of his face in the close-up)
+  return Math.max(-(CLOSE_W - 1080), Math.min(0, Math.round(540 - (median(xs) + 30) * 1.15 + 13)));
 });
