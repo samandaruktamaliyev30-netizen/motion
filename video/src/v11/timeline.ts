@@ -1,5 +1,6 @@
 // "Nega bizneslar tez rivojlanmaydi" — source footage/v11/kadr/main.mp4 (Bobodost, "7.mp4", 66.2 s, 4K).
-// public/v11/raw.mp4 = 4K crop x 270..2042, rows 0..3150 (speaker centred), 1080x1920, no face processing.
+// public/v11/raw.mp4 = 4K crop x 214..1986, rows 0..3150 (speaker centred: body+face median at x≈540), 1080x1920, no face processing.
+// faceTrack.ts was measured on the earlier x 270 crop — it is only used for close-up offsets, which assume that crop.
 // Voice untouched. Cuts: short pauses + a repeated sentence (52.25–57.45 said twice → keep the second take).
 import { FACE_X } from "./faceTrack";
 
@@ -84,5 +85,6 @@ export const CLOSE_TX: number[] = SHOTS_SRC.map(([a, b, s0]) => {
   if (s0 < 1.1) return 0;
   const i0 = Math.round((a * FPS) / 3);
   const xs = FACE_X.slice(i0, Math.max(i0 + 1, Math.round((b * FPS) / 3)));
-  return Math.max(-(CLOSE_W - 1080), Math.min(0, Math.round(540 - (median(xs) + 30) * 1.15)));
+  // centre between face and body (his body sits ~27 px left of his face in the close-up)
+  return Math.max(-(CLOSE_W - 1080), Math.min(0, Math.round(540 - (median(xs) + 30) * 1.15 + 14)));
 });
