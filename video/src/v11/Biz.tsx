@@ -58,8 +58,7 @@ const BRollClip: React.FC<{ src: string; trim: number; pos?: string; dur: number
   let sy = 0;
   let blur = 0;
   if (t === "zoom") {
-    tf = `scale(${1 + k * 0.4})`;
-    blur = k * 16;
+    tf = `scale(${1 + k * 0.35})`; // no blur here: a blurred, scaled video layer rendered white in full renders
   } else if (t === "whip") {
     tf = `translateX(${k * 100}%)`;
     sx = k * 60;
@@ -81,9 +80,10 @@ const BRollClip: React.FC<{ src: string; trim: number; pos?: string; dur: number
 
 const Flash: React.FC<{ at: number[] }> = ({ at: cuts }) => {
   const f = useCurrentFrame();
-  const v = Math.max(0, ...cuts.map((c) => interpolate(f, [c - 2, c, c + 7], [0, 0.45, 0], clamp)));
+  const v = Math.max(0, ...cuts.map((c) => interpolate(f, [c - 2, c, c + 7], [0, 0.32, 0], clamp)));
   if (v <= 0) return null;
-  return <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 45%, rgba(255,252,245,1), rgba(255,245,225,0.5) 65%)", opacity: v, mixBlendMode: "screen" }} />;
+  // plain translucent white (no mix-blend-mode: "screen" rendered as solid white in full renders)
+  return <AbsoluteFill style={{ background: `rgba(255,252,245,${v})` }} />;
 };
 
 const S: React.FC<{ name: string; r: { from: number; to: number }; children: React.ReactNode }> = ({ name, r, children }) => (
