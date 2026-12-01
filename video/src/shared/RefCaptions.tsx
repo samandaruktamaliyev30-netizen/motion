@@ -8,7 +8,7 @@ import { toNewAlphabet } from "../kiut2/alphabet";
  * three edits look different. All are fixed-position, new alphabet, hidden under motion inserts.
  *
  *  - KeyWordCaptions  — "Cola va Pepsi": the spoken word appears big on its own, the phrase small above it.
- *  - MarkerCaptions   — "Xodim raqobatchiga": bold two-line phrase, the key word on a yellow marker.
+ *  - MarkerCaptions   — "Xodim raqobatchiga": bold phrase, the key word on a frosted-glass marker (no yellow — user).
  *  - PillCaptions     — "Biznes egasi yoki xodim?": small white label, dark text, words typed in.
  */
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
@@ -97,7 +97,24 @@ export const MarkerCaptions: React.FC<P> = (props) => {
           const mk = interpolate(t, [starts[i] + 2, starts[i] + 8], [0, 1], { ...clamp, easing: EASE });
           return (
             <span key={i} style={{ position: "relative", display: "inline-block", padding: isKey ? "0 10px" : 0, opacity: k, transform: `translateY(${(1 - k) * 12}px)` }}>
-              {isKey ? <span style={{ position: "absolute", left: 0, right: 0, top: "14%", bottom: "6%", background: "#FFD60A", borderRadius: 6, transformOrigin: "left center", transform: `scaleX(${mk})` }} /> : null}
+              {isKey ? (
+                <span
+                  style={{
+                    position: "absolute",
+                    left: 0,
+                    right: 0,
+                    top: "10%",
+                    bottom: "2%",
+                    borderRadius: 12,
+                    background: "linear-gradient(135deg, rgba(255,255,255,0.30), rgba(255,255,255,0.12))",
+                    backdropFilter: "blur(14px) saturate(1.4)",
+                    border: "1.5px solid rgba(255,255,255,0.6)",
+                    boxShadow: "inset 0 1px 0 rgba(255,255,255,0.5), 0 8px 20px rgba(0,0,0,0.25)",
+                    opacity: mk,
+                    transform: `scale(${0.9 + mk * 0.1})`,
+                  }}
+                />
+              ) : null}
               <span
                 style={{
                   position: "relative",
@@ -106,8 +123,8 @@ export const MarkerCaptions: React.FC<P> = (props) => {
                   fontSize: isKey ? 66 : 58,
                   lineHeight: 1.15,
                   letterSpacing: -1,
-                  color: isKey && mk > 0.5 ? "#111317" : "white",
-                  textShadow: isKey && mk > 0.5 ? "none" : "0 3px 10px rgba(0,0,0,0.6)",
+                  color: "white",
+                  textShadow: "0 3px 10px rgba(0,0,0,0.6)",
                   textTransform: "uppercase",
                 }}
               >
