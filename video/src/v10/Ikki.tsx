@@ -1,12 +1,13 @@
 import React from "react";
 import { AbsoluteFill, interpolate, Easing, OffthreadVideo, Sequence, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { Audio, Video } from "@remotion/media";
-import { at, BROLL, CLIPS, DURATION, FACE, LOW, M, SEAM, SHOTS, SPLIT, SPLIT_SHIFT, TITLE, WHO } from "./timeline";
+import { at, BROLL, CLIPS, DURATION, FACE, LOW, M, SEAM, SHOTS, SPLIT, SPLIT_SHIFT, TITLE, WHO, CLOSE_TX, CLOSE_W } from "./timeline";
 import { PHRASES } from "./captions";
-import { PillCaptions } from "../shared/RefCaptions";
+import { MarkerCaptions } from "../shared/RefCaptions";
 import { Home, Share, Title, Toggle, Two } from "./Motion";
 
 const RAW = staticFile("v10/raw.mp4");
+const RAW_CLOSE = staticFile("v10/raw_close.mp4");
 const VOICE = staticFile("v10/voice.wav");
 const GRADE = "contrast(1.05) saturate(1.03) brightness(1.02)";
 const BGRADE = "contrast(1.05) saturate(0.97) brightness(0.96)";
@@ -24,22 +25,39 @@ const useSplit = () => {
 
 /* Speaker — reference style: hard cuts; jump cuts hidden by switching wide ↔ close-up framing (SHOTS),
    also inside the split screen; in split mode moved up into the top half. */
-const Camera: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+const SpeakerClips: React.FC<{ src: string; width: number }> = ({ src, width }) => (
+  <>
+    {CLIPS.map((c, i) => (
+      <Sequence key={i} name={`Spiker ${i + 1}`} from={c.out} durationInFrames={c.srcEnd - c.srcStart} layout="none">
+        <Video src={src} muted trimBefore={c.srcStart} objectFit="fill" style={{ position: "absolute", left: 0, top: 0, width, height: 1920 }} />
+      </Sequence>
+    ))}
+  </>
+);
+const Camera: React.FC = () => {
   const f = useCurrentFrame();
   const p = useSplit();
-  const shot = SHOTS.find(([a, b]) => f >= a && f < b);
-  let s = 1;
-  if (shot) {
-    const [a, b, s0, s1] = shot;
-    s = interpolate(f, [a, b], [s0, s1], { ...clamp, easing: Easing.inOut(Easing.sin) });
+  const idx = SHOTS.findIndex(([a, b]) => f >= a && f < b);
+  const i = idx < 0 ? SHOTS.length - 1 : idx;
+  const [a, b, s0, s1] = SHOTS[i];
+  const shift = `translateY(${SPLIT_SHIFT * p}px)`;
+  if (s0 > 1.1) {
+    // close-up: sharp 4K-cut source, completely still (never shakes)
+    return (
+      <AbsoluteFill style={{ filter: GRADE, overflow: "hidden", transform: shift }}>
+        <div style={{ position: "absolute", left: CLOSE_TX[i], top: 0, width: CLOSE_W, height: 1920 }}>
+          <SpeakerClips src={RAW_CLOSE} width={CLOSE_W} />
+        </div>
+      </AbsoluteFill>
+    );
   }
+  const s = interpolate(f, [a, b], [s0, s1], { ...clamp, easing: Easing.inOut(Easing.sin) });
   return (
-    <AbsoluteFill style={{ transform: `translateY(${SPLIT_SHIFT * p}px) scale(${s})`, transformOrigin: `${FACE.cx}px ${FACE.cy}px`, filter: GRADE }}>
-      {children}
+    <AbsoluteFill style={{ transform: `${shift} scale(${s})`, transformOrigin: `540px ${FACE.cy}px`, filter: GRADE }}>
+      <SpeakerClips src={RAW} width={1080} />
     </AbsoluteFill>
   );
 };
-
 
 /* One clip inside the bottom panel — reference style: plain hard cut, slow push inside the shot. */
 const PanelClip: React.FC<{ src: string; dur: number; pos?: string }> = ({ src, dur, pos = "50% 50%" }) => {
@@ -94,19 +112,13 @@ const SPLIT_HIDE: [number, number][] = [[0, SPLIT.from], [M.two.from, M.two.to],
 
 export const Ikki: React.FC = () => (
   <AbsoluteFill style={{ backgroundColor: "black" }}>
-    <Camera>
-      {CLIPS.map((c, i) => (
-        <Sequence key={i} name={`Spiker ${i + 1}`} from={c.out} durationInFrames={c.srcEnd - c.srcStart}>
-          <Video src={RAW} muted trimBefore={c.srcStart} />
-        </Sequence>
-      ))}
-    </Camera>
+    <Camera />
 
     <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 40%, transparent 50%, rgba(0,0,0,0.35) 100%)" }} />
     <Panel />
 
-    <PillCaptions phrases={PHRASES} top={LOW + 10} hide={FULL_HIDE} />
-    <PillCaptions phrases={PHRASES} top={SEAM + 70} hide={SPLIT_HIDE} />
+    <MarkerCaptions phrases={PHRASES} top={LOW + 10} hide={FULL_HIDE} />
+    <MarkerCaptions phrases={PHRASES} top={SEAM + 70} hide={SPLIT_HIDE} />
     <S name="Almashtirgich: 1-tadbirkor | 2-tadbirkor" r={{ from: WHO[0].r.from, to: WHO[WHO.length - 1].r.to }}><Toggle /></S>
 
     <S name="Sarlavha: BIZNESDAGI IKKI XIL ODAM" r={TITLE}><Title dur={d(TITLE)} /></S>
@@ -114,7 +126,9 @@ export const Ikki: React.FC = () => (
     <S name="Uy: kuch yoki energiya yo'qotish" r={M.home}><Home dur={d(M.home)} a={rel(51.24, M.home)} b={rel(53.34, M.home)} /></S>
     <S name="CTA: yaqinlaringizga yuboring" r={M.share}><Share dur={d(M.share)} /></S>
 
-    {/* sound design */}
+    {/* sound design — soft swoosh only on B-roll cuts and the split in/out (reference style) */}
+    {BROLL.map((b, i) => <Sfx key={`sw${i}`} name="rm-whoosh" f={b.r.from - 3} v={0.16} />)}
+    <Sfx name="rm-whoosh" f={SPLIT.to - 12} v={0.16} />
     <Sfx name="bass" f={2} v={0.35} />
     <Sfx name="rm-whoosh" f={TITLE.to - 10} v={0.5} />
     {WHO.slice(1).map((w, i) => <Sfx key={`w${i}`} name="tick" f={w.r.from} v={0.3} />)}
@@ -125,7 +139,7 @@ export const Ikki: React.FC = () => (
 
     {CLIPS.map((c, i) => (
       <Sequence key={i} name={`Ovoz ${i + 1} (asl)`} from={c.out} durationInFrames={c.srcEnd - c.srcStart}>
-        <Audio src={VOICE} trimBefore={c.srcStart} />
+        <Audio src={VOICE} trimBefore={c.srcStart} volume={(fr) => Math.min(1, (fr + 1) / 3, (c.srcEnd - c.srcStart - fr) / 3)} />
       </Sequence>
     ))}
     <Audio name="Music: YOM OFFICIEL - Garden of Eden (Kimyo papkasidan)" src={staticFile("v10/music.wav")} volume={0.5} />

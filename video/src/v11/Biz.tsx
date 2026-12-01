@@ -1,30 +1,49 @@
 import React from "react";
 import { AbsoluteFill, interpolate, Easing, OffthreadVideo, Sequence, staticFile, useCurrentFrame } from "remotion";
 import { Audio, Video } from "@remotion/media";
-import { at, BROLL, BROLL_END, CLIPS, DURATION, FACE, LOW, M, SHOTS, TITLE } from "./timeline";
+import { at, BROLL, BROLL_END, CLIPS, DURATION, FACE, LOW, M, SHOTS, TITLE, CLOSE_TX, CLOSE_W } from "./timeline";
 import { PHRASES } from "./captions";
-import { KeyWordCaptions } from "../shared/RefCaptions";
+import { MarkerCaptions } from "../shared/RefCaptions";
 import { Book, Cta, DayOff, Percent, RedCard, Title } from "./Motion";
 
 const RAW = staticFile("v11/raw.mp4");
+const RAW_CLOSE = staticFile("v11/raw_close.mp4");
 const VOICE = staticFile("v11/voice.wav");
 const GRADE = "contrast(1.06) saturate(1.04) brightness(1.02)";
 const BGRADE = "contrast(1.05) saturate(0.96) brightness(0.95)";
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 
 
-/* Speaker camera — reference style: hard cuts; every jump cut is hidden by switching framing
-   (wide ↔ close-up, alternating SHOTS); slow push inside each shot; no blur, no zoom-through. */
-const Camera: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+/* Speaker camera — same as KimBilanBiznes: hard cuts hidden by wide ↔ close-up framing.
+   Wide: normal frame + gentle push. Close-up: sharp 4K-cut source, completely still (never shakes). */
+const SpeakerClips: React.FC<{ src: string; width: number }> = ({ src, width }) => (
+  <>
+    {CLIPS.map((c, i) => (
+      <Sequence key={i} name={`Spiker ${i + 1}`} from={c.out} durationInFrames={c.srcEnd - c.srcStart} layout="none">
+        <Video src={src} muted trimBefore={c.srcStart} objectFit="fill" style={{ position: "absolute", left: 0, top: 0, width, height: 1920 }} />
+      </Sequence>
+    ))}
+  </>
+);
+const Camera: React.FC = () => {
   const f = useCurrentFrame();
-  const shot = SHOTS.find(([a, b]) => f >= a && f < b) ?? SHOTS[SHOTS.length - 1];
-  const [a, b, s0, s1] = shot;
+  if (f >= BROLL[0].r.from && f < BROLL_END) return null; // hidden under the B-roll block
+  const idx = SHOTS.findIndex(([a, b]) => f >= a && f < b);
+  const i = idx < 0 ? SHOTS.length - 1 : idx;
+  const [a, b, s0, s1] = SHOTS[i];
+  if (s0 > 1.1) {
+    return (
+      <AbsoluteFill style={{ filter: GRADE, overflow: "hidden" }}>
+        <div style={{ position: "absolute", left: CLOSE_TX[i], top: 0, width: CLOSE_W, height: 1920 }}>
+          <SpeakerClips src={RAW_CLOSE} width={CLOSE_W} />
+        </div>
+      </AbsoluteFill>
+    );
+  }
   const s = interpolate(f, [a, b], [s0, s1], { ...clamp, easing: Easing.inOut(Easing.sin) });
-  // fully hidden under the B-roll block → skip decoding the speaker there (big render-time saving)
-  if (f >= BROLL[0].r.from && f < BROLL_END) return null;
   return (
-    <AbsoluteFill style={{ transform: `scale(${s})`, transformOrigin: `${FACE.cx}px ${FACE.cy}px`, filter: GRADE }}>
-      {children}
+    <AbsoluteFill style={{ transform: `scale(${s})`, transformOrigin: `540px ${FACE.cy}px`, filter: GRADE }}>
+      <SpeakerClips src={RAW} width={1080} />
     </AbsoluteFill>
   );
 };
@@ -61,13 +80,7 @@ const HIDE: [number, number][] = [[TITLE.from, TITLE.to], ...Object.values(M).ma
 
 export const Biz: React.FC = () => (
   <AbsoluteFill style={{ backgroundColor: "black" }}>
-    <Camera>
-      {CLIPS.map((c, i) => (
-        <Sequence key={i} name={`Spiker ${i + 1}`} from={c.out} durationInFrames={c.srcEnd - c.srcStart}>
-          <Video src={RAW} muted trimBefore={c.srcStart} />
-        </Sequence>
-      ))}
-    </Camera>
+    <Camera />
 
     {BROLL.map((b, i) => (
       <S key={b.name} name={b.name} r={b.r}>
@@ -78,7 +91,7 @@ export const Biz: React.FC = () => (
     <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 40%, transparent 50%, rgba(0,0,0,0.38) 100%)" }} />
     <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(0,0,0,0.15) 0%, transparent 25%, transparent 50%, rgba(0,0,0,0.32) 64%, rgba(0,0,0,0.2) 100%)" }} />
 
-    <KeyWordCaptions phrases={PHRASES} top={LOW + 10} hide={HIDE} />
+    <MarkerCaptions phrases={PHRASES} top={LOW + 10} hide={HIDE} />
 
     <S name="Sarlavha: NEGA BIZNESLAR TEZ RIVOJLANMAYDI" r={TITLE}><Title dur={d(TITLE)} /></S>
     <S name="Necha foizi?" r={M.percent}><Percent dur={d(M.percent)} /></S>
@@ -87,7 +100,9 @@ export const Biz: React.FC = () => (
     <S name="Ensiklopediya (TIZIM 360)" r={M.book}><Book dur={d(M.book)} bookAt={rel(48.82, M.book)} infoAt={rel(57.6, M.book)} /></S>
     <S name="CTA: pastdagi tugma" r={M.cta}><Cta dur={d(M.cta)} /></S>
 
-    {/* sound design */}
+    {/* sound design — soft swoosh only on B-roll cuts (reference style), nothing on speaker cuts */}
+    {BROLL.map((b, i) => <Sfx key={`sw${i}`} name="rm-whoosh" f={b.r.from - 3} v={0.18} />)}
+    <Sfx name="rm-whoosh" f={BROLL_END - 3} v={0.18} />
     <Sfx name="bass" f={0} v={0.35} />
     <Sfx name="pop" f={4} v={0.35} />
     <Sfx name="pop" f={13} v={0.35} />
@@ -102,7 +117,7 @@ export const Biz: React.FC = () => (
 
     {CLIPS.map((c, i) => (
       <Sequence key={i} name={`Ovoz ${i + 1} (asl)`} from={c.out} durationInFrames={c.srcEnd - c.srcStart}>
-        <Audio src={VOICE} trimBefore={c.srcStart} />
+        <Audio src={VOICE} trimBefore={c.srcStart} volume={(fr) => Math.min(1, (fr + 1) / 3, (c.srcEnd - c.srcStart - fr) / 3)} />
       </Sequence>
     ))}
     <Audio name="Music: YOM OFFICIEL - Garden of Eden (quiet bed, voice first)" src={staticFile("v11/music.wav")} volume={0.6} />

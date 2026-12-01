@@ -1,6 +1,8 @@
 // "Biznesdagi ikki xil odam" — source footage/v10/kadr/main.mp4 (Bobodost, "6.mp4", 64.9 s, 4K).
 // public/v10/raw.mp4 = 4K crop x 126..1898, rows 0..3150 (speaker centred), 1080x1920, no face processing.
 // Voice untouched; only two pauses are cut.
+import { FACE_X } from "./faceTrack";
+
 export const FPS = 30;
 
 const KEEP: [number, number][] = [
@@ -70,14 +72,30 @@ export const M = {
   share: { from: at(61.5), to: DURATION }, // "yaqinlaringizga yuborib qo'ying"
 };
 
-// Camera in full-frame parts: [from, to, scaleFrom, scaleTo] (source seconds).
+// Camera (same method as KimBilanBiznes): wide 1.0 ↔ close-up 1.15 alternate at every cut, also inside the split screen.
 const SHOTS_SRC: [number, number, number, number][] = [
   [0, 3.0, 1.0, 1.02],
-  [3.0, 4.82, 1.04, 1.05],
-  [45.6, 49.22, 1.0, 1.02],
+  [3.0, 4.82, 1.15, 1.15],
+  [4.82, 13.3, 1.0, 1.02],
+  [13.3, 20.44, 1.15, 1.15],
+  [20.62, 28.13, 1.0, 1.02],
+  [28.36, 39.56, 1.15, 1.15],
+  [39.56, 45.6, 1.0, 1.02],
+  [45.6, 49.22, 1.15, 1.15],
   [49.22, 55.72, 1.0, 1.02],
-  [55.72, 58.34, 1.04, 1.05],
+  [55.72, 58.34, 1.15, 1.15],
   [58.34, 61.5, 1.0, 1.02],
-  [61.5, 66, 1.03, 1.05],
+  [61.5, 66, 1.15, 1.15],
 ];
 export const SHOTS: [number, number, number, number][] = SHOTS_SRC.map(([a, b, s0, s1]) => [at(a), at(b), s0, s1]);
+
+// Close-ups use public/v10/raw_close.mp4 (cut from the 4K master: sharp, 1312x1920, raw x −30…1109 at 1.15x)
+// and stand perfectly still: one fixed horizontal offset per shot (median face position in that shot).
+export const CLOSE_W = 1312;
+const median = (v: number[]) => [...v].sort((x, y) => x - y)[Math.floor(v.length / 2)];
+export const CLOSE_TX: number[] = SHOTS_SRC.map(([a, b, s0]) => {
+  if (s0 < 1.1) return 0;
+  const i0 = Math.round((a * FPS) / 3);
+  const xs = FACE_X.slice(i0, Math.max(i0 + 1, Math.round((b * FPS) / 3)));
+  return Math.max(-(CLOSE_W - 1080), Math.min(0, Math.round(540 - (median(xs) + 30) * 1.15)));
+});
