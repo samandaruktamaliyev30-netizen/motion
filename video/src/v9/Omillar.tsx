@@ -3,6 +3,7 @@ import { AbsoluteFill, interpolate, Easing, OffthreadVideo, Sequence, staticFile
 import { Audio, Video } from "@remotion/media";
 import { at, BROLL, BROLL_END, CLIPS, DURATION, FACE, LOW, M, MUSIC_TRIM, SHOTS, TITLE } from "./timeline";
 import { PHRASES } from "./captions";
+import { FACE_X } from "./faceTrack";
 import { MarkerCaptions } from "../shared/RefCaptions";
 import { Benefit, Cta, Factor, Title, TwoFaces } from "./Motion";
 
@@ -20,10 +21,17 @@ const Camera: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const shot = SHOTS.find(([a, b]) => f >= a && f < b) ?? SHOTS[SHOTS.length - 1];
   const [a, b, s0, s1] = shot;
   const s = interpolate(f, [a, b], [s0, s1], { ...clamp, easing: Easing.inOut(Easing.sin) });
+  // close-ups follow the face horizontally (smoothed track), clamped so no frame edge shows
+  const clip = CLIPS.find((c) => f >= c.out && f < c.out + (c.srcEnd - c.srcStart)) ?? CLIPS[CLIPS.length - 1];
+  const src = clip.srcStart + (f - clip.out);
+  const fx = FACE_X[Math.min(FACE_X.length - 1, Math.max(0, Math.round(src / 3)))];
+  const k = Math.max(0, Math.min(1, (s - 1) / 0.15));
+  const room = (s - 1) * 540;
+  const tx = Math.max(-room, Math.min(room, -(fx - 540) * s)) * k;
   // fully hidden under the B-roll block → skip decoding the speaker there (big render-time saving)
   if (f >= BROLL[0].r.from && f < BROLL_END) return null;
   return (
-    <AbsoluteFill style={{ transform: `scale(${s})`, transformOrigin: `${FACE.cx}px ${FACE.cy}px`, filter: GRADE }}>
+    <AbsoluteFill style={{ transform: `translateX(${tx}px) scale(${s})`, transformOrigin: `540px ${FACE.cy}px`, filter: GRADE }}>
       {children}
     </AbsoluteFill>
   );

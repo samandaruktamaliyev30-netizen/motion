@@ -28,8 +28,8 @@ const SRC: [number, string, number][] = [
   [68.48, "Ammo muammolar boshlanganida", 71.14],
   [71.14, "sekingina chetga chiqib,", 72.99],
   [72.99, "aybdorni qidirishni boshlaydi.", 74.79],
-  [74.97, "Siz yana qanday belgilarni", 77.74],
-  [77.74, "kuzatgan bo‘lardingiz?", 79.9],
+  [77.36, "Siz yana qanday belgilarni", 78.54],
+  [78.54, "kuzatgan bo‘lardingiz?", 79.9],
 ];
 
 export const PHRASES: Phrase[] = SRC.map(([s, text, e]) => ({ from: at(s), to: at(e), text }));

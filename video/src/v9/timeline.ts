@@ -11,8 +11,7 @@ const KEEP: [number, number][] = [
   [41.46, 44.68],
   [44.97, 52.76],
   [52.98, 74.79],
-  [74.97, 76.3],
-  [77.38, 82.3], // 76.3–77.38: a false start ("imm") and the pause after it
+  [77.36, 82.3], // 74.97–77.36: an aborted first take of "Siz yana qanday…" (+ "imm" and a pause) — only the full retake is kept
 ];
 export const CLIPS: { srcStart: number; srcEnd: number; out: number }[] = (() => {
   let out = 0;
@@ -36,7 +35,7 @@ export const at = (sec: number): number => {
 };
 
 // Speaker: face centre (600, 870), chin ≈ 1005. Text & motion sit on the chest, below the chin.
-export const FACE = { cx: 600, cy: 870 };
+export const FACE = { cx: 548, cy: 870 };
 export const LOW = 1210; // a bit lower on the chest (user)
 
 const r = (a: number, b: number) => ({ from: at(a), to: at(b) });
@@ -64,24 +63,24 @@ export const M = {
   cta: { from: at(79.9), to: DURATION }, // "fikrlaringizni izohlarda yozib qoldiring"
 };
 
-// Camera on the speaker (reference style): wide 1.0 ↔ close-up 1.2 alternate at every cut, so jump cuts read as edits.
+// Camera on the speaker (reference style): wide 1.0 ↔ close-up 1.15 alternate at every cut, so jump cuts read as edits.
+// Close-ups follow the face horizontally (faceTrack.ts) so a lean never pushes him off-centre.
 const SHOTS_SRC: [number, number, number, number][] = [
   [0, 3.0, 1.0, 1.02],
-  [3.0, 6.02, 1.2, 1.22],
+  [3.0, 6.02, 1.15, 1.17],
   [6.02, 10.54, 1.0, 1.02],
-  [10.54, 13.6, 1.2, 1.22],
+  [10.54, 13.6, 1.15, 1.17],
   [33.22, 35.58, 1.0, 1.02],
-  [35.58, 41.46, 1.2, 1.22],
+  [35.58, 41.46, 1.15, 1.17],
   [41.46, 44.97, 1.0, 1.02],
-  [44.97, 47.3, 1.2, 1.22],
+  [44.97, 47.3, 1.15, 1.17],
   [47.3, 52.76, 1.0, 1.02],
-  [52.98, 56.57, 1.2, 1.22],
+  [52.98, 56.57, 1.15, 1.17],
   [56.57, 61.72, 1.0, 1.02],
-  [61.72, 68.48, 1.2, 1.22],
+  [61.72, 68.48, 1.15, 1.17],
   [68.48, 74.88, 1.0, 1.02],
-  [74.88, 77.38, 1.2, 1.22],
-  [77.38, 79.9, 1.0, 1.02],
-  [79.9, 83, 1.2, 1.22],
+  [77.36, 79.9, 1.15, 1.17],
+  [79.9, 83, 1.0, 1.02],
 ];
 export const SHOTS: [number, number, number, number][] = SHOTS_SRC.map(([a, b, s0, s1]) => [at(a), at(b), s0, s1]);
 
