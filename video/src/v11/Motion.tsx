@@ -242,3 +242,25 @@ export const Cta: React.FC<{ dur: number }> = ({ dur }) => {
     </Low>
   );
 };
+
+/* ---------- "Cola va Pepsi"-style interstitial: a hard cut to a full-screen deep-red card ---------- */
+export const RedCard: React.FC<{ dur: number; big: number }> = ({ dur, big }) => {
+  const f = useCurrentFrame();
+  const l1 = interpolate(f, [2, 10], [0, 1], { ...clamp, easing: EASE });
+  const l2 = interpolate(f, [big, big + 8], [0, 1], { ...clamp, easing: EASE });
+  const l3 = interpolate(f, [big + 14, big + 22], [0, 1], { ...clamp, easing: EASE });
+  const drift = interpolate(f, [0, dur], [1.0, 1.06]);
+  return (
+    <div style={{ position: "absolute", inset: 0, background: "radial-gradient(ellipse at 50% 40%, #8E2429 0%, #6B1A1E 55%, #4A1013 100%)", overflow: "hidden" }}>
+      {/* soft light texture */}
+      <div style={{ position: "absolute", inset: -100, background: "radial-gradient(circle at 30% 20%, rgba(255,255,255,0.10), transparent 40%), radial-gradient(circle at 75% 75%, rgba(0,0,0,0.25), transparent 45%)", transform: `scale(${drift})` }} />
+      <div style={{ position: "absolute", top: 760, left: 0, right: 0, display: "flex", flexDirection: "column", alignItems: "center", gap: 14 }}>
+        <div style={{ ...T(40, 600), fontStyle: "italic", opacity: l1 * 0.9, transform: `translateY(${(1 - l1) * 16}px)` }}>{N("Ya’ni, bu o‘z biznesiga")}</div>
+        <div style={{ fontFamily: INTER, fontWeight: 900, fontSize: 112, letterSpacing: -3, color: "white", lineHeight: 1, opacity: l2, transform: `scale(${0.9 + l2 * 0.1})`, textShadow: "0 8px 30px rgba(0,0,0,0.35)" }}>{N("TO‘G‘RI TIZIM")}</div>
+        <div style={{ background: "rgba(0,0,0,0.28)", borderRadius: 8, padding: "6px 18px", opacity: l3, transform: `translateY(${(1 - l3) * 12}px)` }}>
+          <span style={{ ...T(36, 600), textShadow: "none" }}>{N("qura olmaganidan kelib chiqadi")}</span>
+        </div>
+      </div>
+    </div>
+  );
+};

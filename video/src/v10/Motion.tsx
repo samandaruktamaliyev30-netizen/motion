@@ -3,7 +3,7 @@ import { Easing, interpolate, spring, useCurrentFrame, useVideoConfig } from "re
 import { INTER } from "../shared/StyleCaptions";
 import { toNewAlphabet as N } from "../kiut2/alphabet";
 import { Appear, glass, Ico, Low, T, useAppear } from "../v8/Motion";
-import { LOW, SEAM } from "./timeline";
+import { LOW, SEAM, WHO } from "./timeline";
 
 // Apple-style family (Sadoqat / Kim bilan biznes): clear glass, thin white frame, one blue accent.
 const BLUE = "#0A84FF";
@@ -188,5 +188,28 @@ export const Share: React.FC<{ dur: number }> = ({ dur }) => {
         </div>
       </Appear>
     </Low>
+  );
+};
+
+/* ---------- "Biznes egasi | Xodim"-style toggle on the seam: both labels, the active one lit ---------- */
+export const Toggle: React.FC = () => {
+  const f = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const base = WHO[0].r.from;
+  const cur = WHO.find((w) => f + base >= w.r.from && f + base < w.r.to) ?? WHO[WHO.length - 1];
+  const inn = spring({ frame: f, fps, config: { damping: 18, stiffness: 160 } });
+  const pill = (n: number) => {
+    const on = cur.n === n;
+    return (
+      <div style={{ padding: "10px 26px", borderRadius: 12, background: on ? BLUE : "rgba(255,255,255,0.95)", boxShadow: on ? `0 6px 18px ${BLUE}66` : "0 4px 12px rgba(0,0,0,0.25)" }}>
+        <span style={{ fontFamily: INTER, fontWeight: 700, fontSize: 34, color: on ? "white" : "#14161A" }}>{N(`${n}-tadbirkor`)}</span>
+      </div>
+    );
+  };
+  return (
+    <div style={{ position: "absolute", top: SEAM - 32, left: 0, right: 0, display: "flex", justifyContent: "center", gap: 14, opacity: Math.min(1, inn * 1.3), transform: `scale(${0.9 + inn * 0.1})` }}>
+      {pill(1)}
+      {pill(2)}
+    </div>
   );
 };

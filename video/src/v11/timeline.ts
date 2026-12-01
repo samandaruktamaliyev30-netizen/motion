@@ -54,7 +54,7 @@ export const BROLL_END = at(28.95);
 export const M = {
   percent: r(5.2, 9.81), // "Xo'sh, ulardan necha foizi o'z daromadini ko'paytirib…"
   dayOff: r(32.12, 35.1), // "bir kun ishga bormasa ham ta'sir qiladi"
-  noSystem: r(36.64, 39.1), // "to'g'ri tizim qura olmaganidan kelib chiqadi"
+  noSystem: r(35.12, 39.12), // full-screen red card: "Ya'ni, bu o'z biznesiga to'g'ri tizim qura olmaganidan kelib chiqadi"
   book: r(46.55, 61.3), // "15 yillik tajribam asosida … ensiklopediyamni yaratdim … barcha ma'lumotlar mavjud"
   cta: { from: at(61.32), to: DURATION }, // "sotib olish uchun pastdagi tugmani bosib…"
 };

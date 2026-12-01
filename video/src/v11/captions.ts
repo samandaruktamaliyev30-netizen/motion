@@ -15,7 +15,6 @@ const SRC: [number, string, number][] = [
   [26.29, "va xodimlarga oylik to‘lashi kerak.", 28.95],
   [28.95, "Shunaqa kichik-kichik muammolar", 30.84],
   [30.84, "bilan o‘ralashib yuradi.", 32.12],
-  [35.12, "Ya’ni, bu o‘z biznesiga", 36.64],
   [39.12, "Xuddi shu muammoni hal qilish", 41.32],
   [41.32, "va o‘z biznesini noldan", 43.59],
   [43.59, "top darajaga olib chiqishni", 44.92],

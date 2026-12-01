@@ -45,11 +45,11 @@ export const TITLE = { from: 0, to: at(3.0) };
 
 // Reason 2 is read from the phone: the phone is in shot from 13.6 s to 33.2 s (source) → fully covered by B-roll.
 export type Trans = "zoom" | "whip" | "slide";
-export const BROLL: { name: string; src: string; trim: number; r: { from: number; to: number }; t: Trans }[] = [
+export const BROLL: { name: string; src: string; trim: number; r: { from: number; to: number }; t: Trans; bw?: boolean }[] = [
   { name: "Kadr: ishbilarmon (mavqe, boylik)", src: "v9/k4.mp4", trim: 0, r: r(13.6, 18.62), t: "zoom" },
   { name: "Kadr: uchrashuv (ta'sir doirasi keng insonlar)", src: "v9/k2.mp4", trim: 0, r: r(18.62, 23.47), t: "whip" },
-  { name: "Kadr: jamoa (foydasi tegmaydigan odamlar)", src: "v9/k3.mp4", trim: 0, r: r(23.47, 28.29), t: "slide" },
-  { name: "Kadr: pul (manfaatni hurmat qiladi)", src: "v9/k1.mp4", trim: 0, r: r(28.29, 33.22), t: "whip" },
+  { name: "Kadr: jamoa (foydasi tegmaydigan odamlar)", src: "v9/k3.mp4", trim: 0, r: r(23.47, 28.29), t: "slide", bw: true },
+  { name: "Kadr: pul (manfaatni hurmat qiladi)", src: "v9/k1.mp4", trim: 0, r: r(28.29, 33.22), t: "whip", bw: true },
 ];
 export const BROLL_END = at(33.22);
 

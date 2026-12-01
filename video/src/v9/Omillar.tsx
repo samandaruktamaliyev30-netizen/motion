@@ -3,7 +3,7 @@ import { AbsoluteFill, interpolate, Easing, OffthreadVideo, Sequence, staticFile
 import { Audio, Video } from "@remotion/media";
 import { at, BROLL, BROLL_END, CLIPS, DURATION, FACE, LOW, M, MUSIC_TRIM, SHOTS, TITLE } from "./timeline";
 import { PHRASES } from "./captions";
-import { LyricCaptions } from "../v8/LyricCaptions";
+import { MarkerCaptions } from "../shared/RefCaptions";
 import { Benefit, Cta, Factor, Title, TwoFaces } from "./Motion";
 
 const RAW = staticFile("v9/raw.mp4");
@@ -30,12 +30,12 @@ const Camera: React.FC<{ children: React.ReactNode }> = ({ children }) => {
 };
 
 /* B-roll clip — reference style: plain hard cut in and out, slow push inside the shot. */
-const BRollClip: React.FC<{ src: string; dur: number; pos?: string }> = ({ src, dur, pos = "50% 50%" }) => {
+const BRollClip: React.FC<{ src: string; dur: number; pos?: string; bw?: boolean }> = ({ src, dur, pos = "50% 50%", bw }) => {
   const f = useCurrentFrame();
   const push = interpolate(f, [0, dur], [1.0, 1.06]);
   return (
     <AbsoluteFill style={{ overflow: "hidden" }}>
-      <AbsoluteFill style={{ transform: `scale(${push})`, filter: BGRADE }}>
+      <AbsoluteFill style={{ transform: `scale(${push})`, filter: bw ? "grayscale(1) contrast(1.25) brightness(0.92)" : BGRADE }}>
         <OffthreadVideo src={staticFile(src)} muted style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: pos }} />
       </AbsoluteFill>
     </AbsoluteFill>
@@ -71,14 +71,14 @@ export const Omillar: React.FC = () => (
 
     {BROLL.map((b, i) => (
       <S key={b.name} name={b.name} r={b.r}>
-        <BRollClip src={b.src} dur={d(b.r)} />
+        <BRollClip src={b.src} dur={d(b.r)} bw={b.bw} />
       </S>
     ))}
 
     <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 40%, transparent 50%, rgba(0,0,0,0.38) 100%)" }} />
     <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(0,0,0,0.15) 0%, transparent 25%, transparent 50%, rgba(0,0,0,0.32) 64%, rgba(0,0,0,0.2) 100%)" }} />
 
-    <LyricCaptions phrases={PHRASES} top={LOW + 10} hide={HIDE} />
+    <MarkerCaptions phrases={PHRASES} top={LOW + 10} hide={HIDE} />
 
     <S name="Sarlavha: KIM BILAN BIZNES QURIB BÖLMAYDI" r={TITLE}><Title dur={d(TITLE)} /></S>
     <S name="1 · Xatosini tan olmaydi" r={M.f1}><Factor dur={d(M.f1)} n={1} label="Xatosini tan olmaydi" /></S>

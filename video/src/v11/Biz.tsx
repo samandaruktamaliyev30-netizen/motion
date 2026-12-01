@@ -3,8 +3,8 @@ import { AbsoluteFill, interpolate, Easing, OffthreadVideo, Sequence, staticFile
 import { Audio, Video } from "@remotion/media";
 import { at, BROLL, BROLL_END, CLIPS, DURATION, FACE, LOW, M, SHOTS, TITLE } from "./timeline";
 import { PHRASES } from "./captions";
-import { LyricCaptions } from "../v8/LyricCaptions";
-import { Book, Cta, DayOff, NoSystem, Percent, Title } from "./Motion";
+import { KeyWordCaptions } from "../shared/RefCaptions";
+import { Book, Cta, DayOff, Percent, RedCard, Title } from "./Motion";
 
 const RAW = staticFile("v11/raw.mp4");
 const VOICE = staticFile("v11/voice.wav");
@@ -78,12 +78,12 @@ export const Biz: React.FC = () => (
     <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 40%, transparent 50%, rgba(0,0,0,0.38) 100%)" }} />
     <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(0,0,0,0.15) 0%, transparent 25%, transparent 50%, rgba(0,0,0,0.32) 64%, rgba(0,0,0,0.2) 100%)" }} />
 
-    <LyricCaptions phrases={PHRASES} top={LOW + 10} hide={HIDE} />
+    <KeyWordCaptions phrases={PHRASES} top={LOW + 10} hide={HIDE} />
 
     <S name="Sarlavha: NEGA BIZNESLAR TEZ RIVOJLANMAYDI" r={TITLE}><Title dur={d(TITLE)} /></S>
     <S name="Necha foizi?" r={M.percent}><Percent dur={d(M.percent)} /></S>
     <S name="Bir kun ishga bormasa" r={M.dayOff}><DayOff dur={d(M.dayOff)} /></S>
-    <S name="Sabab: tizim yo'q" r={M.noSystem}><NoSystem dur={d(M.noSystem)} /></S>
+    <S name="Qizil kadr: to'g'ri tizim" r={M.noSystem}><RedCard dur={d(M.noSystem)} big={rel(36.64, M.noSystem)} /></S>
     <S name="Ensiklopediya (TIZIM 360)" r={M.book}><Book dur={d(M.book)} bookAt={rel(48.82, M.book)} infoAt={rel(57.6, M.book)} /></S>
     <S name="CTA: pastdagi tugma" r={M.cta}><Cta dur={d(M.cta)} /></S>
 
@@ -94,7 +94,6 @@ export const Biz: React.FC = () => (
     <Sfx name="rm-whoosh" f={TITLE.to - 10} v={0.5} />
     <Sfx name="pop" f={M.percent.from} v={0.4} />
     <Sfx name="buzz" f={M.dayOff.from + 12} v={0.2} />
-    <Sfx name="rm-switch" f={M.noSystem.from + 12} v={0.35} />
     <Sfx name="pop" f={M.book.from} v={0.4} />
     <Sfx name="riser" f={at(48.82) - 20} v={0.25} />
     <Sfx name="bass" f={at(48.82) + 6} v={0.45} />
