@@ -1,6 +1,8 @@
 // "Kim bilan biznes qurib bo'lmaydi?" — source footage/v9/kadr/main.mp4 (Bobodost, "3.mp4", 82.5 s, 4K).
 // public/v9/raw.mp4 = 4K crop x 224..1996, rows 0..3150 (black strip under the desk removed, speaker centred)
 // scaled to 1080x1920 — no face processing (user: keep the natural skin colour). Voice untouched; only pauses are cut (CLIPS).
+import { FACE_X } from "./faceTrack";
+
 export const FPS = 30;
 
 const KEEP: [number, number][] = [
@@ -83,6 +85,17 @@ const SHOTS_SRC: [number, number, number, number][] = [
   [79.9, 83, 1.0, 1.02],
 ];
 export const SHOTS: [number, number, number, number][] = SHOTS_SRC.map(([a, b, s0, s1]) => [at(a), at(b), s0, s1]);
+
+// Close-ups use public/v9/raw_close.mp4 (cut from the 4K master: sharp, 1312x1920, covers raw x −30…1109 at 1.15x)
+// and stand perfectly still: one fixed horizontal offset per shot, from the median face position in that shot.
+export const CLOSE_W = 1312;
+const median = (v: number[]) => [...v].sort((x, y) => x - y)[Math.floor(v.length / 2)];
+export const CLOSE_TX: number[] = SHOTS_SRC.map(([a, b, s0]) => {
+  if (s0 < 1.1) return 0;
+  const xs = FACE_X.slice(Math.round((a * FPS) / 3), Math.max(Math.round((a * FPS) / 3) + 1, Math.round((b * FPS) / 3)));
+  const xClose = (median(xs) + 30) * 1.15;
+  return Math.max(-(CLOSE_W - 1080), Math.min(0, Math.round(540 - xClose)));
+});
 
 // Music: "my head is empty — i was only temporary (slowed + reverb)" — calm, low-toned (user: Freedom was too playful).
 // public/v9/music.wav is cut from 5 s in, so the track opens up right as reason 2 (B-roll) starts.

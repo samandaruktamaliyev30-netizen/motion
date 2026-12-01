@@ -1,38 +1,51 @@
 import React from "react";
 import { AbsoluteFill, interpolate, Easing, OffthreadVideo, Sequence, staticFile, useCurrentFrame } from "remotion";
 import { Audio, Video } from "@remotion/media";
-import { at, BROLL, BROLL_END, CLIPS, DURATION, FACE, LOW, M, MUSIC_TRIM, SHOTS, TITLE } from "./timeline";
+import { at, BROLL, BROLL_END, CLIPS, DURATION, FACE, LOW, M, MUSIC_TRIM, SHOTS, TITLE, CLOSE_TX, CLOSE_W } from "./timeline";
 import { PHRASES } from "./captions";
-import { FACE_X } from "./faceTrack";
 import { MarkerCaptions } from "../shared/RefCaptions";
 import { Benefit, Cta, Factor, Title, TwoFaces } from "./Motion";
 
 const RAW = staticFile("v9/raw.mp4");
+const RAW_CLOSE = staticFile("v9/raw_close.mp4");
 const VOICE = staticFile("v9/voice.wav");
 const GRADE = "contrast(1.06) saturate(1.04) brightness(1.02)";
 const BGRADE = "contrast(1.05) saturate(0.96) brightness(0.95)";
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 
 
-/* Speaker camera — reference style: hard cuts; every jump cut is hidden by switching framing
-   (wide ↔ close-up, alternating SHOTS); slow push inside each shot; no blur, no zoom-through. */
-const Camera: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+/* Speaker camera — reference style: hard cuts; every jump cut is hidden by switching framing (wide ↔ close-up).
+   Wide shots: the normal frame with a gentle push. Close-ups: a separate sharp 4K-cut source, completely still
+   (no tracking, no zoom) so nothing shimmers or shakes. */
+const SpeakerClips: React.FC<{ src: string; width: number }> = ({ src, width }) => (
+  <>
+    {CLIPS.map((c, i) => (
+      <Sequence key={i} name={`Spiker ${i + 1}`} from={c.out} durationInFrames={c.srcEnd - c.srcStart} layout="none">
+        <Video src={src} muted trimBefore={c.srcStart} objectFit="fill" style={{ position: "absolute", left: 0, top: 0, width, height: 1920 }} />
+      </Sequence>
+    ))}
+  </>
+);
+const Camera: React.FC = () => {
   const f = useCurrentFrame();
-  const shot = SHOTS.find(([a, b]) => f >= a && f < b) ?? SHOTS[SHOTS.length - 1];
-  const [a, b, s0, s1] = shot;
-  const s = interpolate(f, [a, b], [s0, s1], { ...clamp, easing: Easing.inOut(Easing.sin) });
-  // close-ups follow the face horizontally (smoothed track), clamped so no frame edge shows
-  const clip = CLIPS.find((c) => f >= c.out && f < c.out + (c.srcEnd - c.srcStart)) ?? CLIPS[CLIPS.length - 1];
-  const src = clip.srcStart + (f - clip.out);
-  const fx = FACE_X[Math.min(FACE_X.length - 1, Math.max(0, Math.round(src / 3)))];
-  const k = Math.max(0, Math.min(1, (s - 1) / 0.15));
-  const room = (s - 1) * 540;
-  const tx = Math.max(-room, Math.min(room, -(fx - 540) * s)) * k;
   // fully hidden under the B-roll block → skip decoding the speaker there (big render-time saving)
   if (f >= BROLL[0].r.from && f < BROLL_END) return null;
+  const idx = SHOTS.findIndex(([a, b]) => f >= a && f < b);
+  const i = idx < 0 ? SHOTS.length - 1 : idx;
+  const [a, b, s0, s1] = SHOTS[i];
+  if (s0 > 1.1) {
+    return (
+      <AbsoluteFill style={{ filter: GRADE, overflow: "hidden" }}>
+        <div style={{ position: "absolute", left: CLOSE_TX[i], top: 0, width: CLOSE_W, height: 1920 }}>
+          <SpeakerClips src={RAW_CLOSE} width={CLOSE_W} />
+        </div>
+      </AbsoluteFill>
+    );
+  }
+  const s = interpolate(f, [a, b], [s0, s1], { ...clamp, easing: Easing.inOut(Easing.sin) });
   return (
-    <AbsoluteFill style={{ transform: `translateX(${tx}px) scale(${s})`, transformOrigin: `540px ${FACE.cy}px`, filter: GRADE }}>
-      {children}
+    <AbsoluteFill style={{ transform: `scale(${s})`, transformOrigin: `540px ${FACE.cy}px`, filter: GRADE }}>
+      <SpeakerClips src={RAW} width={1080} />
     </AbsoluteFill>
   );
 };
@@ -69,13 +82,7 @@ const HIDE: [number, number][] = [[TITLE.from, TITLE.to], ...Object.values(M).ma
 
 export const Omillar: React.FC = () => (
   <AbsoluteFill style={{ backgroundColor: "black" }}>
-    <Camera>
-      {CLIPS.map((c, i) => (
-        <Sequence key={i} name={`Spiker ${i + 1}`} from={c.out} durationInFrames={c.srcEnd - c.srcStart}>
-          <Video src={RAW} muted trimBefore={c.srcStart} />
-        </Sequence>
-      ))}
-    </Camera>
+    <Camera />
 
     {BROLL.map((b, i) => (
       <S key={b.name} name={b.name} r={b.r}>
