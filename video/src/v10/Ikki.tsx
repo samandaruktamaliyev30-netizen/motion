@@ -172,7 +172,7 @@ export const Ikki: React.FC = () => (
         <Audio src={VOICE} trimBefore={c.srcStart} />
       </Sequence>
     ))}
-    <Audio name="Music: YOM OFFICIEL - Garden of Eden (Kimyo papkasidan)" src={staticFile("v10/music.wav")} volume={0.9} />
+    <Audio name="Music: YOM OFFICIEL - Garden of Eden (Kimyo papkasidan)" src={staticFile("v10/music.wav")} volume={0.5} />
   </AbsoluteFill>
 );
 

@@ -11,3 +11,4 @@
 ## Umumiy
 - Spikerning yuzi hech qachon matn yoki grafika bilan yopilmasin.
 - Animatsiyalar pastda (iyakdan pastda) chiqsin.
+- Video boshidagi 3 soniyalik sarlavha (title) uslubi **har videoda boshqacha** bo'lsin — oldingi videolardagi ramka/rang/animatsiyani takrorlama.

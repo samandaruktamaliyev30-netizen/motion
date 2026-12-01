@@ -8,32 +8,66 @@ import { LOW, SEAM } from "./timeline";
 // Apple-style family (Sadoqat / Kim bilan biznes): clear glass, thin white frame, one blue accent.
 const BLUE = "#0A84FF";
 const RED = "#FF453A";
-const INK = "#111317";
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 const EASE = Easing.bezier(0.2, 0.8, 0.2, 1);
 
-/* ---------- title: stacked white + red blocks, 0–3 s ---------- */
+/* ---------- title (new style for this video): dark glass card with a rotating gradient frame,
+   spaced small caps on top, big gradient headline whose letters blur in one by one, 0–3 s ---------- */
 export const Title: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   const outAt = dur - 10;
-  const a = spring({ frame: f, fps, config: { damping: 16, stiffness: 170 } });
-  const b = spring({ frame: f - 5, fps, config: { damping: 16, stiffness: 170 } });
-  const o1 = interpolate(f, [outAt, outAt + 9], [0, 1], { ...clamp, easing: Easing.in(Easing.cubic) });
-  const o2 = interpolate(f, [outAt + 2, outAt + 10], [0, 1], { ...clamp, easing: Easing.in(Easing.cubic) });
-  const shine = interpolate(f, [16, 40], [-40, 140], clamp);
-  const t1 = interpolate(f, [5, 15], [0, 1], { ...clamp, easing: EASE });
-  const t2 = interpolate(f, [10, 20], [0, 1], { ...clamp, easing: EASE });
-  const word: React.CSSProperties = { fontFamily: INTER, fontWeight: 900, letterSpacing: -1.5, lineHeight: 1, whiteSpace: "nowrap" };
-  const block = (bg: string): React.CSSProperties => ({ position: "relative", overflow: "hidden", background: bg, borderRadius: 14, padding: "14px 30px 18px", boxShadow: "0 16px 36px rgba(0,0,0,0.45)" });
+  const card = spring({ frame: f, fps, config: { damping: 16, stiffness: 150 } });
+  const o = interpolate(f, [outAt, outAt + 10], [0, 1], { ...clamp, easing: Easing.in(Easing.cubic) });
+  const top = interpolate(f, [4, 16], [0, 1], { ...clamp, easing: EASE });
+  const spin = f * 4; // degrees
+  const head = "IKKI XIL ODAM".split("");
   return (
-    <div style={{ position: "absolute", top: LOW + 40, left: 0, right: 0, display: "flex", flexDirection: "column", alignItems: "center", gap: 10, transform: "rotate(-2deg)" }}>
-      <div style={{ ...block("#FFFFFF"), transform: `translateX(${(1 - a) * -700 - o1 * 900}px)`, filter: `blur(${o1 * 12}px)`, opacity: 1 - o1 * 0.8 }}>
-        <div style={{ ...word, fontSize: 84, color: INK, transform: `translateY(${(1 - t1) * 110}%)` }}>BIZNESDAGI</div>
-        <div style={{ position: "absolute", top: 0, bottom: 0, left: `${shine}%`, width: "18%", background: "linear-gradient(90deg, transparent, rgba(255,255,255,0.7), transparent)", transform: "skewX(-20deg)", mixBlendMode: "overlay" }} />
-      </div>
-      <div style={{ ...block("linear-gradient(180deg, #F2423A, #D32F2F)"), border: "3px solid white", transform: `translateX(${(1 - b) * 700 + o2 * 900}px)`, filter: `blur(${o2 * 12}px)`, opacity: 1 - o2 * 0.8 }}>
-        <div style={{ ...word, fontSize: 92, color: "white", textShadow: "0 3px 0 rgba(0,0,0,0.18)", transform: `translateY(${(1 - t2) * 110}%)` }}>IKKI XIL ODAM</div>
+    <div style={{ position: "absolute", top: LOW + 20, left: 0, right: 0, display: "flex", justifyContent: "center" }}>
+      <div
+        style={{
+          position: "relative",
+          padding: 3,
+          borderRadius: 34,
+          overflow: "hidden",
+          opacity: Math.min(1, card * 1.4) * (1 - o),
+          transform: `scale(${(0.85 + card * 0.15) * (1 - o * 0.12)})`,
+          filter: `blur(${(1 - Math.min(1, card)) * 10 + o * 14}px)`,
+          boxShadow: "0 24px 60px rgba(0,0,0,0.5), 0 0 40px rgba(90,140,255,0.25)",
+        }}
+      >
+        {/* rotating gradient frame */}
+        <div style={{ position: "absolute", left: "50%", top: "50%", width: 1400, height: 1400, marginLeft: -700, marginTop: -700, background: "conic-gradient(from 0deg, #5AC8FA, #0A84FF, #BF5AF2, #FF375F, #FFD60A, #5AC8FA)", transform: `rotate(${spin}deg)` }} />
+        <div style={{ position: "relative", borderRadius: 31, background: "linear-gradient(160deg, rgba(14,18,30,0.92), rgba(10,12,22,0.86))", backdropFilter: "blur(20px)", padding: "22px 52px 28px", display: "flex", flexDirection: "column", alignItems: "center", gap: 6 }}>
+          <div style={{ fontFamily: INTER, fontWeight: 700, fontSize: 40, letterSpacing: 14, marginRight: -14, color: "rgba(255,255,255,0.85)", opacity: top, transform: `translateY(${(1 - top) * 14}px)` }}>BIZNESDAGI</div>
+          <div style={{ display: "flex", whiteSpace: "pre" }}>
+            {head.map((ch, i) => {
+              const k = interpolate(f, [8 + i * 1.3, 18 + i * 1.3], [0, 1], { ...clamp, easing: EASE });
+              return (
+                <span
+                  key={i}
+                  style={{
+                    display: "inline-block",
+                    fontFamily: INTER,
+                    fontWeight: 900,
+                    fontSize: 98,
+                    lineHeight: 1.05,
+                    letterSpacing: -2,
+                    backgroundImage: "linear-gradient(180deg, #FFFFFF 30%, #9CC9FF 100%)",
+                    WebkitBackgroundClip: "text",
+                    backgroundClip: "text",
+                    color: "transparent",
+                    opacity: k,
+                    filter: `blur(${(1 - k) * 10}px)`,
+                    transform: `translateY(${(1 - k) * 24}px) scale(${0.9 + k * 0.1})`,
+                  }}
+                >
+                  {ch}
+                </span>
+              );
+            })}
+          </div>
+        </div>
       </div>
     </div>
   );
