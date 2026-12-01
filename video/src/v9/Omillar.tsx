@@ -81,9 +81,10 @@ const BRollClip: React.FC<{ src: string; trim: number; dur: number; t: Trans; la
 
 const Flash: React.FC<{ at: number[] }> = ({ at: cuts }) => {
   const f = useCurrentFrame();
-  const v = Math.max(0, ...cuts.map((c) => interpolate(f, [c - 2, c, c + 7], [0, 0.45, 0], clamp)));
+  const v = Math.max(0, ...cuts.map((c) => interpolate(f, [c - 2, c, c + 7], [0, 0.32, 0], clamp)));
   if (v <= 0) return null;
-  return <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 45%, rgba(255,252,245,1), rgba(255,245,225,0.5) 65%)", opacity: v, mixBlendMode: "screen" }} />;
+  // plain translucent white (no mix-blend-mode: "screen" rendered as solid white in full renders)
+  return <AbsoluteFill style={{ background: `rgba(255,252,245,${v})` }} />;
 };
 
 const S: React.FC<{ name: string; r: { from: number; to: number }; children: React.ReactNode }> = ({ name, r, children }) => (
