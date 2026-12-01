@@ -1,7 +1,7 @@
 import React from "react";
 import { AbsoluteFill, interpolate, Easing, OffthreadVideo, Sequence, staticFile, useCurrentFrame } from "remotion";
 import { Audio, Video } from "@remotion/media";
-import { at, BROLL, BROLL_END, CLIPS, DURATION, FACE, LOW, M, MUSIC_TRIM, SHOTS, TITLE, type Trans } from "./timeline";
+import { at, BROLL, BROLL_END, CLIPS, DURATION, FACE, LOW, M, MUSIC_TRIM, SHOTS, TITLE } from "./timeline";
 import { PHRASES } from "./captions";
 import { LyricCaptions } from "../v8/LyricCaptions";
 import { Benefit, Cta, Factor, Title, TwoFaces } from "./Motion";
@@ -11,81 +11,37 @@ const VOICE = staticFile("v9/voice.wav");
 const GRADE = "contrast(1.06) saturate(1.04) brightness(1.02)";
 const BGRADE = "contrast(1.05) saturate(0.96) brightness(0.95)";
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
-const EASE = Easing.bezier(0.2, 0.8, 0.2, 1);
-const TR = 9; // transition length (frames)
 
-const DirBlur: React.FC<{ id: string; sx: number; sy: number }> = ({ id, sx, sy }) => (
-  <svg width={0} height={0} style={{ position: "absolute" }}>
-    <filter id={id} x="-20%" y="-20%" width="140%" height="140%">
-      <feGaussianBlur stdDeviation={`${sx} ${sy}`} />
-    </filter>
-  </svg>
-);
 
-/* Speaker camera: slow pushes; zoom-through into the B-roll block; zoom-out arrival after it. */
+/* Speaker camera — reference style: hard cuts; every jump cut is hidden by switching framing
+   (wide ↔ close-up, alternating SHOTS); slow push inside each shot; no blur, no zoom-through. */
 const Camera: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const f = useCurrentFrame();
   const shot = SHOTS.find(([a, b]) => f >= a && f < b) ?? SHOTS[SHOTS.length - 1];
   const [a, b, s0, s1] = shot;
-  let s = interpolate(f, [a, b], [s0, s1], { ...clamp, easing: Easing.inOut(Easing.sin) });
-  let blur = 0;
-  const since = f - a;
-  if (a > 0 && since < 4) {
-    s *= 1 + (4 - since) * 0.01;
-    blur = (4 - since) * 1.0;
-  }
-  const into = f >= BROLL[0].r.from ? 0 : interpolate(f, [BROLL[0].r.from - TR, BROLL[0].r.from], [0, 1], { ...clamp, easing: Easing.in(Easing.cubic) });
-  const back = f < BROLL_END ? 0 : interpolate(f, [BROLL_END, BROLL_END + 10], [1, 0], { ...clamp, easing: Easing.out(Easing.cubic) });
-  s *= 1 + into * 0.3 + back * 0.25;
-  blur += into * 12 + back * 10;
+  const s = interpolate(f, [a, b], [s0, s1], { ...clamp, easing: Easing.inOut(Easing.sin) });
   // fully hidden under the B-roll block → skip decoding the speaker there (big render-time saving)
-  if (f >= BROLL[0].r.from + TR && f < BROLL_END) return null;
+  if (f >= BROLL[0].r.from && f < BROLL_END) return null;
   return (
-    <AbsoluteFill style={{ transform: `scale(${s})`, transformOrigin: `${FACE.cx}px ${FACE.cy}px`, filter: `${GRADE} blur(${blur}px)` }}>
+    <AbsoluteFill style={{ transform: `scale(${s})`, transformOrigin: `${FACE.cx}px ${FACE.cy}px`, filter: GRADE }}>
       {children}
     </AbsoluteFill>
   );
 };
 
-/* B-roll clip: enters with its transition; stays TR frames past its end under the next clip
-   (no speaker/phone peeking through); the last one leaves only after the phone is gone. */
-const BRollClip: React.FC<{ src: string; trim: number; dur: number; t: Trans; last: boolean; id: string }> = ({ src, trim, dur, t, last, id }) => {
+/* B-roll clip — reference style: plain hard cut in and out, slow push inside the shot. */
+const BRollClip: React.FC<{ src: string; dur: number; pos?: string }> = ({ src, dur, pos = "50% 50%" }) => {
   const f = useCurrentFrame();
-  const k = interpolate(f, [0, TR], [1, 0], { ...clamp, easing: EASE });
-  const push = interpolate(f, [0, dur + TR], [1.0, 1.08]);
-  let tf = "";
-  let sx = 0;
-  let sy = 0;
-  let blur = 0;
-  if (t === "zoom") {
-    tf = `scale(${1 + k * 0.4})`;
-    blur = k * 16;
-  } else if (t === "whip") {
-    tf = `translateX(${k * 100}%)`;
-    sx = k * 60;
-  } else {
-    tf = `translateY(${k * -100}%)`;
-    sy = k * 60;
-  }
-  const out = last ? interpolate(f, [dur, dur + TR], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) }) : 0;
-  const filterUrl = sx || sy ? ` url(#${id})` : "";
+  const push = interpolate(f, [0, dur], [1.0, 1.06]);
   return (
     <AbsoluteFill style={{ overflow: "hidden" }}>
-      {sx || sy ? <DirBlur id={id} sx={sx} sy={sy} /> : null}
-      <AbsoluteFill style={{ transform: `${tf} scale(${push * (1 + out * 0.4)})`, filter: blur + out > 0 || filterUrl ? `${BGRADE} blur(${blur + out * 14}px)${filterUrl}` : BGRADE, opacity: 1 - out }}>
-        <OffthreadVideo src={staticFile(src)} trimBefore={trim} muted style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+      <AbsoluteFill style={{ transform: `scale(${push})`, filter: BGRADE }}>
+        <OffthreadVideo src={staticFile(src)} muted style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: pos }} />
       </AbsoluteFill>
     </AbsoluteFill>
   );
 };
 
-const Flash: React.FC<{ at: number[] }> = ({ at: cuts }) => {
-  const f = useCurrentFrame();
-  const v = Math.max(0, ...cuts.map((c) => interpolate(f, [c - 2, c, c + 7], [0, 0.32, 0], clamp)));
-  if (v <= 0) return null;
-  // plain translucent white (no mix-blend-mode: "screen" rendered as solid white in full renders)
-  return <AbsoluteFill style={{ background: `rgba(255,252,245,${v})` }} />;
-};
 
 const S: React.FC<{ name: string; r: { from: number; to: number }; children: React.ReactNode }> = ({ name, r, children }) => (
   <Sequence name={name} from={r.from} durationInFrames={r.to - r.from}>
@@ -102,7 +58,6 @@ const Sfx: React.FC<{ name: string; f: number; v?: number }> = ({ name, f, v = 0
 );
 
 const HIDE: [number, number][] = [[TITLE.from, TITLE.to], ...Object.values(M).map((r) => [r.from, r.to] as [number, number])];
-const CUTS = [...BROLL.map((b) => b.r.from), BROLL_END];
 
 export const Omillar: React.FC = () => (
   <AbsoluteFill style={{ backgroundColor: "black" }}>
@@ -115,14 +70,13 @@ export const Omillar: React.FC = () => (
     </Camera>
 
     {BROLL.map((b, i) => (
-      <S key={b.name} name={b.name} r={{ from: b.r.from, to: b.r.to + TR }}>
-        <BRollClip src={b.src} trim={b.trim} dur={d(b.r)} t={b.t} last={i === BROLL.length - 1} id={`v9db${i}`} />
+      <S key={b.name} name={b.name} r={b.r}>
+        <BRollClip src={b.src} dur={d(b.r)} />
       </S>
     ))}
 
     <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 40%, transparent 50%, rgba(0,0,0,0.38) 100%)" }} />
     <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(0,0,0,0.15) 0%, transparent 25%, transparent 50%, rgba(0,0,0,0.32) 64%, rgba(0,0,0,0.2) 100%)" }} />
-    <Flash at={CUTS} />
 
     <LyricCaptions phrases={PHRASES} top={LOW + 10} hide={HIDE} />
 
@@ -148,11 +102,6 @@ export const Omillar: React.FC = () => (
         <Sfx name="tick" f={r.from + 8} v={0.3} />
       </React.Fragment>
     ))}
-    <Sfx name="whoosh" f={BROLL[0].r.from - TR} v={0.45} />
-    <Sfx name="rm-whip" f={BROLL[1].r.from - 2} v={0.55} />
-    <Sfx name="rm-whoosh" f={BROLL[2].r.from - 2} v={0.55} />
-    <Sfx name="rm-whip" f={BROLL[3].r.from - 2} v={0.55} />
-    <Sfx name="whoosh" f={BROLL_END} v={0.4} />
     <Sfx name="rm-switch" f={M.benefit.from + 14} v={0.35} />
     <Sfx name="rm-mouse-click" f={M.cta.from + 50} v={0.45} />
 

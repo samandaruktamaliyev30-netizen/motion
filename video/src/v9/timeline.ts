@@ -64,23 +64,24 @@ export const M = {
   cta: { from: at(79.9), to: DURATION }, // "fikrlaringizni izohlarda yozib qoldiring"
 };
 
-// Camera on the speaker: [from, to, scaleFrom, scaleTo] (source seconds). Small steps hide the jump cuts.
+// Camera on the speaker (reference style): wide 1.0 ↔ close-up 1.2 alternate at every cut, so jump cuts read as edits.
 const SHOTS_SRC: [number, number, number, number][] = [
   [0, 3.0, 1.0, 1.02],
-  [3.0, 6.02, 1.0, 1.02],
-  [6.02, 10.54, 1.04, 1.05],
-  [10.54, 13.6, 1.0, 1.02],
+  [3.0, 6.02, 1.2, 1.22],
+  [6.02, 10.54, 1.0, 1.02],
+  [10.54, 13.6, 1.2, 1.22],
   [33.22, 35.58, 1.0, 1.02],
-  [35.58, 41.22, 1.04, 1.05],
-  [41.22, 44.97, 1.0, 1.02],
-  [44.97, 47.3, 1.0, 1.02],
-  [47.3, 52.76, 1.04, 1.05],
-  [52.98, 56.57, 1.0, 1.02],
+  [35.58, 41.46, 1.2, 1.22],
+  [41.46, 44.97, 1.0, 1.02],
+  [44.97, 47.3, 1.2, 1.22],
+  [47.3, 52.76, 1.0, 1.02],
+  [52.98, 56.57, 1.2, 1.22],
   [56.57, 61.72, 1.0, 1.02],
-  [61.72, 68.48, 1.04, 1.05],
+  [61.72, 68.48, 1.2, 1.22],
   [68.48, 74.88, 1.0, 1.02],
-  [74.88, 79.9, 1.04, 1.05],
-  [79.9, 83, 1.0, 1.03],
+  [74.88, 77.38, 1.2, 1.22],
+  [77.38, 79.9, 1.0, 1.02],
+  [79.9, 83, 1.2, 1.22],
 ];
 export const SHOTS: [number, number, number, number][] = SHOTS_SRC.map(([a, b, s0, s1]) => [at(a), at(b), s0, s1]);
 
