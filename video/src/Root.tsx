@@ -12,6 +12,7 @@ import { Biznes, BIZNES_DURATION } from "./v7/Biznes";
 import { Sadoqat, SADOQAT_DURATION } from "./v8/Sadoqat";
 import { Omillar, OMILLAR_DURATION } from "./v9/Omillar";
 import { Ikki, IKKI_DURATION } from "./v10/Ikki";
+import { Biz, BIZ_DURATION } from "./v11/Biz";
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -36,6 +37,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="KIUT" component={Kiut2} durationInFrames={KIUT2_DURATION} fps={30} width={1080} height={1920} />
       <Composition id="MilliySertifikat2" component={Reel2} durationInFrames={REEL2_DURATION} fps={30} width={1080} height={1920} />
       <Composition id="SertifikatFikr" component={Sertifikat3} durationInFrames={S3_DURATION} fps={30} width={1080} height={1920} />
+      <Composition id="NegaTezRivojlanmaydi" component={Biz} durationInFrames={BIZ_DURATION} fps={30} width={1080} height={1920} />
       <Composition id="IkkiXilOdam" component={Ikki} durationInFrames={IKKI_DURATION} fps={30} width={1080} height={1920} />
       <Composition id="KimBilanBiznes" component={Omillar} durationInFrames={OMILLAR_DURATION} fps={30} width={1080} height={1920} />
       <Composition id="Sadoqat" component={Sadoqat} durationInFrames={SADOQAT_DURATION} fps={30} width={1080} height={1920} />

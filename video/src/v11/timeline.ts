@@ -1,0 +1,75 @@
+// "Nega bizneslar tez rivojlanmaydi" — source footage/v11/kadr/main.mp4 (Bobodost, "7.mp4", 66.2 s, 4K).
+// public/v11/raw.mp4 = 4K crop x 270..2042, rows 0..3150 (speaker centred), 1080x1920, no face processing.
+// Voice untouched. Cuts: short pauses + a repeated sentence (52.25–57.45 said twice → keep the second take).
+export const FPS = 30;
+
+const KEEP: [number, number][] = [
+  [0, 13.91],
+  [14.14, 20.23],
+  [20.36, 24.99],
+  [25.19, 46.39],
+  [46.55, 52.25],
+  [57.45, 66.2],
+];
+export const CLIPS: { srcStart: number; srcEnd: number; out: number }[] = (() => {
+  let out = 0;
+  return KEEP.map(([a, b]) => {
+    const c = { srcStart: Math.round(a * FPS), srcEnd: Math.round(b * FPS), out };
+    out += c.srcEnd - c.srcStart;
+    return c;
+  });
+})();
+const lastClip = CLIPS[CLIPS.length - 1];
+export const DURATION = lastClip.out + lastClip.srcEnd - lastClip.srcStart;
+
+export const at = (sec: number): number => {
+  const f = Math.round(sec * FPS);
+  for (const c of CLIPS) {
+    if (f < c.srcStart) return c.out;
+    if (f < c.srcEnd) return c.out + (f - c.srcStart);
+  }
+  return DURATION;
+};
+
+// Speaker: face centre (540, 810), chin ≈ 990. Overlays low on the chest (user-approved position).
+export const FACE = { cx: 540, cy: 810 };
+export const LOW = 1210;
+
+const r = (a: number, b: number) => ({ from: at(a), to: at(b) });
+
+export const TITLE = { from: 0, to: at(3.0) };
+
+// Voice-over read from the phone: phone in shot 14.1–28.85 s (source) → fully covered by B-roll.
+export type Trans = "zoom" | "whip" | "slide";
+export const BROLL: { name: string; src: string; r: { from: number; to: number }; t: Trans; pos?: string }[] = [
+  { name: "Uchrashuv (hozir tushuntiraman)", src: "v11/meet.mp4", r: r(14.14, 16.4), t: "zoom" },
+  { name: "Ishbilarmon (biznes qildim deb o'ylashadi)", src: "v11/walk.mp4", r: r(16.4, 20.23), t: "whip" },
+  { name: "Ko'milgan xodim (tizimlashmagan, har kuni ishga)", src: "v11/overload.mp4", r: r(20.36, 25.19), t: "slide" },
+  { name: "Kalkulyator (hisob-kitob)", src: "v11/calc.mp4", r: r(25.19, 27.2), t: "whip" },
+  { name: "Pul (xodimlarga oylik)", src: "v11/money.mp4", r: r(27.2, 28.95), t: "zoom" },
+];
+export const BROLL_END = at(28.95);
+
+// Motion inserts (subtitles hidden while each is on screen).
+export const M = {
+  percent: r(5.2, 9.81), // "Xo'sh, ulardan necha foizi o'z daromadini ko'paytirib…"
+  dayOff: r(32.12, 35.1), // "bir kun ishga bormasa ham ta'sir qiladi"
+  noSystem: r(36.64, 39.1), // "to'g'ri tizim qura olmaganidan kelib chiqadi"
+  book: r(46.55, 61.3), // "15 yillik tajribam asosida … ensiklopediyamni yaratdim … barcha ma'lumotlar mavjud"
+  cta: { from: at(61.32), to: DURATION }, // "sotib olish uchun pastdagi tugmani bosib…"
+};
+
+const SHOTS_SRC: [number, number, number, number][] = [
+  [0, 3.0, 1.0, 1.02],
+  [3.0, 5.2, 1.04, 1.05],
+  [5.2, 9.81, 1.0, 1.02],
+  [9.81, 14.14, 1.04, 1.05],
+  [28.95, 32.12, 1.0, 1.02],
+  [32.12, 35.12, 1.0, 1.02],
+  [35.12, 39.12, 1.04, 1.05],
+  [39.12, 46.55, 1.0, 1.03],
+  [46.55, 57.45, 1.0, 1.02],
+  [57.45, 61.32, 1.04, 1.05],
+  [61.32, 67, 1.0, 1.03],
+];
+export const SHOTS: [number, number, number, number][] = SHOTS_SRC.map(([a, b, s0, s1]) => [at(a), at(b), s0, s1]);
