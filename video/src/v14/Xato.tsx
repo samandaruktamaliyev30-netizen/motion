@@ -123,8 +123,6 @@ export const Xato: React.FC = () => (
     <S name="CTA: yuboring + obuna" r={M.cta}><Cta dur={d(M.cta)} subAt={rel(34.93, M.cta)} /></S>
 
     {SHOTS.slice(1).map(([a], i) => <Sfx key={`cut${i}`} name="rm-whoosh" f={a - 3} v={0.16} />)}
-    <Sfx name="buzz" f={0} v={0.18} />
-    <Sfx name="buzz" f={30} v={0.14} />
     <Sfx name="rm-whoosh" f={TITLE.to - 9} v={0.35} />
     <Sfx name="pop" f={at(3.99)} v={0.35} />
     <Sfx name="tick" f={at(5.89)} v={0.3} />

@@ -10,7 +10,6 @@ import { LOW, SEAM } from "./timeline";
    Strong dark text shadow throughout (white shirt behind). */
 const BLUE = "#0A84FF";
 const RED = "#FF3B30";
-const CYAN = "#00E5FF";
 const GOLD = "#FFC93C";
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 const EASE = Easing.bezier(0.2, 0.8, 0.2, 1);
@@ -23,53 +22,25 @@ const Fade: React.FC<{ dur: number; children: React.ReactNode; top?: number; gap
   return <div style={{ position: "absolute", top, left: 0, right: 0, display: "flex", flexDirection: "column", alignItems: "center", gap, opacity: 1 - out, filter: `drop-shadow(0 3px 5px rgba(0,0,0,0.75)) blur(${out * 10}px)`, transform: `scale(${1 - out * 0.05})` }}>{children}</div>;
 };
 
-/* ---------- title (new style for this video): GLITCH — RGB split, slice displacement, scanlines,
-   a warning sign; exits like a TV switching off ---------- */
-const Glitch: React.FC<{ text: string; size: number; color: string; f: number; amt: number; seed: string }> = ({ text, size, color, f, amt, seed }) => {
-  const j = (k: string, s = 1) => (random(`${seed}${k}${Math.floor(f / 2)}`) - 0.5) * 2 * s * amt;
-  const base: React.CSSProperties = { fontFamily: BEBAS, fontSize: size, lineHeight: 0.92, letterSpacing: 3, whiteSpace: "nowrap" };
-  const bands = [0, 1, 2, 3];
-  return (
-    <div style={{ position: "relative" }}>
-      <div style={{ ...base, color: CYAN, position: "absolute", left: j("cx", 10) - 4 * amt, top: j("cy", 3), opacity: 0.8 * Math.min(1, amt * 2), mixBlendMode: "screen" }}>{text}</div>
-      <div style={{ ...base, color: RED, position: "absolute", left: j("rx", 10) + 4 * amt, top: j("ry", 3), opacity: 0.8 * Math.min(1, amt * 2), mixBlendMode: "screen" }}>{text}</div>
-      {bands.map((b) => (
-        <div key={b} style={{ ...base, color, position: b === 0 ? "relative" : "absolute", left: b === 0 ? 0 : j(`b${b}`, 26), top: 0, clipPath: `inset(${b * 25}% 0 ${100 - (b + 1) * 25}% 0)`, textShadow: "0 6px 26px rgba(0,0,0,0.6)" }}>{text}</div>
-      ))}
-    </div>
-  );
-};
+/* ---------- title: clean — lines rise in, hold steady for 3 s, then fade away. No flicker. ---------- */
 export const Title: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const burst = (a: number, b: number) => interpolate(f, [a, a + 2, b], [0, 1, 0], clamp);
-  const amt = Math.max(burst(0, 14), burst(30, 38), burst(dur - 12, dur - 6) * 1.4, 0.06);
-  const inn = spring({ frame: f, fps, config: { damping: 14, stiffness: 160 } });
-  const off = interpolate(f, [dur - 7, dur], [1, 0], { ...clamp, easing: Easing.in(Easing.cubic) }); // TV-off
-  const warn = spring({ frame: f - 10, fps, config: { damping: 8, stiffness: 240 } });
-  const blink = Math.floor(f / 6) % 2 === 0 ? 1 : 0.55;
+  const l1 = spring({ frame: f, fps, config: { damping: 18, stiffness: 140 } });
+  const l2 = spring({ frame: f - 4, fps, config: { damping: 18, stiffness: 140 } });
+  const out = interpolate(f, [dur - 8, dur], [0, 1], { ...clamp, easing: Easing.in(Easing.cubic) });
+  const line = (p: number): React.CSSProperties => ({ opacity: Math.min(1, p * 1.4), transform: `translateY(${(1 - p) * 40}px)` });
+  const base: React.CSSProperties = { fontFamily: BEBAS, lineHeight: 0.92, letterSpacing: 3, whiteSpace: "nowrap", textShadow: "0 4px 10px rgba(0,0,0,0.6), 0 8px 30px rgba(0,0,0,0.5)" };
   return (
     <>
-      <div style={{ position: "absolute", left: 0, right: 0, top: LOW - 170, bottom: 0, background: "linear-gradient(180deg, transparent, rgba(3,4,8,0.6) 30%, rgba(3,4,8,0.75))", opacity: Math.min(inn, off + 0.2) }} />
-      <div style={{ position: "absolute", top: LOW - 110, left: 0, right: 0, display: "flex", flexDirection: "column", alignItems: "center", transform: `scaleY(${off}) scaleX(${0.6 + off * 0.4})`, opacity: off > 0.02 ? 1 : 0 }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 6, transform: `scale(${f >= 10 ? warn : 0})` }}>
-          <svg width={64} height={64} viewBox="0 0 24 24" style={{ opacity: blink, filter: `drop-shadow(0 0 10px ${RED})` }}>
-            <path d="M12 2.5L22.5 21h-21z" fill={RED} />
-            <path d="M12 9v5.5" stroke="white" strokeWidth={2.4} strokeLinecap="round" />
-            <circle cx="12" cy="17.6" r="1.4" fill="white" />
-          </svg>
-          <span style={{ fontFamily: "monospace", fontSize: 30, fontWeight: 700, color: RED, letterSpacing: 4, textShadow: SH }}>ERROR</span>
-        </div>
-        <div style={{ opacity: Math.min(1, inn * 1.5), transform: `translateY(${(1 - inn) * 30}px)` }}>
-          <Glitch text="TADBIRKORLARDAGI" size={118} color="white" f={f} amt={amt} seed="a" />
-        </div>
-        <div style={{ display: "flex", alignItems: "baseline", gap: 22, marginTop: 4, opacity: Math.min(1, inn * 1.5) }}>
-          <Glitch text="BIR XIL" size={150} color="white" f={f + 7} amt={amt} seed="b" />
-          <Glitch text="XATOLIK" size={150} color={RED} f={f + 13} amt={amt * 1.3} seed="c" />
+      <div style={{ position: "absolute", left: 0, right: 0, top: LOW - 170, bottom: 0, background: "linear-gradient(180deg, transparent, rgba(3,4,8,0.55) 30%, rgba(3,4,8,0.7))", opacity: Math.min(l1, 1 - out) }} />
+      <div style={{ position: "absolute", top: LOW - 70, left: 0, right: 0, display: "flex", flexDirection: "column", alignItems: "center", opacity: 1 - out, filter: `blur(${out * 8}px)` }}>
+        <div style={{ ...base, fontSize: 118, color: "white", ...line(l1) }}>TADBIRKORLARDAGI</div>
+        <div style={{ ...base, fontSize: 150, marginTop: 4, display: "flex", gap: 22, ...line(l2) }}>
+          <span style={{ color: "white" }}>BIR XIL</span>
+          <span style={{ color: RED }}>XATOLIK</span>
         </div>
       </div>
-      {/* scanlines */}
-      <div style={{ position: "absolute", left: 0, right: 0, top: LOW - 170, bottom: 0, background: "repeating-linear-gradient(0deg, rgba(255,255,255,0.05) 0px, rgba(255,255,255,0.05) 2px, transparent 2px, transparent 5px)", opacity: Math.min(1, amt * 3) * off, pointerEvents: "none" }} />
     </>
   );
 };
