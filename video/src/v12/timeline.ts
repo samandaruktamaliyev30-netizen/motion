@@ -51,7 +51,7 @@ export const TITLE = { from: 0, to: at(3.0) };
 // Voice-over read from the phone: phone in shot 17.7–39.75 s (source) → fully covered by B-roll.
 export const BROLL: { name: string; src: string; r: { from: number; to: number }; pos?: string }[] = [
   { name: "Kalkulyator (moliyaviy hisobotlar)", src: "v12/calc.mp4", r: r(17.7, 20.0) },
-  { name: "Xafa odam (sizsiz to'xtab qolsa)", src: "v12/sad.mp4", r: r(20.0, 22.69), pos: "50% 30%" },
+  { name: "Stressdagi xodim (sizsiz to'xtab qolsa) — yozuvsiz kadr", src: "v12/sad.mp4", r: r(20.0, 22.69), pos: "50% 25%" },
   { name: "Ko'milgan xodim (o'zingizga ish yaratgansiz)", src: "v12/overload.mp4", r: r(22.69, 27.47), pos: "50% 30%" },
   { name: "Kengash (haqiqiy biznes)", src: "v12/board.mp4", r: r(27.72, 30.43) },
   { name: "Jamoa (egasi aralashmaydi)", src: "v12/team.mp4", r: r(30.43, 33.27), pos: "50% 35%" },
