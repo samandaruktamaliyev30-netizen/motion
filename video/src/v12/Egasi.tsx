@@ -31,18 +31,22 @@ const Camera: React.FC = () => {
   const idx = SHOTS.findIndex(([a, b]) => f >= a && f < b);
   const i = idx < 0 ? SHOTS.length - 1 : idx;
   const [a, b, s0, s1] = SHOTS[i];
+  // cut transition: the new shot settles from a slight zoom + blur in 6 frames (no white, no slide)
+  const k = a > 0 ? interpolate(f - a, [0, 6], [1, 0], { ...clamp, easing: Easing.out(Easing.cubic) }) : 0;
+  const settle = `scale(${1 + k * 0.05})`;
+  const tblur = k * 5;
   if (s0 > 1.1) {
     return (
-      <AbsoluteFill style={{ filter: GRADE, overflow: "hidden" }}>
+      <AbsoluteFill style={{ filter: `${GRADE} blur(${tblur}px)`, overflow: "hidden", transform: settle }}>
         <div style={{ position: "absolute", left: CLOSE_TX[i], top: 0, width: CLOSE_W, height: 1920 }}>
           <SpeakerClips src={RAW_CLOSE} width={CLOSE_W} />
         </div>
       </AbsoluteFill>
     );
   }
-  const s = interpolate(f, [a, b], [s0, s1], { ...clamp, easing: Easing.inOut(Easing.sin) });
+  const s = interpolate(f, [a, b], [s0, s1], { ...clamp, easing: Easing.inOut(Easing.sin) }) * (1 + k * 0.05);
   return (
-    <AbsoluteFill style={{ transform: `scale(${s})`, transformOrigin: `540px ${FACE.cy}px`, filter: GRADE }}>
+    <AbsoluteFill style={{ transform: `scale(${s})`, transformOrigin: `540px ${FACE.cy}px`, filter: `${GRADE} blur(${tblur}px)` }}>
       <SpeakerClips src={RAW} width={1080} />
     </AbsoluteFill>
   );
@@ -52,9 +56,10 @@ const Camera: React.FC = () => {
 const BRollClip: React.FC<{ src: string; dur: number; pos?: string }> = ({ src, dur, pos = "50% 50%" }) => {
   const f = useCurrentFrame();
   const push = interpolate(f, [0, dur], [1.0, 1.06]);
+  const k = interpolate(f, [0, 6], [1, 0], { ...clamp, easing: Easing.out(Easing.cubic) });
   return (
     <AbsoluteFill style={{ overflow: "hidden" }}>
-      <AbsoluteFill style={{ transform: `scale(${push})`, filter: BGRADE }}>
+      <AbsoluteFill style={{ transform: `scale(${push * (1 + k * 0.06)})`, filter: `${BGRADE} blur(${k * 5}px)` }}>
         <OffthreadVideo src={staticFile(src)} muted style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: pos }} />
       </AbsoluteFill>
     </AbsoluteFill>
@@ -105,6 +110,7 @@ export const Egasi: React.FC = () => (
     {/* sound design — soft swoosh only on B-roll cuts (reference style), nothing on speaker cuts */}
     {BROLL.map((b, i) => <Sfx key={`sw${i}`} name="rm-whoosh" f={b.r.from - 3} v={0.18} />)}
     <Sfx name="rm-whoosh" f={BROLL_END - 3} v={0.18} />
+    {SHOTS.slice(1).filter(([a]) => a !== BROLL_END).map(([a], i) => <Sfx key={`cut${i}`} name="rm-whoosh" f={a - 3} v={0.16} />)}
     <Sfx name="tick" f={2} v={0.2} />
     <Sfx name="pop" f={20} v={0.35} />
     <Sfx name="rm-whoosh" f={TITLE.to - 9} v={0.4} />

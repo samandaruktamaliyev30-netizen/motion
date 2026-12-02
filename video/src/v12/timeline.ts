@@ -6,19 +6,25 @@ import { FACE_X } from "./faceTrack";
 
 export const FPS = 30;
 
+// Every pause ≥ 0.35 s is cut (0.08 s kept each side), incl. the ~1 s pause after "…o‘rganasiz" (55.8–56.8);
+// the video ends right after the last word (66.72).
 const KEEP: [number, number][] = [
-  [0, 12.54],
-  [12.71, 15.3],
-  [15.51, 27.47],
-  [27.72, 29.38],
-  [29.72, 33.27],
-  [33.48, 35.06],
-  [35.23, 36.18],
-  [36.35, 39.72],
-  [39.85, 45.83],
-  [45.97, 56.26],
-  [56.4, 62.39],
-  [62.54, 66.9],
+  [0, 5.68],
+  [5.96, 7.02],
+  [7.24, 12.44],
+  [12.76, 15.16],
+  [15.58, 19.84],
+  [20.06, 23.12],
+  [23.32, 27.4],
+  [27.76, 29.32],
+  [29.74, 33.2],
+  [33.5, 34.96],
+  [35.24, 36.08],
+  [36.36, 39.68],
+  [39.92, 45.54],
+  [45.98, 55.9],
+  [56.72, 62.28],
+  [62.7, 66.72],
 ];
 export const CLIPS: { srcStart: number; srcEnd: number; out: number }[] = (() => {
   let out = 0;
@@ -57,33 +63,32 @@ export const BROLL: { name: string; src: string; r: { from: number; to: number }
   { name: "Jamoa (egasi aralashmaydi)", src: "v12/team.mp4", r: r(30.43, 33.27), pos: "50% 35%" },
   { name: "Imzolash (vazifalar, mas'uliyat)", src: "v12/sign.mp4", r: r(33.48, 36.18) },
   { name: "Ofis (nazorat)", src: "v12/office.mp4", r: r(36.35, 37.9) },
-  { name: "APPROVED (boshqaruv tizimi — mexanizm)", src: "v12/approved.mp4", r: r(37.9, 39.85) },
+  { name: "APPROVED (boshqaruv tizimi — mexanizm)", src: "v12/approved.mp4", r: r(37.9, 39.92) },
 ];
-export const BROLL_END = at(39.85);
+export const BROLL_END = at(39.92);
 
 // Motion inserts (subtitles hidden while each is on screen).
 export const M = {
   who: r(3.0, 5.82), // "yoki o'z biznesingizdagi eng ko'p ishlaydigan xodimmisiz?"
   check: r(12.4, 20.0), // "Xodimlar … ? Savdolar … ? Moliyaviy hisobotlar … ?" (continues over the first B-roll)
-  pillars: r(33.62, 39.85), // "aniq vazifalar, mas'uliyat, nazorat va boshqaruv tizimi" (over B-roll)
+  pillars: r(33.62, 39.92), // "aniq vazifalar, mas'uliyat, nazorat va boshqaruv tizimi" (over B-roll)
   book: r(41.6, 50.0), // "«Biznes bu san'at, biznes bu tizim» nomli kitobimni … ushbu kitob orqali …"
   cta: { from: at(62.44), to: DURATION }, // "kitobni sotib olish uchun pastdagi tugmani bosing"
 };
 
 // Camera: wide 1.0 ↔ close-up 1.15 alternate at every cut (B-roll block excluded).
+// Wide 1.0 ↔ close-up 1.15 alternate at every speaker cut; every shot is completely still (no push → no shimmer).
 const SHOTS_SRC: [number, number, number, number][] = [
-  [0, 3.0, 1.0, 1.02],
-  [3.0, 5.82, 1.15, 1.15],
-  [5.82, 12.54, 1.0, 1.02],
-  [12.71, 15.3, 1.15, 1.15],
-  [15.51, 17.7, 1.0, 1.02],
-  [39.85, 41.6, 1.15, 1.15],
-  [41.6, 45.83, 1.0, 1.02],
-  [45.97, 50.0, 1.15, 1.15],
-  [50.0, 56.26, 1.0, 1.02],
-  [56.4, 59.12, 1.15, 1.15],
-  [59.12, 62.39, 1.0, 1.02],
-  [62.54, 67, 1.15, 1.15],
+  [0, 3.0, 1.0, 1.0],
+  [3.0, 5.96, 1.15, 1.15],
+  [5.96, 7.24, 1.0, 1.0],
+  [7.24, 12.76, 1.15, 1.15],
+  [12.76, 15.58, 1.0, 1.0],
+  [15.58, 17.7, 1.15, 1.15],
+  [39.92, 45.98, 1.0, 1.0],
+  [45.98, 56.72, 1.15, 1.15],
+  [56.72, 62.7, 1.0, 1.0],
+  [62.7, 67, 1.15, 1.15],
 ];
 export const SHOTS: [number, number, number, number][] = SHOTS_SRC.map(([a, b, s0, s1]) => [at(a), at(b), s0, s1]);
 
