@@ -5,7 +5,7 @@ import { at, CLIPS, CLOSE_TX, CLOSE_W, DURATION, FACE, LOW, M, PANEL, SEAM, SHOT
 import { PHRASES } from "./captions";
 import { MarkerCaptions } from "../shared/RefCaptions";
 import { Cta, Seam, Title } from "./Motion";
-import { Chart, CoinStamp, Hearts, Kinetic, Loop, Scale } from "./Motion2";
+import { Chart, CoinStamp, Help, Kinetic, Loop, Scale } from "./Motion2";
 
 const RAW = staticFile("v13/raw.mp4");
 const RAW_CLOSE = staticFile("v13/raw_close.mp4");
@@ -125,7 +125,7 @@ export const Mijoz: React.FC = () => (
 
     <S name="Sarlavha: BIZNESDAGI ENG KATTA XATOLARDAN BIRI BU…" r={TITLE}><Title dur={d(TITLE)} /></S>
     <S name="Tanga + XATO muhri" r={M.money}><CoinStamp dur={d(M.money)} /></S>
-    <S name="Yuraklar: chin dildan yordam" r={M.help}><Hearts dur={d(M.help)} at2={rel(15.12, M.help)} /></S>
+    <S name="Qo'l berib ko'rishish: chin dildan yordam" r={M.help}><Help dur={d(M.help)} at2={rel(15.12, M.help)} /></S>
     <S name="Kinetik: Lekin mijoz ahmoq emas" r={M.kinetic}>
       <Kinetic dur={d(M.kinetic)} words={[{ w: "Lekin", at: 0 }, { w: "mijoz", at: rel(23.63, M.kinetic) }, { w: "AHMOQ", at: rel(24.07, M.kinetic), big: true }, { w: "EMAS", at: rel(24.5, M.kinetic), big: true }]} />
     </S>

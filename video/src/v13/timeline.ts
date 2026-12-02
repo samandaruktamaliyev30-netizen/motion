@@ -3,8 +3,6 @@
 // public/v13/raw.mp4       = 4K crop x 182..1954, rows 0..3150 → 1080x1920 (speaker centred), no face processing.
 // public/v13/raw_close.mp4 = 4K crop x 98..2037, rows 122..2985 → 1300x1920 (sharp still 1.1x close-up, raw x −51…1131).
 // Voice untouched; every pause ≥ 0.35 s cut (0.08 s kept each side). Method = KimBilanBiznes / BiznesEgasimisiz.
-import { FACE_X } from "./faceTrack";
-
 export const FPS = 30;
 
 const KEEP: [number, number][] = [
@@ -92,10 +90,6 @@ const SHOTS_SRC: [number, number, number, number][] = [
 export const SHOTS: [number, number, number, number][] = SHOTS_SRC.map(([a, b, s0, s1]) => [at(a), at(b), s0, s1]);
 
 export const CLOSE_W = 1300;
-const median = (v: number[]) => [...v].sort((x, y) => x - y)[Math.floor(v.length / 2)];
-export const CLOSE_TX: number[] = SHOTS_SRC.map(([a, b, s0]) => {
-  if (s0 < 1.05) return 0;
-  const i0 = Math.round((a * FPS) / 3);
-  const xs = FACE_X.slice(i0, Math.max(i0 + 1, Math.round((b * FPS) / 3)));
-  return Math.max(-(CLOSE_W - 1080), Math.min(0, Math.round(540 - (median(xs) + 51) * 1.1)));
-});
+// Fixed horizontal offset per close-up shot, measured directly on raw_close.mp4 (median of body + face centre
+// over each shot) so the speaker sits exactly in the middle — not estimated from the wide-shot face track.
+export const CLOSE_TX: number[] = [0, -94, 0, -91, 0, -94, 0, -98, 0, -97, 0, -103];

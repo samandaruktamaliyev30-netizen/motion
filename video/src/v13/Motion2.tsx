@@ -1,5 +1,5 @@
 import React from "react";
-import { Easing, interpolate, random, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { Easing, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import { INTER } from "../shared/StyleCaptions";
 import { BEBAS } from "../med/ui";
 import { toNewAlphabet as N } from "../kiut2/alphabet";
@@ -12,7 +12,6 @@ import { LOW } from "./timeline";
 const BLUE = "#0A84FF";
 const RED = "#FF3B30";
 const GOLD = "#FFC93C";
-const PINK = "#FF375F";
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 const EASE = Easing.bezier(0.2, 0.8, 0.2, 1);
 const SH = "0 2px 4px rgba(0,0,0,0.8), 0 6px 22px rgba(0,0,0,0.7)";
@@ -54,33 +53,36 @@ export const CoinStamp: React.FC<{ dur: number }> = ({ dur }) => {
   );
 };
 
-/* ---------- 2. heart beats, small hearts rise, a check draws ("chin dildan yordam … muammosini hal") ---------- */
-const HeartPath = "M12 21s-7.5-4.6-9.5-9.3C1 8 3.3 4.5 6.9 4.5c2 0 3.6 1.1 5.1 3 1.5-1.9 3.1-3 5.1-3 3.6 0 5.9 3.5 4.4 7.2C19.5 16.4 12 21 12 21z";
-export const Hearts: React.FC<{ dur: number; at2: number }> = ({ dur, at2 }) => {
+/* ---------- 2. handshake ("chin dildan yordam … muammosini hal qiladi") — business, no hearts (user) ---------- */
+export const Help: React.FC<{ dur: number; at2: number }> = ({ dur, at2 }) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const inn = spring({ frame: f, fps, config: { damping: 11, stiffness: 160 } });
-  const beat = 1 + Math.max(0, Math.sin(f * 0.32)) * 0.09;
-  const t1 = interpolate(f, [6, 16], [0, 1], { ...clamp, easing: EASE });
+  const inn = spring({ frame: f, fps, config: { damping: 12, stiffness: 150 } });
+  const draw = interpolate(f, [4, 26], [0, 1], { ...clamp, easing: Easing.inOut(Easing.cubic) });
+  const ring = interpolate(f, [10, 40], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) });
+  const t1 = interpolate(f, [8, 18], [0, 1], { ...clamp, easing: EASE });
   const t2 = interpolate(f, [at2, at2 + 10], [0, 1], { ...clamp, easing: EASE });
   const check = interpolate(f, [at2 + 4, at2 + 16], [0, 1], { ...clamp, easing: EASE });
   return (
     <Fade dur={dur}>
-      <div style={{ position: "relative", width: 900, height: 330 }}>
-        {Array.from({ length: 12 }).map((_, i) => {
-          const life = ((f + i * 11) % 60) / 60;
-          const x = 120 + random(`hx${i}`) * 200;
-          const s = 22 + random(`hs${i}`) * 26;
-          return (
-            <svg key={i} width={s} height={s} viewBox="0 0 24 24" style={{ position: "absolute", left: x, top: 240 - life * 240, opacity: Math.sin(life * Math.PI) * inn * 0.9, transform: `rotate(${(random(`hr${i}`) - 0.5) * 40}deg)` }}>
-              <path fill={i % 3 ? PINK : "#FF8FA6"} d={HeartPath} />
-            </svg>
-          );
-        })}
-        <svg width={190} height={190} viewBox="0 0 24 24" style={{ position: "absolute", left: 120, top: 80, transform: `scale(${inn * beat})`, filter: "drop-shadow(0 10px 26px rgba(255,55,95,0.6))" }}>
-          <path fill={PINK} d={HeartPath} />
-        </svg>
-        <div style={{ position: "absolute", left: 350, top: 70, display: "flex", flexDirection: "column", gap: 10 }}>
+      <div style={{ position: "relative", width: 900, height: 300 }}>
+        {/* handshake line icon drawn in, inside a glowing ring */}
+        <div style={{ position: "absolute", left: 90, top: 40, width: 220, height: 220, transform: `scale(${0.6 + inn * 0.4})`, opacity: Math.min(1, inn * 1.4) }}>
+          <svg width={220} height={220} viewBox="0 0 100 100" style={{ position: "absolute", inset: 0 }}>
+            <circle cx="50" cy="50" r="46" fill="rgba(10,14,24,0.55)" stroke="rgba(255,255,255,0.25)" strokeWidth="1.5" />
+            <circle cx="50" cy="50" r="46" fill="none" stroke={BLUE} strokeWidth="3" strokeLinecap="round" pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - ring} transform="rotate(-90 50 50)" style={{ filter: `drop-shadow(0 0 6px ${BLUE})` }} />
+          </svg>
+          <svg width={220} height={220} viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth={1.1} strokeLinecap="round" strokeLinejoin="round" style={{ position: "absolute", inset: 0, padding: 46 }}>
+            <g pathLength={1} style={{ strokeDasharray: 1, strokeDashoffset: 1 - draw }}>
+              <path pathLength={1} d="M11 17l2 2a1 1 0 1 0 3-3" />
+              <path pathLength={1} d="M14 14l2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4" />
+              <path pathLength={1} d="M21 3l1 11h-2" />
+              <path pathLength={1} d="M3 3L2 14l6.5 6.5a1 1 0 1 0 3-3" />
+              <path pathLength={1} d="M3 4h8" />
+            </g>
+          </svg>
+        </div>
+        <div style={{ position: "absolute", left: 350, top: 50, display: "flex", flexDirection: "column", gap: 10 }}>
           <div style={{ ...TT(34, 700), opacity: t1 * 0.9 }}>{N("Ba’zi tadbirkorlar")}</div>
           <div style={{ ...TT(54, 900), opacity: t1, transform: `translateY(${(1 - t1) * 20}px)` }}>{N("chin dildan")}</div>
           <div style={{ ...TT(54, 900), opacity: t1, transform: `translateY(${(1 - t1) * 20}px)` }}>{N("yordam beradi")}</div>
