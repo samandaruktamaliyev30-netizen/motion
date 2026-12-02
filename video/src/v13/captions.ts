@@ -11,7 +11,6 @@ const SRC: [number, string, number][] = [
   [17.74, "Ba’zilari esa tezroq sotish", 19.31],
   [19.31, "va mijozning pulini olishga", 21.87],
   [21.87, "harakat qiladi.", 23.0],
-  [23.2, "Lekin mijoz ahmoq emas.", 24.84],
   [30.82, "Kuchli tadbirkor faqat", 31.76],
   [31.76, "bugungi savdoni emas,", 33.3],
   [33.3, "mijozning qayta kelishini o‘ylaydi.", 35.68],

@@ -4,7 +4,8 @@ import { Audio, Video } from "@remotion/media";
 import { at, CLIPS, CLOSE_TX, CLOSE_W, DURATION, FACE, LOW, M, PANEL, SEAM, SHOTS, SPLIT_SHIFT, SPLITS, TITLE } from "./timeline";
 import { PHRASES } from "./captions";
 import { MarkerCaptions } from "../shared/RefCaptions";
-import { Cta, Grow, Help, Money, Seam, Sense, Title, Trust } from "./Motion";
+import { Cta, Seam, Title } from "./Motion";
+import { Chart, CoinStamp, Hearts, Kinetic, Loop, Scale } from "./Motion2";
 
 const RAW = staticFile("v13/raw.mp4");
 const RAW_CLOSE = staticFile("v13/raw_close.mp4");
@@ -46,7 +47,7 @@ const Camera: React.FC = () => {
   const k = a > 0 ? interpolate(f - a, [0, 6], [1, 0], { ...clamp, easing: Easing.out(Easing.cubic) }) : 0;
   const tf = `translateY(${SPLIT_SHIFT * p}px) scale(${1 + k * 0.05})`;
   const filter = `${GRADE} blur(${k * 5}px)`;
-  if (s0 > 1.1) {
+  if (s0 > 1.05) {
     return (
       <AbsoluteFill style={{ filter, overflow: "hidden", transform: tf, transformOrigin: `540px ${FACE.cy}px` }}>
         <div style={{ position: "absolute", left: CLOSE_TX[i], top: 0, width: CLOSE_W, height: 1920 }}>
@@ -115,18 +116,23 @@ export const Mijoz: React.FC = () => (
   <AbsoluteFill style={{ backgroundColor: "black" }}>
     <Camera />
     <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 40%, transparent 50%, rgba(0,0,0,0.35) 100%)" }} />
+    {/* white shirt → keep white text readable: soft dark band behind the caption/motion area */}
+    <AbsoluteFill style={{ background: "linear-gradient(180deg, transparent 52%, rgba(0,0,0,0.32) 62%, rgba(0,0,0,0.32) 80%, transparent 92%)" }} />
     <Panel />
 
     <MarkerCaptions phrases={PHRASES} top={LOW + 10} hide={FULL_HIDE} />
     <MarkerCaptions phrases={PHRASES} top={SEAM + 70} hide={SPLIT_HIDE} />
 
     <S name="Sarlavha: BIZNESDAGI ENG KATTA XATOLARDAN BIRI BU…" r={TITLE}><Title dur={d(TITLE)} /></S>
-    <S name="Mijoz ≠ pul manbai" r={M.money}><Money dur={d(M.money)} /></S>
-    <S name="Chin dildan yordam" r={M.help}><Help dur={d(M.help)} at2={rel(15.12, M.help)} /></S>
+    <S name="Tanga + XATO muhri" r={M.money}><CoinStamp dur={d(M.money)} /></S>
+    <S name="Yuraklar: chin dildan yordam" r={M.help}><Hearts dur={d(M.help)} at2={rel(15.12, M.help)} /></S>
+    <S name="Kinetik: Lekin mijoz ahmoq emas" r={M.kinetic}>
+      <Kinetic dur={d(M.kinetic)} words={[{ w: "Lekin", at: 0 }, { w: "mijoz", at: rel(23.63, M.kinetic) }, { w: "AHMOQ", at: rel(24.07, M.kinetic), big: true }, { w: "EMAS", at: rel(24.5, M.kinetic), big: true }]} />
+    </S>
     <S name="Seam: tezroq sotish" r={SPLITS[1]}><Seam dur={d(SPLITS[1])} label="Tezroq sotish" /></S>
-    <S name="Ehtiyoj yoki pul — sezadi" r={M.sense}><Sense dur={d(M.sense)} b={rel(27.61, M.sense)} see={rel(29.07, M.sense)} /></S>
-    <S name="Sifat · Ishonch · Obro'" r={M.grow}><Grow dur={d(M.grow)} at={[rel(43.21, M.grow), rel(44.4, M.grow), rel(45.93, M.grow)]} /></S>
-    <S name="Qayta-qayta sotib oladi" r={M.trust}><Trust dur={d(M.trust)} again={rel(53.37, M.trust)} /></S>
+    <S name="Tarozi: ehtiyoj yoki pul" r={M.sense}><Scale dur={d(M.sense)} b={rel(27.61, M.sense)} see={rel(29.07, M.sense)} /></S>
+    <S name="Grafik: sifat · ishonch · obro'" r={M.grow}><Chart dur={d(M.grow)} at={[rel(43.21, M.grow), rel(44.4, M.grow), rel(45.93, M.grow)]} /></S>
+    <S name="Aylana: qayta-qayta sotib oladi" r={M.trust}><Loop dur={d(M.trust)} again={rel(53.37, M.trust)} /></S>
     <S name="CTA: fikringizni qoldiring" r={M.cta}><Cta dur={d(M.cta)} /></S>
 
     {/* sound design — soft swoosh on every cut and panel change, quiet pops for the cards */}
@@ -138,6 +144,9 @@ export const Mijoz: React.FC = () => (
     <Sfx name="pop" f={M.help.from + 6} v={0.3} />
     <Sfx name="pop" f={at(15.12)} v={0.3} />
     <Sfx name="pop" f={at(29.07)} v={0.3} />
+    <Sfx name="bass" f={M.money.from + 30} v={0.4} />
+    <Sfx name="pop" f={at(24.07)} v={0.35} />
+    <Sfx name="pop" f={at(24.5)} v={0.35} />
     <Sfx name="tick" f={at(43.21)} v={0.3} />
     <Sfx name="tick" f={at(44.4)} v={0.3} />
     <Sfx name="tick" f={at(45.93)} v={0.3} />

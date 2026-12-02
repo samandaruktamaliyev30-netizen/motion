@@ -124,7 +124,7 @@ export const MarkerCaptions: React.FC<P> = (props) => {
                   lineHeight: 1.15,
                   letterSpacing: -1,
                   color: "white",
-                  textShadow: "0 3px 10px rgba(0,0,0,0.6)",
+                  textShadow: "0 2px 3px rgba(0,0,0,0.85), 0 4px 16px rgba(0,0,0,0.7)",
                   textTransform: "uppercase",
                 }}
               >

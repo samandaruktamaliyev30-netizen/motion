@@ -1,7 +1,7 @@
 // "Biznesdagi eng katta xatolardan biri — mijozga faqat pul manbai sifatida qarash"
 // source footage/v13/kadr/main.mp4 (Bobodost, "10.mp4", 58.7 s, 4K, teal studio).
 // public/v13/raw.mp4       = 4K crop x 182..1954, rows 0..3150 → 1080x1920 (speaker centred), no face processing.
-// public/v13/raw_close.mp4 = 4K crop x 133..2002, rows 176..2916 → 1312x1920 (sharp still 1.15x close-up, raw x −30…1109).
+// public/v13/raw_close.mp4 = 4K crop x 98..2037, rows 122..2985 → 1300x1920 (sharp still 1.1x close-up, raw x −51…1131).
 // Voice untouched; every pause ≥ 0.35 s cut (0.08 s kept each side). Method = KimBilanBiznes / BiznesEgasimisiz.
 import { FACE_X } from "./faceTrack";
 
@@ -67,34 +67,35 @@ export const PANEL: { name: string; src: string; r: { from: number; to: number }
 export const M = {
   money: r(3.0, 5.04), // "mijozga faqat pul manbai sifatida qarash"
   help: r(12.07, 17.42), // "Ba'zi tadbirkorlar mijozga chin dildan yordam berishga … harakat qiladi"
+  kinetic: r(23.2, 24.84), // "Lekin mijoz ahmoq emas." — kinetic words
   sense: r(25.04, 30.16), // "Sizga uning ehtiyoji muhimmi yoki puli muhimmi — darrov sezadi"
   grow: r(42.46, 47.54), // "xizmat sifati, mijozlar ishonchi va biznes obro'si oshadi"
   trust: r(51.28, 55.46), // "…ishonchini qozonsangiz, u qayta-qayta sizdan sotib oladi"
   cta: { from: at(55.78), to: DURATION }, // "Izohlarda fikringizni qoldiring"
 };
 
-// Wide 1.0 ↔ close-up 1.15 alternate at every cut; every shot is completely still.
+// Wide 1.0 ↔ close-up 1.1 alternate at every cut (1.1, not 1.15: his gestures stay in frame); every shot is still.
 const SHOTS_SRC: [number, number, number, number][] = [
   [0, 3.0, 1.0, 1.0],
-  [3.0, 5.48, 1.15, 1.15],
+  [3.0, 5.48, 1.1, 1.1],
   [5.48, 11.02, 1.0, 1.0],
-  [11.02, 17.74, 1.15, 1.15],
+  [11.02, 17.74, 1.1, 1.1],
   [17.74, 19.22, 1.0, 1.0],
-  [19.22, 23.2, 1.15, 1.15],
+  [19.22, 23.2, 1.1, 1.1],
   [23.2, 25.04, 1.0, 1.0],
-  [25.04, 30.82, 1.15, 1.15],
+  [25.04, 30.82, 1.1, 1.1],
   [30.82, 36.32, 1.0, 1.0],
-  [36.32, 42.46, 1.15, 1.15],
+  [36.32, 42.46, 1.1, 1.1],
   [42.46, 55.78, 1.0, 1.0],
-  [55.78, 60, 1.15, 1.15],
+  [55.78, 60, 1.1, 1.1],
 ];
 export const SHOTS: [number, number, number, number][] = SHOTS_SRC.map(([a, b, s0, s1]) => [at(a), at(b), s0, s1]);
 
-export const CLOSE_W = 1312;
+export const CLOSE_W = 1300;
 const median = (v: number[]) => [...v].sort((x, y) => x - y)[Math.floor(v.length / 2)];
 export const CLOSE_TX: number[] = SHOTS_SRC.map(([a, b, s0]) => {
-  if (s0 < 1.1) return 0;
+  if (s0 < 1.05) return 0;
   const i0 = Math.round((a * FPS) / 3);
   const xs = FACE_X.slice(i0, Math.max(i0 + 1, Math.round((b * FPS) / 3)));
-  return Math.max(-(CLOSE_W - 1080), Math.min(0, Math.round(540 - (median(xs) + 30) * 1.15)));
+  return Math.max(-(CLOSE_W - 1080), Math.min(0, Math.round(540 - (median(xs) + 51) * 1.1)));
 });
