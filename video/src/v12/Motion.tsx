@@ -150,16 +150,14 @@ export const Book: React.FC<{ dur: number; l1: number; l2: number }> = ({ dur, l
   const shine = interpolate(f, [16, 50], [-60, 170], clamp);
   const out = interpolate(f, [dur - 8, dur], [0, 1], clamp);
   const W = 430;
-  const H = Math.round((W * 1430) / 1003);
+  const H = Math.round((W * 1216) / 839);
   return (
     <div style={{ position: "absolute", top: LOW - 140, left: 0, right: 0, display: "flex", flexDirection: "column", alignItems: "center", gap: 8, opacity: 1 - out, filter: `blur(${out * 10}px)` }}>
       <div style={{ position: "relative", width: W, height: H, perspective: 1600, opacity: Math.min(1, b * 1.5) }}>
         {/* soft warm glow + floor shadow */}
         <div style={{ position: "absolute", left: "50%", top: "50%", width: 760, height: 760, marginLeft: -380, marginTop: -380, borderRadius: "50%", background: "radial-gradient(circle, rgba(255,214,140,0.45) 0%, rgba(255,200,120,0.15) 40%, transparent 66%)", filter: "blur(12px)", transform: `scale(${0.6 + b * 0.4})` }} />
         <div style={{ position: "absolute", left: "12%", right: "12%", bottom: -26, height: 40, borderRadius: "50%", background: "rgba(0,0,0,0.45)", filter: "blur(16px)", transform: `scaleX(${0.85 + float * 0.01})` }} />
-        <div style={{ position: "absolute", inset: 0, transform: `translateY(${(1 - b) * 420 + float}px) rotateY(${-60 * (1 - b) + sway - 8}deg) rotateX(${(1 - b) * 12 + 3}deg) scale(${0.6 + b * 0.4})`, transformStyle: "preserve-3d" }}>
-          {/* spine thickness */}
-          <div style={{ position: "absolute", top: 6, bottom: 6, left: -16, width: 18, background: "linear-gradient(90deg, #3a2a1f, #6b4c37)", borderRadius: "4px 0 0 4px", transform: "rotateY(-70deg)", transformOrigin: "right center" }} />
+        <div style={{ position: "absolute", inset: 0, transform: `translateY(${(1 - b) * 420 + float}px) rotateY(${-60 * (1 - b) + sway * 0.6}deg) rotateX(${(1 - b) * 12 + 3}deg) scale(${0.6 + b * 0.4})`, transformStyle: "preserve-3d" }}>
           <Img src={staticFile("v12/book.png")} style={{ width: "100%", height: "100%", objectFit: "contain", filter: "drop-shadow(0 30px 40px rgba(0,0,0,0.55))" }} />
           <div style={{ position: "absolute", inset: "1% 1% 1% 1%", overflow: "hidden", borderRadius: 8 }}>
             <div style={{ position: "absolute", top: 0, bottom: 0, left: `${shine}%`, width: "24%", background: "linear-gradient(90deg, transparent, rgba(255,255,255,0.55), transparent)", transform: "skewX(-18deg)" }} />
@@ -190,7 +188,7 @@ export const Cta: React.FC<{ dur: number }> = ({ dur }) => {
     <Low dur={dur + 12} top={LOW - 40} gap={14}>
       <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
         <Appear delay={0}>
-          <Img src={staticFile("v12/book.png")} style={{ width: 120, height: 171, objectFit: "contain", filter: "drop-shadow(0 12px 20px rgba(0,0,0,0.5))", transform: "rotate(-6deg)" }} />
+          <Img src={staticFile("v12/book.png")} style={{ width: 120, height: 174, objectFit: "contain", filter: "drop-shadow(0 12px 20px rgba(0,0,0,0.5))", transform: "rotate(-6deg)" }} />
         </Appear>
         <Appear delay={3}>
           <span style={{ ...T(42, 700), whiteSpace: "normal", maxWidth: 560, lineHeight: 1.15 }}>{N("Kitobni sotib olish uchun")}</span>
