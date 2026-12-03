@@ -19,7 +19,7 @@ const SRC: [number, string, number][] = [
   [50.0, "yo‘lga qo‘yish va o‘z biznesingizni", 52.49],
   [52.49, "tizimli boshqaruv sistemasiga", 54.47],
   [54.47, "o‘tkazishni o‘rganasiz.", 55.9],
-  [56.4, "Va kompaniyangizni tizimli", 57.72],
+  [57.06, "Kompaniyangizni tizimli", 57.72],
   [57.72, "ishlaydigan biznesga aylantirish", 59.6],
   [59.6, "bo‘yicha bilimlarga ega bo‘lasiz.", 62.28],
 ];

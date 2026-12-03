@@ -23,7 +23,7 @@ const KEEP: [number, number][] = [
   [36.36, 39.68],
   [39.92, 45.54],
   [45.98, 55.9],
-  [56.72, 62.28],
+  [57.06, 62.28], // the repeated "Va" (56.79–57.03) is cut: "…o‘rganasiz. Kompaniyangizni…"
   [62.7, 66.72],
 ];
 export const CLIPS: { srcStart: number; srcEnd: number; out: number }[] = (() => {
@@ -56,12 +56,12 @@ export const TITLE = { from: 0, to: at(3.0) };
 
 // Voice-over read from the phone: phone in shot 17.7–39.75 s (source) → fully covered by B-roll.
 export const BROLL: { name: string; src: string; r: { from: number; to: number }; pos?: string }[] = [
-  { name: "Kalkulyator (moliyaviy hisobotlar)", src: "v12/calc.mp4", r: r(17.7, 20.0) },
+  { name: "Pul sanash (savdolar, moliyaviy hisobotlar)", src: "v12/money.mp4", r: r(17.7, 20.0) },
   { name: "Stressdagi xodim (sizsiz to'xtab qolsa) — yozuvsiz kadr", src: "v12/sad.mp4", r: r(20.0, 22.69), pos: "50% 25%" },
-  { name: "Ko'milgan xodim (o'zingizga ish yaratgansiz)", src: "v12/overload.mp4", r: r(22.69, 27.47), pos: "50% 30%" },
-  { name: "Kengash (haqiqiy biznes)", src: "v12/board.mp4", r: r(27.72, 30.43) },
+  { name: "Charchagan xodim (o'zingizga ish yaratgansiz)", src: "v12/stress.mp4", r: r(22.69, 27.47), pos: "50% 40%" },
+  { name: "Jamoa yig'ilishi (haqiqiy biznes)", src: "v12/meeting.mp4", r: r(27.72, 30.43), pos: "50% 45%" },
   { name: "Jamoa (egasi aralashmaydi)", src: "v12/team.mp4", r: r(30.43, 33.27), pos: "50% 35%" },
-  { name: "Imzolash (vazifalar, mas'uliyat)", src: "v12/sign.mp4", r: r(33.48, 36.18) },
+  { name: "Reja yozish (aniq vazifalar, mas'uliyat)", src: "v12/plan.mp4", r: r(33.48, 36.18), pos: "50% 45%" },
   { name: "Ofis (nazorat)", src: "v12/office.mp4", r: r(36.35, 37.9) },
   { name: "APPROVED (boshqaruv tizimi — mexanizm)", src: "v12/approved.mp4", r: r(37.9, 39.92) },
 ];
@@ -86,8 +86,8 @@ const SHOTS_SRC: [number, number, number, number][] = [
   [12.76, 15.58, 1.0, 1.0],
   [15.58, 17.7, 1.15, 1.15],
   [39.92, 45.98, 1.0, 1.0],
-  [45.98, 56.72, 1.15, 1.15],
-  [56.72, 62.7, 1.0, 1.0],
+  [45.98, 57.06, 1.15, 1.15],
+  [57.06, 62.7, 1.0, 1.0],
   [62.7, 67, 1.15, 1.15],
 ];
 export const SHOTS: [number, number, number, number][] = SHOTS_SRC.map(([a, b, s0, s1]) => [at(a), at(b), s0, s1]);
