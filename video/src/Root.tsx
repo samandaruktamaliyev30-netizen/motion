@@ -19,6 +19,7 @@ import { Doktor, DOKTOR_DURATION } from "./v12/Doktor";
 import { Sirop, SIROP_DURATION } from "./v13/Sirop";
 import { Format, FORMAT_DURATION } from "./v14/Format";
 import { Format2, FORMAT2_DURATION } from "./v15/Format2";
+import { Guruh, GURUH_DURATION } from "./v16/Guruh";
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -53,6 +54,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="SiropMuddati" component={Sirop} durationInFrames={SIROP_DURATION} fps={30} width={1080} height={1920} />
       <Composition id="SertifikatFormat" component={Format} durationInFrames={FORMAT_DURATION} fps={30} width={1080} height={1920} />
       <Composition id="SertifikatFormat2" component={Format2} durationInFrames={FORMAT2_DURATION} fps={30} width={1080} height={1920} />
+      <Composition id="KimyoGuruh" component={Guruh} durationInFrames={GURUH_DURATION} fps={30} width={1080} height={1920} />
     </>
   );
 };
