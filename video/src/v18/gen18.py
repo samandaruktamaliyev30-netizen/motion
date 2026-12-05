@@ -1,9 +1,9 @@
 # Generates data.ts for v18 (Repetitor vs maktab — whiteboard split screen). Run from video/src/v18.
 import json
 FPS=30
-# pauses trimmed to ~0.12 s; stutter "mo-mo, va" (66.36–67.70) removed
-KEEP=[(0.88,1.08),(1.64,4.36),(4.55,13.95),(14.16,27.81),(28.20,54.46),(54.67,57.99),(58.24,62.00),
-      (62.27,66.36),(67.70,80.60),(80.86,92.16),(92.59,94.18),(94.43,98.83),(99.01,119.63),(120.20,120.72)]
+# pauses trimmed to ~0.12 s; the 4th point (58.24–80.60) untouched — user asked not to cut it
+KEEP=[(0.88,1.08),(1.64,4.36),(4.55,13.95),(14.16,27.81),(28.20,54.46),(54.67,57.99),
+      (58.24,80.60),(80.86,92.16),(92.59,94.18),(94.43,98.83),(99.01,119.63),(120.20,120.72)]
 clips=[];out=0
 for a,b in KEEP:
     a,b=round(a*FPS),round(b*FPS); clips.append((a,b,out)); out+=b-a

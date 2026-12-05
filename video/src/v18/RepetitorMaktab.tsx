@@ -7,11 +7,11 @@ import { Board } from "./Board";
 
 // "Repetitorga yoki maktabga?" — split screen: speaker on top (face never covered),
 // a whiteboard below that fills in point by point as he speaks (like his own board photo).
-// Pauses and the "mo-mo" stumble cut. Hair shine reduced (hair18.py). Voice: high-pass + linear
+// Pauses cut; the whole 4th point (58.2–80.6 s) is left uncut, as asked. Hair shine reduced (hair18.py). Voice: high-pass + linear
 // gain only (the pauses are already clean, so no denoise). Music quietly under the voice. No board SFX.
 const F = (p: string) => staticFile(`v18/${p}`);
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
-const CAP_TOP = 762; // chin ≤ 711 in the top plate
+const CAP_BOTTOM = 1920 - 958; // pill sits right on top of the board's frame line (board frame at y 974)
 
 // subtle alternate framing per clip to soften jump cuts
 const Plate: React.FC = () => {
@@ -42,7 +42,7 @@ export const RepetitorMaktab: React.FC = () => {
     <AbsoluteFill style={{ backgroundColor: "#171614" }}>
       <Plate />
       <Board />
-      <StyleCaptions phrases={PHRASES} top={CAP_TOP} hide={[[CTA, DURATION]]} />
+      <StyleCaptions phrases={PHRASES} bottom={CAP_BOTTOM} size={46} hide={[[CTA, DURATION]]} />
       <AbsoluteFill style={{ backgroundColor: "black", opacity: fadeOut }} />
       {CLIPS.map(([a, b, o], i) => (
         <Audio key={i} name={`Voice ${i + 1}`} src={F("voice.wav")} trimBefore={a} from={o} durationInFrames={b - a} />

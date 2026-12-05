@@ -33,10 +33,14 @@ const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 
 export const StyleCaptions: React.FC<{
   phrases: Phrase[];
-  top: number;
+  top?: number;
+  /** anchor the pill's bottom edge here instead of `top` (pill grows upward) */
+  bottom?: number;
+  /** font size, default 56 */
+  size?: number;
   hide?: [number, number][];
   newAlphabet?: boolean;
-}> = ({ phrases, top, hide = [], newAlphabet = true }) => {
+}> = ({ phrases, top, bottom, size = 56, hide = [], newAlphabet = true }) => {
   const f = useCurrentFrame();
   if (hide.some(([a, b]) => f >= a && f < b)) return null;
   const p = phrases.find((x) => f >= x.from && f < x.to);
@@ -49,7 +53,7 @@ export const StyleCaptions: React.FC<{
   const sweep = interpolate(t, [3, 18], [-40, 140], clamp);
   const words = (newAlphabet ? toNewAlphabet(p.text) : p.text).split(" ");
   return (
-    <div style={{ position: "absolute", top, left: 0, right: 0, display: "flex", justifyContent: "center", opacity: out }}>
+    <div style={{ position: "absolute", ...(bottom !== undefined ? { bottom } : { top }), left: 0, right: 0, display: "flex", justifyContent: "center", opacity: out }}>
       <div
         style={{
           position: "relative",
@@ -70,7 +74,7 @@ export const StyleCaptions: React.FC<{
             const k = interpolate(t, [3 + i * 2, 11 + i * 2], [0, 1], { ...clamp, easing: EASE });
             return (
               <span key={i} style={{ display: "inline-block", overflow: "hidden", paddingBottom: 6 }}>
-                <span style={{ display: "inline-block", fontFamily: INTER, fontWeight: 600, fontSize: 56, lineHeight: 1.2, letterSpacing: -0.5, color: "white", transform: `translateY(${(1 - k) * 70}px)`, opacity: k }}>
+                <span style={{ display: "inline-block", fontFamily: INTER, fontWeight: 600, fontSize: size, lineHeight: 1.2, letterSpacing: -0.5, color: "white", transform: `translateY(${(1 - k) * 70}px)`, opacity: k }}>
                   {w}
                 </span>
               </span>
