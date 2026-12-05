@@ -23,6 +23,7 @@ import { Guruh, GURUH_DURATION } from "./v16/Guruh";
 import { Oliygoh, OLIYGOH_DURATION } from "./v17/Oliygoh";
 import { RepetitorMaktab, REPETITOR_DURATION } from "./v18/RepetitorMaktab";
 import { Repetitor2, REPETITOR2_DURATION } from "./v19/Repetitor2";
+import { RepetitorMaktab3, REPETITOR3_DURATION } from "./v20/RepetitorMaktab3";
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -61,6 +62,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="TibbiyotOliygohlari" component={Oliygoh} durationInFrames={OLIYGOH_DURATION} fps={30} width={1080} height={1920} />
       <Composition id="RepetitorMaktab" component={RepetitorMaktab} durationInFrames={REPETITOR_DURATION} fps={30} width={1080} height={1920} />
       <Composition id="RepetitorMaktab2" component={Repetitor2} durationInFrames={REPETITOR2_DURATION} fps={30} width={1080} height={1920} />
+      <Composition id="RepetitorMaktab3" component={RepetitorMaktab3} durationInFrames={REPETITOR3_DURATION} fps={30} width={1080} height={1920} />
     </>
   );
 };
