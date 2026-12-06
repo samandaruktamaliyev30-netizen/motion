@@ -339,7 +339,7 @@ export const Sem2: React.FC = () => (
     })}
     <Captions />
     <Audio name="Voice (clarity EQ, no compression)" src={staticFile("sem2/voice.wav")} />
-    <Audio name="Music: Pixeln World – Freedom (low bed)" src={staticFile("sem2/music.wav")} />
+    <Audio name="Music: LoVibe – a good man with a broken heart (low bed)" src={staticFile("sem2/music_lovibe.wav")} />
     {CASH.map((t, i) => (
       <Sequence key={i} name={`SFX: cash ${i + 1}`} from={s(t)} durationInFrames={45}>
         <Audio src={staticFile("sem2/cash.wav")} volume={i === 0 ? 0.55 : 0.45} />
