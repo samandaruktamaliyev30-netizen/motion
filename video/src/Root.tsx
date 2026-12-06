@@ -13,6 +13,7 @@ import { Nano3, DURATION as NANO3_DURATION } from "./nano3/Nano3";
 import { Oz, DURATION as OZ_DURATION } from "./oz/Oz";
 import { Oz2 } from "./oz/Oz2";
 import { Mif, DURATION as MIF_DURATION } from "./mif/Mif";
+import { Sem, DURATION as SEM_DURATION } from "./sem/Sem";
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -111,6 +112,14 @@ export const RemotionRoot: React.FC = () => {
         id="TargetMif"
         component={Mif}
         durationInFrames={MIF_DURATION}
+        fps={30}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="Seminar"
+        component={Sem}
+        durationInFrames={SEM_DURATION}
         fps={30}
         width={1080}
         height={1920}
