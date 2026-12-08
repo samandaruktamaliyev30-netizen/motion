@@ -4,7 +4,7 @@ import { BEBAS } from "../med/ui";
 import { Audio, Video } from "@remotion/media";
 import { INTER } from "../shared/StyleCaptions";
 import { toNewAlphabet } from "../kiut2/alphabet";
-import { BROLL, CARDS, CLIPS, CTA, DURATION, PHRASES, TAIL } from "./data";
+import { BROLL, CARDS, CLIPS, CTA, DURATION, NUMS, PHRASES, TAIL, USTOZ } from "./data";
 import { CleanCaptions } from "./SkyCaptions";
 
 // v23 "Ilm bilan bilimning farqi". Calm sky-blue motion design to suit the teacher.
@@ -18,7 +18,7 @@ const EASE = Easing.bezier(0.2, 0.8, 0.2, 1);
 const CAP_TOP = 1170; // chin ≤ 1118 in the plate (≈1040 typical)
 const ORIGIN = "540px 760px";
 const HOOK = BROLL[0][1];
-const INK = "#2a3446";
+const INK = "#1b3358"; // deep navy-blue
 const BLUE = "#2f8fd1"; // chemistry light blue, deep enough to read on white — accent only
 
 const zoom = (f: number) => 1 + 0.04 * (f / DURATION);
@@ -201,6 +201,107 @@ const Card: React.FC<{ n: number; len: number; bilim: string; ilm: string }> = (
   );
 };
 
+// ── number intro: animated digit in a drawn ring + the line he says ─────────────
+const NumIntro: React.FC<{ n: number; len: number; text: string }> = ({ n, len, text }) => {
+  const f = useCurrentFrame();
+  const inK = spring({ frame: f, fps: 30, config: { damping: 14, stiffness: 160 } });
+  const outK = interpolate(f, [len - 7, len], [1, 0], clamp);
+  const ring = interpolate(f, [2, 20], [0, 1], { ...clamp, easing: EASE });
+  const dig = spring({ frame: f - 4, fps: 30, config: { damping: 10, stiffness: 140 } });
+  const words = N(text).split(" ");
+  const C = 2 * Math.PI * 66;
+  return (
+    <div style={{ position: "absolute", top: CAP_TOP - 14, left: 0, right: 0, display: "flex", justifyContent: "center", opacity: outK }}>
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: 30,
+          width: 940,
+          boxSizing: "border-box",
+          padding: "22px 34px 22px 24px",
+          borderRadius: 32,
+          background: "white",
+          boxShadow: "0 18px 50px rgba(0,0,0,0.30)",
+          transform: `translateY(${(1 - inK) * 40 + (1 - outK) * 14}px) rotate(${-1.5 * inK}deg)`,
+          clipPath: `inset(0 ${(1 - Math.min(1, inK * 1.2)) * 50}% 0 ${(1 - Math.min(1, inK * 1.2)) * 50}% round 32px)`,
+        }}
+      >
+        <div style={{ position: "relative", width: 150, height: 150, flexShrink: 0 }}>
+          <svg width={150} height={150} style={{ position: "absolute", inset: 0, transform: "rotate(-90deg)" }}>
+            <circle cx={75} cy={75} r={66} fill="rgba(47,143,209,0.08)" stroke="rgba(47,143,209,0.18)" strokeWidth={6} />
+            <circle cx={75} cy={75} r={66} fill="none" stroke={BLUE} strokeWidth={7} strokeLinecap="round" strokeDasharray={C} strokeDashoffset={(1 - ring) * C} />
+          </svg>
+          <div style={{ position: "absolute", inset: 0, overflow: "hidden", borderRadius: 75, display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <div style={{ fontFamily: BEBAS, fontSize: 118, lineHeight: 1, color: INK, WebkitTextStroke: `2px ${INK}`, paddingTop: 10, transform: `translateY(${(1 - dig) * 120}px) scale(${0.7 + 0.3 * dig})` }}>{n}</div>
+          </div>
+        </div>
+        <div style={{ flex: 1 }}>
+          <div style={{ fontFamily: BEBAS, fontSize: 40, letterSpacing: 4, color: BLUE, opacity: interpolate(f, [6, 14], [0, 1], clamp), transform: `translateX(${interpolate(f, [6, 16], [-24, 0], { ...clamp, easing: EASE })}px)` }}>
+            {n === 6 ? N("OXIRGI FARQ") : `${n}-FARQ`}
+          </div>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "0 11px", marginTop: 2 }}>
+            {words.map((w, i) => {
+              const k = interpolate(f, [10 + i * 2.5, 20 + i * 2.5], [0, 1], { ...clamp, easing: EASE });
+              return (
+                <span key={i} style={{ display: "inline-block", overflow: "hidden", paddingBottom: 4 }}>
+                  <span style={{ display: "inline-block", fontFamily: INTER, fontWeight: 700, fontSize: 40, lineHeight: 1.18, letterSpacing: -0.4, color: INK, transform: `translateY(${(1 - k) * 100}%)` }}>{w}</span>
+                </span>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// ── "USTOZ": the word itself unfolds from the centre (no box) ─────────────────────
+const UstozReveal: React.FC<{ len: number }> = ({ len }) => {
+  const f = useCurrentFrame();
+  const sp = spring({ frame: f - 2, fps: 30, config: { damping: 13, stiffness: 110 } });
+  const wave = interpolate(f, [0, 28], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) });
+  const wave2 = interpolate(f, [6, 34], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) });
+  const line = interpolate(f, [14, 32], [0, 1], { ...clamp, easing: EASE });
+  const outK = interpolate(f, [len - 6, len], [1, 0], clamp);
+  const letters = "USTOZ".split("");
+  return (
+    <div style={{ position: "absolute", top: CAP_TOP - 30, left: 0, right: 0, height: 320, display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center", opacity: outK }}>
+      {/* two soft light rings spreading from the centre */}
+      {[wave, wave2].map((w, i) => (
+        <div key={i} style={{ position: "absolute", width: 120 + w * 900, height: 60 + w * 300, borderRadius: "50%", border: `2px solid rgba(255,255,255,${0.8 * (1 - w)})`, boxShadow: `0 0 30px rgba(166,220,255,${0.45 * (1 - w)})` }} />
+      ))}
+      <div style={{ position: "relative", display: "flex", justifyContent: "center" }}>
+        {letters.map((l, i) => {
+          const c = i - (letters.length - 1) / 2;
+          const k = Math.min(1, sp);
+          return (
+            <span
+              key={i}
+              style={{
+                display: "inline-block",
+                fontFamily: BEBAS,
+                fontSize: 230,
+                lineHeight: 1,
+                margin: "0 8px",
+                color: "white",
+                WebkitTextStroke: "2px white",
+                opacity: Math.min(1, sp * 1.5),
+                transform: `translateX(${-c * 95 * (1 - sp)}px) scale(${0.3 + 0.7 * sp}) rotateY(${(1 - k) * c * 25}deg)`,
+                filter: `blur(${(1 - k) * 10}px)`,
+                textShadow: "0 6px 24px rgba(0,0,0,0.55), 0 0 40px rgba(98,184,240,0.45)",
+              }}
+            >
+              {l}
+            </span>
+          );
+        })}
+      </div>
+      <div style={{ height: 5, width: 560 * line, borderRadius: 3, marginTop: -6, background: "linear-gradient(90deg, rgba(255,255,255,0), white, rgba(255,255,255,0))", boxShadow: "0 0 14px rgba(166,220,255,0.7)" }} />
+    </div>
+  );
+};
+
 // ── CTA: question + comment + subscribe ───────────────────────────────────────
 const Cta: React.FC = () => {
   const f = useCurrentFrame();
@@ -281,7 +382,7 @@ const Cta: React.FC = () => {
 
 export const Ilm23: React.FC = () => {
   const f = useCurrentFrame();
-  const hide: [number, number][] = [[0, HOOK], ...CARDS.map(([, a, b]) => [a, b] as [number, number]), [CTA, DURATION]];
+  const hide: [number, number][] = [[0, HOOK], ...CARDS.map(([, a, b]) => [a, b] as [number, number]), ...NUMS.map(([, a, b]) => [a, b] as [number, number]), [USTOZ, DURATION]];
   const musicVol = 0.8 * interpolate(f, [0, 12, DURATION - 30, DURATION], [0, 1, 1, 0], clamp);
   return (
     <AbsoluteFill style={{ backgroundColor: "#0a1828" }}>
@@ -293,14 +394,17 @@ export const Ilm23: React.FC = () => {
         </Sequence>
       ))}
 
+      {/* soft vignette behind the captions (starts after the hook, so the white title card stays pure white) */}
+      <Sequence name="Vignette" from={HOOK}>
+        <AbsoluteFill style={{ background: "linear-gradient(180deg, transparent 52%, rgba(0,0,0,0.28) 66%, rgba(0,0,0,0.12) 85%)", opacity: interpolate(f, [HOOK, HOOK + 9], [0, 1], clamp) }} />
+      </Sequence>
+
       <Sequence name="Hook" durationInFrames={HOOK + 9}>
         <AbsoluteFill style={{ opacity: interpolate(f, [HOOK, HOOK + 9], [1, 0], clamp) }}>
           <Hook />
         </AbsoluteFill>
       </Sequence>
 
-      {/* soft vignette at the bottom so the cards and captions read well */}
-      <AbsoluteFill style={{ background: "linear-gradient(180deg, transparent 52%, rgba(0,0,0,0.28) 66%, rgba(0,0,0,0.12) 85%)", pointerEvents: "none" }} />
 
       <CleanCaptions phrases={PHRASES} top={CAP_TOP} size={46} hide={hide} />
 
@@ -309,6 +413,14 @@ export const Ilm23: React.FC = () => {
           <Card n={n} len={b - a} bilim={bl} ilm={il} />
         </Sequence>
       ))}
+      {NUMS.map(([n, a, b, t]) => (
+        <Sequence key={`n${n}`} name={`Number ${n}`} from={a} durationInFrames={b - a}>
+          <NumIntro n={n} len={b - a} text={t} />
+        </Sequence>
+      ))}
+      <Sequence name="USTOZ" from={USTOZ} durationInFrames={CTA - USTOZ}>
+        <UstozReveal len={CTA - USTOZ} />
+      </Sequence>
       <Sequence name="CTA" from={CTA}>
         <Cta />
       </Sequence>
@@ -319,6 +431,14 @@ export const Ilm23: React.FC = () => {
       <Audio name="Music: Echo Sax End (low)" src={F("music.wav")} volume={musicVol} />
       <Sequence name="sfx title" from={3} durationInFrames={60}>
         <Audio src={staticFile("sfx/whoosh.wav")} volume={0.18} />
+      </Sequence>
+      {NUMS.map(([n, a]) => (
+        <Sequence key={`ns${n}`} name={`sfx number ${n}`} from={a} durationInFrames={40}>
+          <Audio src={staticFile("sfx/pop.wav")} volume={0.16} />
+        </Sequence>
+      ))}
+      <Sequence name="sfx ustoz" from={USTOZ} durationInFrames={60}>
+        <Audio src={staticFile("sfx/whoosh.wav")} volume={0.2} />
       </Sequence>
       {CARDS.map(([n, a]) => (
         <Sequence key={`s${n}`} name={`sfx card ${n}`} from={a} durationInFrames={40}>
