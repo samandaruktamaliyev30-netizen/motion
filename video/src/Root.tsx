@@ -25,6 +25,7 @@ import { RepetitorMaktab, REPETITOR_DURATION } from "./v18/RepetitorMaktab";
 import { Repetitor2, REPETITOR2_DURATION } from "./v19/Repetitor2";
 import { RepetitorMaktab3, REPETITOR3_DURATION } from "./v20/RepetitorMaktab3";
 import { Bufer, BUFER_DURATION } from "./v21/Bufer";
+import { Ilm23, ILM23_DURATION } from "./v23/Ilm23";
 import { Repetitor22, REPETITOR22_DURATION } from "./v22/Repetitor22";
 
 export const RemotionRoot: React.FC = () => {
@@ -67,6 +68,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="RepetitorMaktab3" component={RepetitorMaktab3} durationInFrames={REPETITOR3_DURATION} fps={30} width={1080} height={1920} />
       <Composition id="BuferPH" component={Bufer} durationInFrames={BUFER_DURATION} fps={30} width={1080} height={1920} />
       <Composition id="RepetitorMaktab4" component={Repetitor22} durationInFrames={REPETITOR22_DURATION} fps={30} width={1080} height={1920} />
+      <Composition id="IlmBilim" component={Ilm23} durationInFrames={ILM23_DURATION} fps={30} width={1080} height={1920} />
     </>
   );
 };
