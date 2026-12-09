@@ -2,7 +2,8 @@
 import json
 FPS=30
 # pauses trimmed; the file's own take changes (9.40 31.47 57.03 63.80 68.07 84.70) — every boundary gets a soft dissolve
-KEEP=[(2.92,6.08),(6.47,9.19),(9.42,15.74),(16.12,17.26),(17.47,18.14),(18.55,26.20),(26.53,31.47),
+KEEP=[(0.00,6.08),  # keep the opening shot where he drinks the cola (user)
+      (6.47,9.19),(9.42,15.74),(16.12,17.26),(17.47,18.14),(18.55,26.20),(26.53,31.47),
       (31.47,41.53),(41.91,45.64),(45.88,47.39),(48.01,56.89),(57.17,63.80),(63.80,68.07),(68.07,84.70),(84.70,88.58)]
 clips=[];out=0
 for a,b in KEEP:
@@ -60,7 +61,7 @@ CARDS=[("1",19.00,26.20,"PET","Lavsan (polietilentereftalat)","Faqat bir marta",
        ("5",57.20,63.75,"PP","Polipropilen","Eng xavfsizi","ok"),
        ("6",63.85,68.02,"PS","Polistirol","Hech ishlatmang","bad"),
        ("7",68.10,76.45,"OTHER","Boshqa plastmassalar","Ovqatga emas","warn"),
-       ("food",76.55,84.60,"","Qadah va vilka belgisi","Ovqat uchun mumkin","ok")]
+       ("food",76.55,84.60,"","Vilka va qoshiq belgisi","Ovqat uchun mumkin","ok")]
 cards=[[c,at(a),min(at(b),at(a)+126),s,n,v,t] for c,a,b,s,n,v,t in CARDS]  # ≤4.2 s each, then captions return
 CTA=at(84.70)
 TAIL=45

@@ -31,6 +31,7 @@ const Dissolve: React.FC<{ srcFrame: number; dur: number }> = ({ srcFrame, dur }
   );
 };
 
+// mild grade (contrast 1.05, saturation 1.04, no warm tint so the face stays natural) is baked into plate.mp4 with ffmpeg eq
 const Plate: React.FC = () => (
   <AbsoluteFill>
     {CLIPS.map(([a, b, o], i) => (
@@ -106,33 +107,17 @@ const Recycle: React.FC<{ code: string; f: number }> = ({ code, f }) => {
   );
 };
 
-// wine glass + fork ("food safe") icon
+// fork + spoon ("food safe") icon
 const FoodIcon: React.FC<{ f: number }> = ({ f }) => {
-  const k = interpolate(f, [4, 24], [0, 1], { ...clamp, easing: EASE });
+  const k1 = interpolate(f, [4, 22], [0, 1], { ...clamp, easing: EASE });
+  const k2 = interpolate(f, [10, 28], [0, 1], { ...clamp, easing: EASE });
+  const st = { stroke: "white", strokeWidth: 7, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, fill: "none", pathLength: 1, strokeDasharray: 1 };
   return (
     <svg width={160} height={150} viewBox="0 0 160 150" style={{ overflow: "visible", filter: "drop-shadow(0 2px 6px rgba(0,0,0,0.35))" }}>
-      <path
-        d="M38 16 L82 16 Q86 58 60 70 L60 120 M40 122 L80 122 M38 16 Q34 58 60 70"
-        stroke="white"
-        strokeWidth={7}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        fill="none"
-        pathLength={1}
-        strokeDasharray={1}
-        strokeDashoffset={1 - k}
-      />
-      <path
-        d="M106 16 L106 48 M120 16 L120 48 M134 16 L134 48 M106 48 Q120 64 134 48 M120 58 L120 124"
-        stroke="white"
-        strokeWidth={7}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        fill="none"
-        pathLength={1}
-        strokeDasharray={1}
-        strokeDashoffset={1 - interpolate(f, [12, 30], [0, 1], { ...clamp, easing: EASE })}
-      />
+      {/* fork */}
+      <path {...st} strokeDashoffset={1 - k1} d="M34 12 L34 46 M50 12 L50 46 M66 12 L66 46 M34 46 Q34 62 50 64 Q66 62 66 46 M50 64 L50 136" />
+      {/* spoon */}
+      <path {...st} strokeDashoffset={1 - k2} d="M112 12 C94 12 90 40 98 54 C102 61 107 64 112 64 C117 64 122 61 126 54 C134 40 130 12 112 12 Z M112 64 L112 136" />
     </svg>
   );
 };
