@@ -107,17 +107,17 @@ const Recycle: React.FC<{ code: string; f: number }> = ({ code, f }) => {
   );
 };
 
-// fork + spoon ("food safe") icon
+// wine glass + fork ("food safe") icon — as on the label
 const FoodIcon: React.FC<{ f: number }> = ({ f }) => {
   const k1 = interpolate(f, [4, 22], [0, 1], { ...clamp, easing: EASE });
   const k2 = interpolate(f, [10, 28], [0, 1], { ...clamp, easing: EASE });
   const st = { stroke: "white", strokeWidth: 7, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, fill: "none", pathLength: 1, strokeDasharray: 1 };
   return (
     <svg width={160} height={150} viewBox="0 0 160 150" style={{ overflow: "visible", filter: "drop-shadow(0 2px 6px rgba(0,0,0,0.35))" }}>
+      {/* wine glass */}
+      <path {...st} strokeDashoffset={1 - k1} d="M30 14 L82 14 C84 46 76 66 56 70 C36 66 28 46 30 14 Z M56 70 L56 124 M36 126 L76 126" />
       {/* fork */}
-      <path {...st} strokeDashoffset={1 - k1} d="M34 12 L34 46 M50 12 L50 46 M66 12 L66 46 M34 46 Q34 62 50 64 Q66 62 66 46 M50 64 L50 136" />
-      {/* spoon */}
-      <path {...st} strokeDashoffset={1 - k2} d="M112 12 C94 12 90 40 98 54 C102 61 107 64 112 64 C117 64 122 61 126 54 C134 40 130 12 112 12 Z M112 64 L112 136" />
+      <path {...st} strokeDashoffset={1 - k2} d="M106 14 L106 46 M120 14 L120 46 M134 14 L134 46 M106 46 Q106 62 120 64 Q134 62 134 46 M120 64 L120 126" />
     </svg>
   );
 };

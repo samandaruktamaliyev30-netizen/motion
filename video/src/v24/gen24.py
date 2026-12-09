@@ -61,7 +61,7 @@ CARDS=[("1",19.00,26.20,"PET","Lavsan (polietilentereftalat)","Faqat bir marta",
        ("5",57.20,63.75,"PP","Polipropilen","Eng xavfsizi","ok"),
        ("6",63.85,68.02,"PS","Polistirol","Hech ishlatmang","bad"),
        ("7",68.10,76.45,"OTHER","Boshqa plastmassalar","Ovqatga emas","warn"),
-       ("food",76.55,84.60,"","Vilka va qoshiq belgisi","Ovqat uchun mumkin","ok")]
+       ("food",76.55,84.60,"","Qadah va vilka belgisi","Ovqat uchun mumkin","ok")]
 cards=[[c,at(a),min(at(b),at(a)+126),s,n,v,t] for c,a,b,s,n,v,t in CARDS]  # ≤4.2 s each, then captions return
 CTA=at(84.70)
 TAIL=45
