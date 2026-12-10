@@ -17,7 +17,8 @@ const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 const EASE = Easing.bezier(0.2, 0.8, 0.2, 1);
 const NAVY = "#1b3358";
 const SKY = "#5aa9e6";
-const CARD_TOP = 1040; // chin ≤ ~990 throughout
+const CARD_TOP = 1030; // chin ≤ ~990 throughout
+const CARD_SCALE = 0.78; // user: card filled the screen — smaller, leaves room for Instagram UI
 
 type Problem = {
   from: number; to: number;
@@ -148,6 +149,7 @@ const Card: React.FC<{ style: React.CSSProperties; children: React.ReactNode }> 
       background: "rgba(255,255,255,0.95)", borderRadius: 40,
       boxShadow: "0 24px 60px rgba(10,25,50,0.35), inset 0 0 0 2px rgba(255,255,255,0.9)",
       transformOrigin: "50% 0%", ...style,
+      transform: `${style.transform ?? ""} scale(${CARD_SCALE})`,
     }}
   >
     {children}
@@ -229,6 +231,11 @@ export const Kimyo26: React.FC = () => {
       ))}
       <EndCard f={f} />
       <Audio src={F("voice.wav")} />
+      <Audio
+        name="Music: LoVibe (low)"
+        src={staticFile("v24/music.wav")}
+        volume={(f) => 0.5 * interpolate(f, [0, 15, KIMYO26_DURATION - 40, KIMYO26_DURATION], [0, 1, 1, 0], clamp)}
+      />
     </AbsoluteFill>
   );
 };
