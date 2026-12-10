@@ -30,6 +30,7 @@ import { Plastik24, PLASTIK24_DURATION } from "./v24/Plastik24";
 import { Ilm23, ILM23_DURATION } from "./v23/Ilm23";
 import { Repetitor22, REPETITOR22_DURATION } from "./v22/Repetitor22";
 import { Kimyo26, KIMYO26_DURATION } from "./v26/Kimyo26";
+import { Kristall27, KRISTALL27_DURATION } from "./v27/Kristall27";
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -75,6 +76,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="PlastikBelgilar" component={Plastik24} durationInFrames={PLASTIK24_DURATION} fps={30} width={1080} height={1920} />
       <Composition id="PlastikBelgilar2" component={Plastik25} durationInFrames={PLASTIK25_DURATION} fps={30} width={1080} height={1920} />
       <Composition id="KimyoTest" component={Kimyo26} durationInFrames={KIMYO26_DURATION} fps={30} width={1080} height={1920} />
+      <Composition id="KristallQaychi" component={Kristall27} durationInFrames={KRISTALL27_DURATION} fps={30} width={1080} height={1920} />
     </>
   );
 };
