@@ -70,7 +70,7 @@ const Glass: React.FC<{ children: React.ReactNode; style?: React.CSSProperties; 
 );
 
 // recycling triangle (three chasing arrows) with the code number inside
-const Recycle: React.FC<{ code: string; f: number }> = ({ code, f }) => {
+export const Recycle: React.FC<{ code: string; f: number }> = ({ code, f }) => {
   const draw = interpolate(f, [4, 22], [0, 1], { ...clamp, easing: EASE });
   const num = spring({ frame: f - 14, fps: 30, config: { damping: 10, stiffness: 150 } });
   const P = [
@@ -108,7 +108,7 @@ const Recycle: React.FC<{ code: string; f: number }> = ({ code, f }) => {
 };
 
 // wine glass + fork ("food safe") icon — as on the label
-const FoodIcon: React.FC<{ f: number }> = ({ f }) => {
+export const FoodIcon: React.FC<{ f: number }> = ({ f }) => {
   const k1 = interpolate(f, [4, 22], [0, 1], { ...clamp, easing: EASE });
   const k2 = interpolate(f, [10, 28], [0, 1], { ...clamp, easing: EASE });
   const st = { stroke: "white", strokeWidth: 7, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, fill: "none", pathLength: 1, strokeDasharray: 1 };
