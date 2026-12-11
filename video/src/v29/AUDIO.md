@@ -1,5 +1,5 @@
-v29b audio (mixed with ffmpeg, not in Remotion):
-- voice: dereverb.py orig.wav dr.wav 0.6 0.25  (late-reverb spectral suppression, echo)
-  then highpass=f=80,afftdn=nf=-30:nr=8,agate(range 0.35),speechnorm=e=4:r=0.0005:l=1,
-  acompressor 3:1,loudnorm=I=-15,alimiter
-- music: dynaudnorm + loudnorm=I=-24, ducked under the voice with sidechaincompress (ratio 4)
+v29c audio (mixed with ffmpeg): voice back to the original chain (user: echo removal sounded bad):
+highpass=f=70,acompressor=threshold=-28dB:ratio=2,loudnorm=I=-14.5:TP=-1.5:LRA=9,alimiter=limit=0.89 (≈ -13.4 LUFS).
+Music (start to end, clearly audible): dynaudnorm + loudnorm=I=-22.5, light ducking under the voice
+(sidechaincompress ratio 2) → about 9–11 dB under the voice.
+(dereverb.py kept only for reference; not used.)
