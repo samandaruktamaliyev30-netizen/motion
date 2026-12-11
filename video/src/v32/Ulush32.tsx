@@ -5,7 +5,7 @@ import { INTER } from "../shared/StyleCaptions";
 import { toNewAlphabet } from "../kiut2/alphabet";
 
 // v32 — "Massa ulushini topishning eng oson usuli" (kadrlar/1797023302675333.mp4). Light edit, own style:
-// dark glass cards + warm-yellow marker accent, white bold captions with the key numbers marked,
+// dark glass cards + sky-blue accent, white bold captions with the key numbers marked,
 // a donut for ω(H)/ω(O), and the reference subscribe widget (avatar + ✈ ♥ "Obuna bo'lish",
 // cursor taps) at the end. Only the 3 real pauses are trimmed.
 const F = (p: string) => staticFile(`v32/${p}`);
@@ -13,7 +13,7 @@ const FPS = 30;
 const N = toNewAlphabet;
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 const EASE = Easing.bezier(0.2, 0.8, 0.2, 1);
-const Y = "#ffd84d"; // marker yellow
+const Y = "#5aa9e6"; // sky accent (no yellow)
 const GLASS = "rgba(14,17,23,0.74)";
 const TOP = 1275; // chin ≤ ~1217
 const CAP_TOP = 1300;
@@ -87,12 +87,12 @@ const Mark: React.FC<{ t: number; children: React.ReactNode }> = ({ t, children 
   return (
     <span style={{ position: "relative", display: "inline-block", padding: "0 10px" }}>
       <span style={{ position: "absolute", left: 0, top: "14%", bottom: "8%", width: `${k * 100}%`, background: Y, borderRadius: 8, transform: "skewX(-6deg)" }} />
-      <span style={{ position: "relative", color: k > 0.5 ? "#111" : "inherit" }}>{children}</span>
+      <span style={{ position: "relative", color: "white" }}>{children}</span>
     </span>
   );
 };
 const Tag: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <span style={{ display: "inline-block", background: Y, color: "#111", fontWeight: 800, fontSize: 24, letterSpacing: 2, padding: "5px 14px", borderRadius: 8 }}>{children}</span>
+  <span style={{ display: "inline-block", background: Y, color: "white", fontWeight: 800, fontSize: 24, letterSpacing: 2, padding: "5px 14px", borderRadius: 8 }}>{children}</span>
 );
 
 // ── hook title (his face, 0–3.3 s) ───────────────────────────────────────────
@@ -119,7 +119,7 @@ const Step: React.FC<{ a: number; b: number; n: string; t: string }> = ({ a, b, 
   if (!show) return null;
   return (
     <div style={{ position: "absolute", top: 230, left: 50, display: "flex", alignItems: "center", gap: 12, fontFamily: INTER, opacity: 1 - out, transform: `translateX(${(1 - inP) * -260}px)` }}>
-      <div style={{ background: Y, color: "#111", fontWeight: 900, fontSize: 30, padding: "8px 16px", borderRadius: 12 }}>{n}</div>
+      <div style={{ background: Y, color: "white", fontWeight: 900, fontSize: 30, padding: "8px 16px", borderRadius: 12 }}>{n}</div>
       <div style={{ background: GLASS, color: "white", fontWeight: 700, fontSize: 30, padding: "8px 18px", borderRadius: 12 }}>{t}</div>
     </div>
   );
@@ -187,11 +187,11 @@ const Summary = () => {
         <Tag>100 %</Tag>
       </div>
       <div style={{ display: "flex", height: 70, borderRadius: 18, overflow: "hidden", marginTop: 20, background: "rgba(255,255,255,0.1)" }}>
-        <div style={{ width: `${11.11 * k}%`, background: "#7cc7ff" }} />
+        <div style={{ width: `${11.11 * k}%`, background: "#dbe9f7" }} />
         <div style={{ width: `${88.89 * Math.max(0, (k - 0.2) / 0.8)}%`, background: Y }} />
       </div>
       <div style={{ display: "flex", justifyContent: "space-between", marginTop: 16, fontWeight: 800 }}>
-        <Pop t={69.4}><span style={{ fontSize: 44, color: "#7cc7ff" }}>H · 11,11 %</span></Pop>
+        <Pop t={69.4}><span style={{ fontSize: 44, color: "#dbe9f7" }}>H · 11,11 %</span></Pop>
         <Pop t={78.0}><span style={{ fontSize: 44, color: Y }}>O · 88,88 %</span></Pop>
       </div>
     </Card>
@@ -298,7 +298,7 @@ const Captions: React.FC<{ hideCards: boolean }> = () => {
             key={i}
             style={{
               display: "inline-block", fontFamily: INTER, fontWeight: 800, fontSize: 54, lineHeight: 1.18, letterSpacing: -0.6,
-              color: isHi ? "#111" : "white", background: isHi ? Y : "transparent", borderRadius: 10, padding: isHi ? "0 10px" : 0,
+              color: "white", background: isHi ? Y : "transparent", borderRadius: 10, padding: isHi ? "0 10px" : 0,
               opacity: Math.min(1, k * 1.4), transform: `translateY(${(1 - k) * 20}px) scale(${0.9 + 0.1 * Math.min(1, k)})`,
               textShadow: isHi ? "none" : "0 3px 6px rgba(0,0,0,0.8), 0 0 24px rgba(0,0,0,0.5)",
             }}
@@ -333,7 +333,7 @@ export const Ulush32: React.FC = () => {
       <Step a={9.42} b={32.45} n="1" t={N("Mr ni topamiz")} />
       <Step a={32.56} b={59.5} n="2" t={N("ω — massa ulushi")} />
       <MrCard />
-      <Omega a={39.04} b={47.25} el="H" num="1·2" tf={43.9} val={11.11} col="#7cc7ff" note="vodorod" />
+      <Omega a={39.04} b={47.25} el="H" num="1·2" tf={43.9} val={11.11} col="#dbe9f7" note="vodorod" />
       <Omega a={49.3} b={59.5} el="O" num="16·1" tf={54.5} val={88.88} col={Y} note="kislorod" />
       <Summary />
       <Captions hideCards />
