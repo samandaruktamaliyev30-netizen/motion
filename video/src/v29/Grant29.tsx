@@ -164,7 +164,7 @@ const Ending = () => {
       <div style={{ fontFamily: BEBAS, fontSize: 70, lineHeight: 1.02, textAlign: "center", marginTop: 6 }}>
         {N("KIMYO-BIOLOGIYAGA TAYYORLANAYOTGAN")}
         <br />
-        {N("TANISHLARINGIZGA JO'NATING")} 📩
+        {N("TANISHLARINGIZGA JO'NATING")}
       </div>
       <div style={{ display: "flex", justifyContent: "center", marginTop: 18 }}>
         <div
@@ -177,6 +177,43 @@ const Ending = () => {
         </div>
       </div>
     </Box>
+  );
+};
+
+
+// Instagram-style "share" paper plane: pops in under the ending card, spins, flies off with a trail, comes back
+const SharePlane = () => {
+  const f = useCurrentFrame();
+  const A = s(53.2);
+  if (f < A) return null;
+  const t = f - A;
+  const pop = spring({ frame: t, fps: FPS, config: { damping: 10, stiffness: 200 } });
+  const fly = interpolate(t, [26, 52], [0, 1], { ...clamp, easing: Easing.bezier(0.5, 0, 0.6, 1) });
+  const back = spring({ frame: t - 60, fps: FPS, config: { damping: 12, stiffness: 160 } });
+  const spin = interpolate(t, [8, 26], [0, 360], { ...clamp, easing: EASE });
+  const k = fly * (1 - back);
+  // curved path up-right
+  const px = 380 * k + Math.sin(k * Math.PI) * 60, py = -420 * k;
+  const pulse = 1 + 0.08 * Math.sin(Math.max(0, t - 75) * 0.25) * (t > 75 ? 1 : 0);
+  const trail = [0.15, 0.3, 0.45, 0.6, 0.75].map((d) => {
+    const kk = Math.max(0, k - d * 0.25);
+    return { x: 380 * kk + Math.sin(kk * Math.PI) * 60, y: -420 * kk, o: k > 0.02 && k < 0.98 ? 0.6 - d * 0.6 : 0 };
+  });
+  return (
+    <div style={{ position: "absolute", left: 540 - 60, top: 1520, width: 120, height: 120 }}>
+      <div style={{ position: "absolute", inset: 0, borderRadius: 60, background: "white", boxShadow: "0 14px 34px rgba(0,0,0,0.35)", transform: `scale(${pop * pulse})` }} />
+      {trail.map((p, i) => (
+        <div key={i} style={{ position: "absolute", left: 56 + p.x, top: 56 + p.y, width: 10, height: 10, borderRadius: 5, background: "white", opacity: p.o }} />
+      ))}
+      <svg
+        width={120} height={120} viewBox="0 0 24 24"
+        style={{ position: "absolute", left: 0, top: 0, overflow: "visible", transform: `translate(${px}px, ${py}px) rotate(${spin + k * 20}deg) scale(${pop * (1 - 0.3 * k)})`, opacity: k > 0.97 ? 0 : 1 }}
+      >
+        <g transform="translate(12 12) scale(0.62) translate(-12 -12)">
+          <path d="M22 3 L9.2 10.8 M22 3 L15.5 21 L11.6 12.8 L2.5 9.2 Z" fill="none" stroke={NAVY} strokeWidth={2.2} strokeLinejoin="round" strokeLinecap="round" />
+        </g>
+      </svg>
+    </div>
   );
 };
 
@@ -207,6 +244,7 @@ export const Grant29: React.FC = () => {
       <Myth />
       <Checks />
       <Ending />
+      <SharePlane />
       <CleanCaptions phrases={PHRASES} top={1200} size={52} />
       <Audio src={F("voice.wav")} />
       <Audio name="Music: Your next opponent is you (low)" src={F("music.wav")} volume={musicVol} />
