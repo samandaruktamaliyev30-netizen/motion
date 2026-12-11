@@ -33,6 +33,7 @@ import { Kimyo26, KIMYO26_DURATION } from "./v26/Kimyo26";
 import { Kristall27, KRISTALL27_DURATION } from "./v27/Kristall27";
 import { Plastik28, PLASTIK28_DURATION } from "./v28/Plastik28";
 import { Grant29, GRANT29_DURATION } from "./v29/Grant29";
+import { Byudjet33, BYUDJET33_DURATION } from "./v33/Byudjet33";
 import { Ulush32, ULUSH32_DURATION } from "./v32/Ulush32";
 import { Massa31, MASSA31_DURATION } from "./v31/Massa31";
 import { Sigma30, SIGMA30_DURATION } from "./v30/Sigma30";
@@ -87,6 +88,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="SigmaPi" component={Sigma30} durationInFrames={SIGMA30_DURATION} fps={30} width={1080} height={1920} />
       <Composition id="Massa31" component={Massa31} durationInFrames={MASSA31_DURATION} fps={30} width={1080} height={1920} />
       <Composition id="Ulush32" component={Ulush32} durationInFrames={ULUSH32_DURATION} fps={30} width={1080} height={1920} />
+      <Composition id="Byudjet33" component={Byudjet33} durationInFrames={BYUDJET33_DURATION} fps={30} width={1080} height={1920} />
     </>
   );
 };
