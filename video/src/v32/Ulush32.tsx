@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill, Easing, Freeze, interpolate, Img, Sequence, spring, staticFile, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Easing, interpolate, Img, Sequence, spring, staticFile, useCurrentFrame } from "remotion";
 import { Video } from "@remotion/media";
 import { INTER } from "../shared/StyleCaptions";
 import { toNewAlphabet } from "../kiut2/alphabet";
@@ -41,7 +41,7 @@ const CLIPS = (() => {
   });
 })();
 const MAIN = CLIPS[CLIPS.length - 1].out + CLIPS[CLIPS.length - 1].len;
-const HOLD = 60; // frozen last frame so the subscribe tap can finish
+const HOLD = 0; // no frozen tail (user: the 2 s freeze looked stuck)
 export const ULUSH32_DURATION = MAIN + HOLD;
 const at = (t: number) => {
   for (const c of CLIPS) {
@@ -225,15 +225,15 @@ const Subscribe = () => {
   if (!show) return null;
   const t = f - A;
   // cursor path: plane (18) → heart (34) → button (52)
-  const PX = [-110, 0, 140], TAP = [20, 36, 56];
-  const cx = interpolate(t, [6, TAP[0], TAP[0] + 6, TAP[1], TAP[1] + 6, TAP[2]], [260, PX[0], PX[0], PX[1], PX[1], PX[2] + 40], { ...clamp, easing: EASE });
-  const cy = interpolate(t, [6, TAP[0]], [220, 30], { ...clamp, easing: EASE });
+  const PX = [-110, 0, 140], TAP = [12, 23, 36];
+  const cx = interpolate(t, [3, TAP[0], TAP[0] + 4, TAP[1], TAP[1] + 4, TAP[2]], [260, PX[0], PX[0], PX[1], PX[1], PX[2] + 40], { ...clamp, easing: EASE });
+  const cy = interpolate(t, [3, TAP[0]], [220, 30], { ...clamp, easing: EASE });
   const press = (i: number) => {
     const d = t - TAP[i];
     return d >= 0 && d < 8 ? 1 - Math.sin((d / 8) * Math.PI) * 0.18 : 1;
   };
   const liked = t >= TAP[1];
-  const subbed = t >= TAP[2] + 3;
+  const subbed = t >= TAP[2] + 2;
   const heartPop = liked ? spring({ frame: t - TAP[1], fps: FPS, config: { damping: 8, stiffness: 260 } }) : 0;
   return (
     <div style={{ position: "absolute", top: TOP - 20, left: 0, right: 0, display: "flex", flexDirection: "column", alignItems: "center", transform: `scale(${0.6 + 0.4 * inP})`, opacity: Math.min(1, inP * 1.6), transformOrigin: "50% 100%" }}>
@@ -253,7 +253,7 @@ const Subscribe = () => {
         >
           {subbed ? N("Obuna bo'lingan") : N("Obuna bo'lish")}
         </div>
-        <div style={{ position: "absolute", left: `calc(50% + ${cx}px)`, top: 40 + cy, opacity: interpolate(t, [4, 10, TAP[2] + 20, TAP[2] + 30], [0, 1, 1, 0], clamp) }}>
+        <div style={{ position: "absolute", left: `calc(50% + ${cx}px)`, top: 40 + cy, opacity: interpolate(t, [2, 6, TAP[2] + 14, TAP[2] + 22], [0, 1, 1, 0], clamp) }}>
           <Hand />
         </div>
       </div>
@@ -321,13 +321,6 @@ export const Ulush32: React.FC = () => {
           </AbsoluteFill>
         </Sequence>
       ))}
-      <Sequence from={MAIN} durationInFrames={HOLD}>
-        <Freeze frame={0}>
-          <AbsoluteFill>
-            <Video src={F("plate.mp4")} muted trimBefore={Math.round((END_SRC - 0.05) * FPS)} />
-          </AbsoluteFill>
-        </Freeze>
-      </Sequence>
       <AbsoluteFill style={{ background: "linear-gradient(to bottom, rgba(0,0,0,0) 55%, rgba(0,0,0,0.35) 100%)" }} />
       <Hook />
       <Step a={9.42} b={32.45} n="1" t={N("Mr ni topamiz")} />
