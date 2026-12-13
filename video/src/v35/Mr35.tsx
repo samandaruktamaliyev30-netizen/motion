@@ -3,18 +3,27 @@ import { AbsoluteFill, Easing, Img, interpolate, Sequence, spring, staticFile, u
 import { Video } from "@remotion/media";
 import { INTER } from "../shared/StyleCaptions";
 import { toNewAlphabet } from "../kiut2/alphabet";
+import { loadFont } from "@remotion/fonts";
+
+const MONT = "Montserrat35";
+const LAT = "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD";
+const LATX = "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF";
+loadFont({ family: MONT, url: staticFile("fonts/montserrat-latin.woff2"), weight: "100 900", unicodeRange: LAT });
+loadFont({ family: MONT, url: staticFile("fonts/montserrat-latin-ext.woff2"), weight: "100 900", unicodeRange: LATX });
 
 // v35 — "Nisbiy molekulyar massani topish" (kadrlar/7.mp4). He solves H₂O = 18, H₂SO₄ = 98, Al₂(SO₄)₃ = 342 on
 // paper (tiny handwriting) → each calculation is rebuilt big and clean in a card, term by term as he says it.
-// Style: approved v32–v34 dark glass + sky accent (no yellow). Pauses trimmed. Subscribe widget at the end.
+// Style (v35b, user: change style/captions/music): white cards, navy text, sky accent (v29/v30 look); clean white captions. Pauses trimmed. Subscribe widget at the end.
 const F = (p: string) => staticFile(`v35/${p}`);
 const FPS = 30;
 const N = toNewAlphabet;
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 const EASE = Easing.bezier(0.2, 0.8, 0.2, 1);
 const SKY = "#5aa9e6";
-const SOFT = "#dbe9f7";
-const GLASS = "rgba(14,17,23,0.78)";
+const SOFT = "#4f6788";
+const NAVY = "#1b3358";
+const MUTED = "#7d8ea8";
+const SCALE = 0.86;
 const TOP = 1235; // face shots: chin ≤ ~1010; paper shots: his writing sits in the upper half
 const CAP_TOP = 1245;
 
@@ -66,9 +75,9 @@ const Card: React.FC<{ a: number; b: number; children: React.ReactNode; w?: numb
     <div style={{ position: "absolute", top: TOP, left: 0, right: 0, display: "flex", justifyContent: "center" }}>
       <div
         style={{
-          width: w, background: GLASS, backdropFilter: "blur(18px)", WebkitBackdropFilter: "blur(18px)", borderRadius: 34,
-          border: "1.5px solid rgba(255,255,255,0.14)", boxShadow: "0 24px 60px rgba(0,0,0,0.4)", padding: "24px 32px 28px",
-          color: "white", fontFamily: INTER, opacity: 1 - out, transform: `translateY(${(1 - inP) * 120 + out * 24}px) scale(${0.92 + 0.08 * inP})`,
+          width: w, background: "white", borderRadius: 40, boxShadow: "0 24px 60px rgba(8,20,40,0.35)", padding: "26px 34px 30px",
+          color: NAVY, fontFamily: INTER, opacity: 1 - out, transformOrigin: "50% 0%",
+          transform: `translateY(${(1 - inP) * 140 + out * 30}px) scale(${(0.9 + 0.1 * inP) * SCALE})`,
         }}
       >
         {children}
@@ -83,7 +92,7 @@ const Pop: React.FC<{ t: number; children: React.ReactNode; style?: React.CSSPro
   return <span style={{ display: "inline-block", ...style, opacity: Math.min(1, k * 1.5), transform: `translateY(${(1 - k) * 16}px) scale(${0.8 + 0.2 * k})` }}>{children}</span>;
 };
 const Lbl: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <div style={{ fontSize: 25, fontWeight: 700, color: "rgba(255,255,255,0.6)", letterSpacing: 2 }}>{children}</div>
+  <div style={{ fontSize: 28, fontWeight: 700, color: MUTED, letterSpacing: 1 }}>{children}</div>
 );
 const Tag: React.FC<{ children: React.ReactNode; bg?: string }> = ({ children, bg = SKY }) => (
   <span style={{ display: "inline-block", background: bg, color: "white", fontWeight: 800, fontSize: 26, letterSpacing: 1, padding: "6px 14px", borderRadius: 10 }}>{children}</span>
@@ -91,16 +100,16 @@ const Tag: React.FC<{ children: React.ReactNode; bg?: string }> = ({ children, b
 // one "Ar · n" term: the Ar in white, the atom count in sky
 const T: React.FC<{ t: number; ar: string; n: string; plus?: boolean }> = ({ t, ar, n, plus }) => (
   <Pop t={t} style={{ marginRight: 10 }}>
-    {plus ? <span style={{ color: "rgba(255,255,255,0.55)", marginRight: 10 }}>+</span> : null}
+    {plus ? <span style={{ color: MUTED, marginRight: 10 }}>+</span> : null}
     {ar}
-    <span style={{ color: "rgba(255,255,255,0.55)" }}>·</span>
+    <span style={{ color: MUTED }}>·</span>
     <span style={{ color: SKY }}>{n}</span>
   </Pop>
 );
 const Result: React.FC<{ t: number; v: string }> = ({ t, v }) => (
   <Pop t={t}>
-    <span style={{ color: "rgba(255,255,255,0.55)", margin: "0 10px 0 2px" }}>=</span>
-    <span style={{ background: SKY, borderRadius: 12, padding: "0 14px" }}>{v}</span>
+    <span style={{ color: MUTED, margin: "0 10px 0 2px" }}>=</span>
+    <span style={{ background: SKY, color: "white", borderRadius: 14, padding: "0 16px" }}>{v}</span>
   </Pop>
 );
 const Molar: React.FC<{ t: number; v: string; note?: string }> = ({ t, v, note }) => (
@@ -110,7 +119,7 @@ const Molar: React.FC<{ t: number; v: string; note?: string }> = ({ t, v, note }
         M = {v} <span style={{ color: SOFT, fontSize: 36 }}>g/mol</span>
       </span>
     </Pop>
-    {note ? <Pop t={t + 0.9}><Tag bg="rgba(255,255,255,0.14)">{N(note)}</Tag></Pop> : null}
+    {note ? <Pop t={t + 0.9}><Tag bg={NAVY}>{N(note)}</Tag></Pop> : null}
   </div>
 );
 
@@ -136,14 +145,14 @@ const Water = () => (
   <Card a={9.68} b={29.75}>
     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
       <Lbl>{N("1-MISOL · SUV")}</Lbl>
-      <Pop t={17.12}><Tag bg="rgba(255,255,255,0.14)">{N("O₁ — «1» yozilmaydi")}</Tag></Pop>
+      <Pop t={17.12}><Tag bg={NAVY}>{N("O₁ — «1» yozilmaydi")}</Tag></Pop>
     </div>
     <div style={{ fontSize: 30, fontWeight: 600, color: SOFT, marginTop: 12 }}>
       <Pop t={9.9}>Mr = Ar(H)·n(H) + Ar(O)·n(O)</Pop>
     </div>
     <div style={{ fontSize: 56, fontWeight: 800, marginTop: 14, whiteSpace: "nowrap" }}>
       <Pop t={9.7} style={{ marginRight: 14 }}>Mr(H₂O)</Pop>
-      <Pop t={18.9} style={{ marginRight: 12, color: "rgba(255,255,255,0.55)" }}>=</Pop>
+      <Pop t={18.9} style={{ marginRight: 12, color: MUTED }}>=</Pop>
       <T t={18.94} ar="1" n="2" />
       <T t={19.76} ar="16" n="1" plus />
       <Result t={23.16} v="18" />
@@ -158,7 +167,7 @@ const Sulfat = () => (
     <Lbl>{N("2-MISOL · SULFAT KISLOTA")}</Lbl>
     <div style={{ fontSize: 52, fontWeight: 800, marginTop: 16, whiteSpace: "nowrap" }}>
       <Pop t={30.0} style={{ marginRight: 14 }}>Mr(H₂SO₄)</Pop>
-      <Pop t={31.4} style={{ marginRight: 12, color: "rgba(255,255,255,0.55)" }}>=</Pop>
+      <Pop t={31.4} style={{ marginRight: 12, color: MUTED }}>=</Pop>
       <T t={31.5} ar="1" n="2" />
       <T t={32.76} ar="32" n="1" plus />
       <T t={35.5} ar="16" n="4" plus />
@@ -178,14 +187,14 @@ const Alyuminiy = () => {
     <Card a={49.78} b={71.55}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
         <Lbl>{N("3-MISOL · MURAKKAB MODDA")}</Lbl>
-        <Pop t={53.4}><Tag bg="rgba(255,255,255,0.14)">{N("qavs ochamiz")}</Tag></Pop>
+        <Pop t={53.4}><Tag bg={NAVY}>{N("qavs ochamiz")}</Tag></Pop>
       </div>
       <div style={{ fontSize: 52, fontWeight: 800, marginTop: 14 }}>
-        <Pop t={49.8}>Mr(Al₂(SO₄)₃)</Pop> <Pop t={50.4} style={{ color: "rgba(255,255,255,0.55)" }}>=</Pop>
+        <Pop t={49.8}>Mr(Al₂(SO₄)₃)</Pop> <Pop t={50.4} style={{ color: MUTED }}>=</Pop>
       </div>
       <div style={{ fontSize: 50, fontWeight: 800, marginTop: 8, whiteSpace: "nowrap" }}>
         <T t={50.42} ar="27" n="2" />
-        <Pop t={53.24} style={{ color: "rgba(255,255,255,0.55)", marginRight: 10 }}>+</Pop>
+        <Pop t={53.24} style={{ color: MUTED, marginRight: 10 }}>+</Pop>
         {br(53.92, "(")}
         <T t={54.88} ar="32" n="1" />
         <T t={57.14} ar="16" n="4" plus />
@@ -263,14 +272,14 @@ const Subscribe = () => {
 // ── captions (white, key words in a sky box) ──────────────────────────────────
 type Cap = [number, number, string, string[]?];
 const CAPS: Cap[] = [
-  [0.0, 1.0, "Birinchi kun kimyoga kelganingizda", []],
+  [0.0, 1.0, "Birinchi kun kimyoga kelganingizda", ["kimyoga"]],
   [1.0, 2.25, "nima o'rgatishadi, bilasizmi?", ["nima"]],
   [2.44, 2.95, "Qarang.", []],
   [6.64, 8.6, "Deylik, sizga suvning formulasi berilgan:", ["suvning"]],
   [8.8, 9.66, "H₂O, to'g'rimi?", ["H₂O,"]],
   [42.18, 44.4, "Endi xohlagan murakkab moddani ko'ramiz.", ["murakkab"]],
   [44.4, 49.7, "Deylik, bizga Al₂(SO₄)₃ tarkibli modda berilgan.", ["Al₂(SO₄)₃"]],
-  [71.74, 72.9, "Kimyoni o'rganmoqchi bo'lsangiz —", []],
+  [71.74, 72.9, "Kimyoni o'rganmoqchi bo'lsangiz —", ["Kimyoni"]],
 ];
 const Captions = () => {
   const f = useCurrentFrame();
@@ -281,16 +290,19 @@ const Captions = () => {
   const hi = (c[3] ?? []).map((h) => N(h));
   const out = interpolate(f, [B - 4, B], [1, 0], clamp);
   return (
-    <div style={{ position: "absolute", top: CAP_TOP, left: 80, right: 80, display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "4px 14px", opacity: out }}>
+    <div style={{ position: "absolute", top: CAP_TOP - 30, left: 40, right: 40, opacity: out }}>
+      <div style={{ position: "absolute", inset: "-10px 30px", borderRadius: 120, background: "radial-gradient(ellipse at center, rgba(6,14,30,0.62) 0%, rgba(6,14,30,0.38) 45%, rgba(6,14,30,0) 72%)", filter: "blur(18px)" }} />
+      <div style={{ position: "relative", padding: "30px 40px", display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "2px 16px" }}>
       {words.map((w, i) => {
-        const k = spring({ frame: f - A - i * 2, fps: FPS, config: { damping: 12, stiffness: 220 } });
-        const isHi = hi.includes(w);
+        const k = interpolate(f - A, [i * 2, 8 + i * 2], [0, 1], { ...clamp, easing: EASE });
+        const isHi = hi.some((h) => w.replace(/[.,!?:;—]/g, "").includes(h.replace(/[.,!?:;—]/g, "")));
         return (
-          <span key={i} style={{ display: "inline-block", fontFamily: INTER, fontWeight: 800, fontSize: 56, lineHeight: 1.18, letterSpacing: -0.6, color: "white", background: isHi ? SKY : "transparent", borderRadius: 10, padding: isHi ? "0 10px" : 0, opacity: Math.min(1, k * 1.4), transform: `translateY(${(1 - k) * 20}px) scale(${0.9 + 0.1 * Math.min(1, k)})`, textShadow: isHi ? "none" : "0 3px 6px rgba(0,0,0,0.8), 0 0 24px rgba(0,0,0,0.5)" }}>
+          <span key={i} style={{ display: "inline-block", fontFamily: MONT, fontWeight: 800, fontSize: 50, lineHeight: 1.3, letterSpacing: 0.2, color: isHi ? "#8fd3ff" : "#eef5ff", opacity: k, transform: `translateY(${(1 - k) * 22}px)`, filter: `blur(${(1 - k) * 6}px)`, textShadow: "0 3px 6px rgba(4,10,24,0.85), 0 8px 24px rgba(4,10,24,0.55)" }}>
             {w}
           </span>
         );
       })}
+      </div>
     </div>
   );
 };
