@@ -36,7 +36,9 @@ export const StyleCaptions: React.FC<{
   top: number;
   hide?: [number, number][];
   newAlphabet?: boolean;
-}> = ({ phrases, top, hide = [], newAlphabet = true }) => {
+  /** 1 = default size; <1 makes the pill and text smaller. */
+  scale?: number;
+}> = ({ phrases, top, hide = [], newAlphabet = true, scale = 1 }) => {
   const f = useCurrentFrame();
   if (hide.some(([a, b]) => f >= a && f < b)) return null;
   const p = phrases.find((x) => f >= x.from && f < x.to);
@@ -49,7 +51,7 @@ export const StyleCaptions: React.FC<{
   const sweep = interpolate(t, [3, 18], [-40, 140], clamp);
   const words = (newAlphabet ? toNewAlphabet(p.text) : p.text).split(" ");
   return (
-    <div style={{ position: "absolute", top, left: 0, right: 0, display: "flex", justifyContent: "center", opacity: out }}>
+    <div style={{ position: "absolute", top, left: 0, right: 0, display: "flex", justifyContent: "center", opacity: out, transform: scale === 1 ? undefined : `scale(${scale})`, transformOrigin: "50% 0" }}>
       <div
         style={{
           position: "relative",

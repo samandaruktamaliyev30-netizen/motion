@@ -88,7 +88,7 @@ export const Interyer9: React.FC = () => {
 
       <Header />
       <SpeakerCircle />
-      <StyleCaptions phrases={PHRASES} top={CAP_TOP} />
+      <StyleCaptions phrases={PHRASES} top={CAP_TOP} scale={0.8} />
 
       <AbsoluteFill style={{ backgroundColor: PAPER, opacity: interpolate(useCurrentFrame(), [DURATION - 10, DURATION], [0, 1], cl), pointerEvents: "none" }} />
 
