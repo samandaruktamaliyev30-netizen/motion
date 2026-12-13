@@ -34,6 +34,7 @@ import { Kristall27, KRISTALL27_DURATION } from "./v27/Kristall27";
 import { Plastik28, PLASTIK28_DURATION } from "./v28/Plastik28";
 import { Grant29, GRANT29_DURATION } from "./v29/Grant29";
 import { Mr35, MR35_DURATION } from "./v35/Mr35";
+import { Mr36, MR36_DURATION } from "./v36/Mr36";
 import { Grant34, GRANT34_DURATION } from "./v34/Grant34";
 import { Byudjet33, BYUDJET33_DURATION } from "./v33/Byudjet33";
 import { Ulush32, ULUSH32_DURATION } from "./v32/Ulush32";
@@ -93,6 +94,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="Byudjet33" component={Byudjet33} durationInFrames={BYUDJET33_DURATION} fps={30} width={1080} height={1920} />
       <Composition id="Grant34" component={Grant34} durationInFrames={GRANT34_DURATION} fps={30} width={1080} height={1920} />
       <Composition id="Mr35" component={Mr35} durationInFrames={MR35_DURATION} fps={30} width={1080} height={1920} />
+      <Composition id="Mr36" component={Mr36} durationInFrames={MR36_DURATION} fps={30} width={1080} height={1920} />
     </>
   );
 };
