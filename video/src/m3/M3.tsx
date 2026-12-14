@@ -54,31 +54,30 @@ const Bg: React.FC = () => {
   );
 };
 
-/* ---------- speaker: steady rounded card (face-stabilised, cleaned footage) ---------- */
-const CARD = { x: 110, y: 90, w: 860, h: 640 };
+/* ---------- speaker: steady round frame (face-stabilised, cleaned footage, no pulsing) ---------- */
+const CIRCLE = { cx: 540, cy: 420, r: 300 };
 const Speaker: React.FC = () => {
   const f = useCurrentFrame();
   const intro = p(f, 0, 12);
   const off = (FACEDATA.off as number[][])[Math.min(f, FACEDATA.off.length - 1)] ?? [0, 0];
-  const k = 0.74;
-  // place the (smoothed) face centre at the card centre so the head stays still
-  const fx = FACEDATA.cx + off[0];
-  const fy = FACEDATA.cy + off[1];
-  const tx = CARD.w / 2 - fx * k;
-  const ty = CARD.h / 2 + 30 - fy * k;
+  const k = 0.72;
+  const { cx, cy, r } = CIRCLE;
+  // keep the smoothed face centre pinned to the circle centre → the head does not shake
+  const tx = r - (FACEDATA.cx + off[0]) * k;
+  const ty = r - (FACEDATA.cy + off[1]) * k;
   return (
-    <AbsoluteFill>
-      <div style={{ position: "absolute", left: CARD.x, top: CARD.y, width: CARD.w, height: CARD.h, borderRadius: 36, overflow: "hidden", border: "6px solid #141414", boxShadow: "12px 12px 0 #141414", background: "#141414", opacity: intro, transform: `translateY(${(1 - intro) * -40}px)` }}>
+    <AbsoluteFill style={{ opacity: intro }}>
+      <div style={{ position: "absolute", left: cx - r - 24, top: cy - r - 24, width: (r + 24) * 2, height: (r + 24) * 2, borderRadius: "50%", border: "4px dashed rgba(20,20,20,0.3)" }} />
+      <div style={{ position: "absolute", left: cx - r, top: cy - r, width: r * 2, height: r * 2, borderRadius: "50%", overflow: "hidden", border: "8px solid #141414", boxShadow: "12px 12px 0 #141414", background: "#141414" }}>
         <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 1920, transformOrigin: "0 0", transform: `translate(${tx}px, ${ty}px) scale(${k})` }}>
-          <Video name="Speaker (cut, cleaned)" src={staticFile("m3/cut_clean.mp4")} muted style={{ width: 1080, height: 1920 }} />
+          <Video name="Speaker (cut, cleaned, stabilised)" src={staticFile("m3/cut_clean.mp4")} muted style={{ width: 1080, height: 1920 }} />
         </div>
       </div>
-      <div style={{ position: "absolute", left: CARD.x + 28, top: CARD.y - 26, padding: "8px 20px", borderRadius: 999, background: BLUE, border: "4px solid #141414", fontFamily: INTER, fontWeight: 800, fontSize: 30, color: "#141414", letterSpacing: 2, opacity: intro }}>4 XIL HOOK</div>
     </AbsoluteFill>
   );
 };
 
-/* ---------- captions under the card ---------- */
+/* ---------- captions under the circle ---------- */
 const Captions: React.FC = () => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
