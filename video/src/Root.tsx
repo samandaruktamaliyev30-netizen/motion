@@ -36,6 +36,7 @@ import { Grant29, GRANT29_DURATION } from "./v29/Grant29";
 import { Mr35, MR35_DURATION } from "./v35/Mr35";
 import { Mr36, MR36_DURATION } from "./v36/Mr36";
 import { Sovuq37, SOVUQ37_DURATION } from "./v37/Sovuq37";
+import { Sovuq38, SOVUQ38_DURATION } from "./v38/Sovuq38";
 import { Grant34, GRANT34_DURATION } from "./v34/Grant34";
 import { Byudjet33, BYUDJET33_DURATION } from "./v33/Byudjet33";
 import { Ulush32, ULUSH32_DURATION } from "./v32/Ulush32";
@@ -97,6 +98,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="Mr35" component={Mr35} durationInFrames={MR35_DURATION} fps={30} width={1080} height={1920} />
       <Composition id="Mr36" component={Mr36} durationInFrames={MR36_DURATION} fps={30} width={1080} height={1920} />
       <Composition id="Sovuq37" component={Sovuq37} durationInFrames={SOVUQ37_DURATION} fps={30} width={1080} height={1920} />
+      <Composition id="Sovuq38" component={Sovuq38} durationInFrames={SOVUQ38_DURATION} fps={30} width={1080} height={1920} />
     </>
   );
 };
