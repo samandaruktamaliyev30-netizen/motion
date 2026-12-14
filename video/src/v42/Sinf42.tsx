@@ -119,41 +119,89 @@ const Hook = () => {
   );
 };
 
-// ── rail with five grade stops ────────────────────────────────────────────────
-const RAIL_X0 = 150, RAIL_X1 = 930, RAIL_Y = 40;
-const Rail: React.FC<{ f: number; k: number }> = ({ f, k }) => {
-  // progress: index of current grade (fractional while moving)
-  let p = 0;
-  GR.forEach((g, i) => {
-    p = Math.max(p, interpolate(f, [at(g.a), at(g.a) + 14], [i - 1, i], { ...clamp, easing: EASE }));
-  });
-  const fin = interpolate(f, [at(FIN.a), at(FIN.a) + 16], [0, 1], { ...clamp, easing: EASE });
-  p = Math.max(p, 0) + fin * 0.0;
-  const step = (RAIL_X1 - RAIL_X0) / 4;
-  const cur = GR.findIndex((g) => f >= at(g.a) && f < at(g.b));
-  const xEnd = RAIL_X0 + step * Math.min(4, p) + fin * 0;
+// ── grade table (reference format: grade | icon | one-line summary), upgraded ─
+const SUM: Record<number, string> = {
+  7: "Poydevor: davriy sistema va qonunlar",
+  8: "Tizimli ishlash: har kuni 50–60 ta masala",
+  9: "Anorganika + organikaga tayyorgarlik",
+  10: "Organika: eng yuqori darajagacha",
+  11: "Mustaqil va tez yechish. Kechikmang!",
+};
+const Icon: React.FC<{ g: number; c: string }> = ({ g, c }) => {
+  const p = { fill: "none", stroke: c, strokeWidth: 2.2, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
   return (
-    <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 100, opacity: k, transform: `translateY(${(1 - k) * 30}px)` }}>
-      <div style={{ position: "absolute", left: RAIL_X0, width: RAIL_X1 - RAIL_X0, top: RAIL_Y - 4, height: 8, borderRadius: 4, background: "rgba(238,245,255,0.18)" }} />
-      <div style={{ position: "absolute", left: RAIL_X0, width: xEnd - RAIL_X0, top: RAIL_Y - 4, height: 8, borderRadius: 4, background: `linear-gradient(90deg, ${GR.map((g) => g.col).join(", ")})`, backgroundSize: `${RAIL_X1 - RAIL_X0}px 8px`, boxShadow: "0 0 14px rgba(140,160,255,0.6)" }} />
-      {GR.map((g, i) => {
-        const x = RAIL_X0 + step * i;
-        const reached = f >= at(g.a);
-        const active = i === cur;
-        const done = reached && !active;
-        const pk = reached ? spring({ frame: f - at(g.a), fps: FPS, config: { damping: 10, stiffness: 200 } }) : 0;
-        const size = active ? 74 : 56;
-        return (
-          <div key={g.g} style={{ position: "absolute", left: x - size / 2, top: RAIL_Y - size / 2, width: size, height: size, borderRadius: size / 2, background: reached ? g.col : "rgba(20,30,52,0.9)", border: `3px solid ${reached ? "white" : "rgba(238,245,255,0.35)"}`, boxShadow: active ? `0 0 0 ${8 + 4 * Math.sin(f / 5)}px ${g.col}44, 0 0 30px ${g.col}` : "0 6px 16px rgba(0,0,0,0.4)", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: BEBAS, fontSize: active ? 46 : 36, paddingTop: 5, color: reached ? "#0b1424" : ICE, transform: `scale(${reached ? 0.85 + 0.15 * pk : 1})` }}>
-            {done || (fin > 0 && reached) ? "✓" : g.g}
-          </div>
-        );
-      })}
+    <svg width={40} height={40} viewBox="0 0 24 24">
+      {g === 7 ? (<><path d="M12 21v-9" {...p} /><path d="M12 12c0-4-3-6-7-6 0 4 3 6 7 6Z" {...p} fill={c + "55"} /><path d="M12 14c0-4 3-6 7-6 0 4-3 6-7 6Z" {...p} fill={c + "55"} /></>) : null}
+      {g === 8 ? (<><circle cx={12} cy={12} r={8.5} {...p} /><path d="M12 7v5l3.5 2" {...p} /></>) : null}
+      {g === 9 ? (<><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3" {...p} /><path d="M7.5 15h9" {...p} /></>) : null}
+      {g === 10 ? (<><path d="M4 20h16" {...p} /><path d="M5 16l4-4 3 3 7-7" {...p} /><path d="M15 8h4v4" {...p} /></>) : null}
+      {g === 11 ? (<path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z" {...p} fill={c + "55"} />) : null}
+    </svg>
+  );
+};
+const T_A = GR[0].a, T_B = FIN.a;
+const Table = () => {
+  const f = useCurrentFrame();
+  const A = at(T_A), B = at(T_B);
+  if (f < A || f >= B) return null;
+  const inK = spring({ frame: f - A, fps: FPS, config: { damping: 15, stiffness: 140 } });
+  const out = interpolate(f, [B - 9, B], [0, 1], { ...clamp, easing: Easing.in(Easing.cubic) });
+  const cur = GR.findIndex((g) => f >= at(g.a) && f < at(g.b));
+  return (
+    <div style={{ position: "absolute", left: 80, right: 80, top: TOP - 5, opacity: Math.min(1, inK * 1.5) * (1 - out), transform: `translateY(${(1 - inK) * 90 + out * 50}px) scale(${0.94 + 0.06 * inK})`, transformOrigin: "50% 0%" }}>
+      <div style={{ position: "absolute", inset: 0, borderRadius: 30, background: "rgba(8,14,28,0.78)", border: "2px solid rgba(143,211,255,0.22)", boxShadow: "0 24px 60px rgba(0,0,0,0.45)" }} />
+      <div style={{ position: "relative", padding: 12, display: "flex", flexDirection: "column", gap: 8 }}>
+        {GR.map((g, i) => {
+          // rows appear one after another at the start, like the reference
+          const rk = spring({ frame: f - A - i * 3, fps: FPS, config: { damping: 14, stiffness: 200 } });
+          const reached = f >= at(g.a);
+          const active = i === cur;
+          const done = reached && !active;
+          const ak = active ? spring({ frame: f - at(g.a), fps: FPS, config: { damping: 14, stiffness: 170 } }) : done ? 0 : 0;
+          const H = 72 + ak * 58;
+          // summary types in on activation
+          const chars = SUM[g.g].length;
+          const typed = reached ? Math.min(chars, Math.floor(interpolate(f - at(g.a), [3, 3 + Math.min(26, chars * 0.6)], [0, chars], clamp))) : 0;
+          // latest named keyword while active
+          const said = g.chips.filter(([t]) => f >= at(t));
+          const last = said[said.length - 1];
+          const lk = last ? spring({ frame: f - at(last[0]), fps: FPS, config: { damping: 12, stiffness: 220 } }) : 0;
+          const ik = reached ? spring({ frame: f - at(g.a) - 2, fps: FPS, config: { damping: 9, stiffness: 230 } }) : 0;
+          const cellBg = active ? `linear-gradient(90deg, ${g.col}38, ${g.col}14)` : "rgba(238,245,255,0.06)";
+          const border = active ? `2px solid ${g.col}` : "2px solid rgba(238,245,255,0.08)";
+          return (
+            <div key={g.g} style={{ display: "flex", gap: 8, height: H, opacity: Math.min(1, rk * 1.5) * (reached || i <= cur + 1 ? 1 : 0.75), transform: `translateX(${(1 - rk) * -40}px)` }}>
+              <div style={{ width: 150, borderRadius: 16, background: reached ? g.col : "rgba(238,245,255,0.08)", border, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: MONT, fontWeight: 900, fontSize: 30, color: reached ? "#0b1424" : "rgba(238,245,255,0.75)", boxShadow: active ? `0 0 26px ${g.col}88` : undefined }}>
+                {g.g}-sinf
+              </div>
+              <div style={{ width: 76, borderRadius: 16, background: cellBg, border, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                {reached ? (
+                  <div style={{ transform: `scale(${ik}) rotate(${(1 - ik) * -30}deg)` }}>
+                    {done ? <span style={{ fontFamily: MONT, fontWeight: 900, fontSize: 30, color: OK }}>✓</span> : <Icon g={g.g} c={g.col} />}
+                  </div>
+                ) : null}
+              </div>
+              <div style={{ flex: 1, borderRadius: 16, background: cellBg, border, display: "flex", flexDirection: "column", justifyContent: "center", padding: "0 18px", overflow: "hidden" }}>
+                <div style={{ fontFamily: MONT, fontWeight: 800, fontSize: active ? 29 : 25, lineHeight: 1.15, color: done ? "rgba(238,245,255,0.78)" : ICE }}>
+                  {N(SUM[g.g]).slice(0, typed)}
+                  {active && typed < chars ? <span style={{ opacity: 0.6 }}>|</span> : null}
+                </div>
+                {active && last ? (
+                  <div style={{ marginTop: 8, display: "flex", alignItems: "center", gap: 10, opacity: Math.min(1, lk * 1.5) * ak, transform: `translateY(${(1 - lk) * 14}px)` }}>
+                    <span style={{ width: 10, height: 10, borderRadius: 5, background: last[2] ? "#ff6b78" : g.col, boxShadow: `0 0 10px ${last[2] ? "#ff6b78" : g.col}` }} />
+                    <span style={{ fontFamily: MONT, fontWeight: 700, fontSize: 24, color: last[2] ? "#ffb3bb" : g.col }}>{N(last[1])}</span>
+                    <span style={{ fontFamily: MONT, fontWeight: 700, fontSize: 20, color: "rgba(238,245,255,0.5)" }}>{said.length}/{g.chips.length}</span>
+                  </div>
+                ) : null}
+              </div>
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 };
 
-// ── grade card ────────────────────────────────────────────────────────────────
 const CardShell: React.FC<{ k: number; out: number; col: string; children: React.ReactNode; flash: number }> = ({ k, out, col, children, flash }) => (
   <div style={{ position: "absolute", left: 80, right: 80, top: TOP + 110, opacity: Math.min(1, k * 1.5) * (1 - out), transform: `translateY(${(1 - k) * 80 + out * 40}px) scale(${0.94 + 0.06 * k})`, transformOrigin: "50% 0%" }}>
     <div style={{ position: "absolute", inset: 0, borderRadius: 30, background: GLASS, border: `2px solid ${col}66`, boxShadow: `0 24px 60px rgba(0,0,0,0.45), inset 0 0 60px ${col}14` }} />
@@ -170,39 +218,6 @@ const ChipRow: React.FC<{ f: number; t: number; text: string; col: string; warn?
       <div style={{ width: 30, height: 30, borderRadius: 15, background: c, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", color: "#0b1424", fontFamily: MONT, fontWeight: 900, fontSize: 18, boxShadow: `0 0 14px ${c}99` }}>{check ? "✓" : warn ? "!" : ""}</div>
       <div style={{ fontFamily: MONT, fontWeight: 800, fontSize: 34, color: warn ? "#ffb3bb" : ICE, lineHeight: 1.15 }}>{N(text)}</div>
     </div>
-  );
-};
-
-const GradeCard = () => {
-  const f = useCurrentFrame();
-  const g = GR.find((x) => f >= at(x.a) && f < at(x.b));
-  if (!g) return null;
-  const A = at(g.a), B = at(g.b);
-  const first = g.g === 7;
-  const k = first ? spring({ frame: f - A, fps: FPS, config: { damping: 15, stiffness: 140 } }) : 1;
-  const out = g.g === 11 ? interpolate(f, [B - 8, B], [0, 1], clamp) : 0;
-  const flash = interpolate(f - A, [0, 3, 10], [0, first ? 0 : 0.35, 0], clamp);
-  const num = spring({ frame: f - A - 2, fps: FPS, config: { damping: 11, stiffness: 170 } });
-  const shown = g.chips.filter(([t]) => f >= at(t));
-  // giant grade number fills the card until the first chip arrives, then docks into the header
-  const dock = interpolate(f, [at(g.chips[0][0]) - 8, at(g.chips[0][0]) + 4], [0, 1], { ...clamp, easing: EASE });
-  return (
-    <CardShell k={k} out={out} col={g.col} flash={flash}>
-      <div style={{ display: "flex", alignItems: "center", gap: 18, height: 74 + (1 - dock) * 210 }}>
-        <div style={{ fontFamily: BEBAS, fontSize: 100 + (1 - dock) * 230, lineHeight: 0.85, paddingTop: 10, color: g.col, textShadow: `0 0 30px ${g.col}88`, transform: `scale(${num}) rotate(${(1 - num) * -10}deg)`, transformOrigin: "0% 60%" }}>{g.g}</div>
-        <div style={{ display: "flex", flexDirection: "column" }}>
-          <div style={{ fontFamily: BEBAS, fontSize: 60 + (1 - dock) * 40, lineHeight: 0.95, color: ICE, letterSpacing: 2 }}>{U("sinf")}</div>
-          <div style={{ fontFamily: MONT, fontWeight: 700, fontSize: 26, color: g.col, opacity: num }}>{N(g.tag)}</div>
-        </div>
-      </div>
-      {shown.length ? (
-        <div style={{ display: "flex", flexDirection: "column", gap: 12, marginTop: 14 }}>
-          {shown.slice(-4).map(([t, text, warn]) => (
-            <ChipRow key={text} f={f} t={t} text={text} col={g.col} warn={warn} />
-          ))}
-        </div>
-      ) : null}
-    </CardShell>
   );
 };
 
@@ -296,21 +311,6 @@ const Comment = () => {
   );
 };
 
-// ── rail lifetime: from the first grade to the end of the finish card ─────────
-const RailLayer = () => {
-  const f = useCurrentFrame();
-  const A = at(GR[0].a), B = at(FIN.b);
-  if (f < A || f >= B) return null;
-  const k = spring({ frame: f - A, fps: FPS, config: { damping: 15, stiffness: 140 } });
-  const out = interpolate(f, [B - 8, B], [0, 1], clamp);
-  return (
-    <div style={{ position: "absolute", left: 0, top: TOP, width: 1080, opacity: 1 - out }}>
-      <div style={{ position: "absolute", left: 80, right: 80, top: -6, height: 92, borderRadius: 46, background: "rgba(9,16,30,0.62)", opacity: k }} />
-      <Rail f={f} k={k} />
-    </div>
-  );
-};
-
 // ── footage: gentle push + punch on every grade change ────────────────────────
 const PUNCH = [...GR.map((g) => g.a), FIN.a, DOC.a];
 const Plate: React.FC = () => {
@@ -332,8 +332,7 @@ export const Sinf42: React.FC = () => (
   <AbsoluteFill style={{ background: "black" }}>
     <Plate />
     <AbsoluteFill style={{ background: "linear-gradient(to bottom, rgba(0,0,0,0) 55%, rgba(0,0,0,0.45) 100%)" }} />
-    <RailLayer />
-    <GradeCard />
+    <Table />
     <Finish />
     <Doc />
     <Comment />
