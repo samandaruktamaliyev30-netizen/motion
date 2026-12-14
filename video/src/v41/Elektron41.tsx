@@ -31,9 +31,6 @@ const INK = "#0c1626";
 const ICE = "#eef5ff";
 const SKY = "#8fd3ff";
 
-const PANEL_TOP = 1100; // chin ≤ ~1055 through the whole board part
-const PANEL_X = 80;
-const PANEL_W = 920;
 const CAP_TOP = 1150;
 
 // ── cuts ──────────────────────────────────────────────────────────────────────
@@ -90,8 +87,6 @@ const EL: El[] = SYM.map((s, i) => {
 });
 const BY = Object.fromEntries(EL.map((e) => [e.s, e])) as Record<string, El>;
 
-const CELL = 46, GAP = 3, STEP = CELL + GAP;
-const cellXY = (e: El) => ({ x: (e.c - 1) * STEP, y: (e.r - 1) * STEP + (e.r >= 8 ? 10 : 0) });
 
 // ── scenes (source-time) ──────────────────────────────────────────────────────
 type Count = [number, string]; // [time, symbol]
@@ -185,205 +180,138 @@ const Sup: React.FC<{ cfg: [string, string][]; hi: Blk; k: number }> = ({ cfg, h
   </div>
 );
 
-const Panel = () => {
+const INFO: Record<string, { mass: string; name: string }> = {
+  Al: { mass: "26,982", name: "Alyuminiy" },
+  Sc: { mass: "44,956", name: "Skandiy" },
+  Zn: { mass: "65,38", name: "Rux" },
+};
+const Q_LBL: Record<Blk, string> = { s: "pushti kataklar", p: "yashil kataklar", d: "ko'k kataklar", f: "" };
+
+// board-style element tile: block colour, symbol, Z, atomic mass, name
+const Tile: React.FC<{ el: string; w: number }> = ({ el, w }) => {
+  const e = BY[el];
+  const h = w * 0.82;
+  const u = w / 460;
+  return (
+    <div style={{ position: "relative", width: w, height: h, borderRadius: 26 * u, background: `linear-gradient(160deg, ${COL[e.b]} 0%, ${COL[e.b]} 60%, rgba(0,0,0,0.12) 140%)`, boxShadow: `0 ${20 * u}px ${50 * u}px rgba(0,0,0,0.45), 0 0 ${40 * u}px ${COL[e.b]}66, inset 0 0 0 ${4 * u}px rgba(255,255,255,0.35)`, color: INK, fontFamily: MONT, overflow: "hidden" }}>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: h * 0.45, background: "linear-gradient(180deg, rgba(255,255,255,0.35), rgba(255,255,255,0))" }} />
+      <div style={{ position: "absolute", right: 30 * u, top: 18 * u, fontWeight: 800, fontSize: 64 * u }}>{e.z}</div>
+      <div style={{ position: "absolute", left: 34 * u, top: 6 * u, fontWeight: 900, fontSize: 190 * u, lineHeight: 1.05, letterSpacing: -4 * u }}>{e.s}</div>
+      <div style={{ position: "absolute", left: 38 * u, top: 222 * u, fontWeight: 700, fontSize: 40 * u, opacity: 0.8 }}>{INFO[el].mass}</div>
+      <div style={{ position: "absolute", left: 38 * u, bottom: 22 * u, fontWeight: 800, fontSize: 50 * u }}>{N(INFO[el].name)}</div>
+    </div>
+  );
+};
+
+const TOP_Y = 1130;
+// intro: the four board colours
+const Legend = () => {
   const f = useCurrentFrame();
-  const A = at(PANEL_IN), B = at(PANEL_OUT);
+  const A = at(PANEL_IN), B = at(7.5);
   if (f < A || f >= B) return null;
-  const inK = spring({ frame: f - A, fps: FPS, config: { damping: 16, stiffness: 120 } });
-  const out = interpolate(f, [B - 9, B], [0, 1], { ...clamp, easing: Easing.in(Easing.cubic) });
-  const sc = sceneAt(f);
-  const intro = !sc;
-
-  // intro: cells pop in block by block
-  const blkIn = (b: Blk) => {
-    const t = LEGEND.find(([, x]) => x === b)![0];
-    return t;
-  };
-
-  const fold = interpolate(f, [at(6.9), at(7.6)], [0, 1], { ...clamp, easing: EASE });
-  // per-cell state
-  const counted = new Map<string, { n: number; k: number }>();
-  const previewed = new Set<string>();
-  if (sc) {
-    sc.counts.forEach(([t, s], i) => {
-      if (f >= at(t)) counted.set(s, { n: i + 1, k: spring({ frame: f - at(t), fps: FPS, config: { damping: 10, stiffness: 220 } }) });
-    });
-    (sc.preview ?? []).forEach(([t, s]) => {
-      if (f >= at(t) && f < at(sc.counts[0][0])) previewed.add(s);
-    });
-  }
-  const pulseK = sc ? interpolate(f - at(sc.pulse), [0, 8, 50, 62], [0, 1, 1, 0], clamp) : 0;
-  const qOn = sc && f >= at(sc.qT);
-  const dimOthers = sc && qOn ? 0.75 : 0; // other blocks dim once the question is set
-  const isP = sc?.q === "p" && sc.el === "Zn";
-
-  const cells = EL.map((e) => {
-    const { x, y } = cellXY(e);
-    let pop = 1;
-    if (intro || f < at(LEGEND[3][0]) + 20) {
-      const t0 = blkIn(e.b) - 0.25;
-      pop = spring({ frame: f - at(t0) - ((e.c + e.r) % 7), fps: FPS, config: { damping: 13, stiffness: 200 } });
-    }
-    const c = counted.get(e.s);
-    const target = sc && e.s === sc.el && f >= at(sc.elT);
-    const inQ = sc && e.b === sc.q;
-    let op = 1;
-    if (sc && qOn && !inQ && !target) op = 1 - dimOthers;
-    if (sc && pulseK > 0 && inQ) op = 1;
-    // Zn p-rows
-    let rowGlow = 0, crossed = false;
-    if (isP && e.b === "p") {
-      for (const pr of PROWS) if (e.r === pr.row && f >= at(pr.t)) rowGlow = interpolate(f - at(pr.t), [0, 6], [0, 1], clamp);
-      if (e.r === 4 && f >= at(P_CROSS)) crossed = true;
-      if (e.r > 4) op = 0.25;
-    }
-    const pv = previewed.has(e.s);
-    if (e.r >= 8) op *= 1 - fold;
-    const glow = (c ? 1 : 0) + (pv ? 0.6 : 0) + (inQ ? pulseK * 0.6 * (0.6 + 0.4 * Math.sin((f - at(sc!.pulse)) / 3)) : 0) + rowGlow * (crossed ? 0 : 0.7);
-    const sel = c ? c.k : 0;
-    return (
-      <div key={e.z} style={{ position: "absolute", left: x, top: y, width: CELL, height: CELL, opacity: Math.min(1, pop * 1.4) * op, transform: `scale(${(0.4 + 0.6 * pop) * (1 + sel * 0.12 - (c ? 0 : 0))})`, zIndex: c || target ? 3 : 1 }}>
-        <div style={{ position: "absolute", inset: 0, borderRadius: 8, background: COL[e.b], boxShadow: glow > 0 ? `0 0 ${10 + glow * 14}px ${COL[e.b]}, inset 0 0 0 ${c || pv ? 3 : 0}px white` : "inset 0 -3px 0 rgba(0,0,0,0.18)" }} />
-        <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: MONT, fontWeight: 800, fontSize: e.s.length > 1 ? 19 : 22, color: INK, letterSpacing: -0.5 }}>{e.s}</div>
-        {crossed ? <div style={{ position: "absolute", left: -2, right: -2, top: CELL / 2 - 2, height: 4, background: "#ff3b4e", transform: "rotate(-35deg)", borderRadius: 2 }} /> : null}
-        {target ? (
-          <div style={{ position: "absolute", inset: -7, borderRadius: 12, border: "4px solid white", boxShadow: "0 0 20px rgba(255,255,255,0.8)", transform: `scale(${1 + 0.08 * Math.sin(f / 4)})` }} />
-        ) : null}
-        {c ? (
-          <div style={{ position: "absolute", right: -9, top: -11, minWidth: 26, height: 26, borderRadius: 13, background: "white", color: INK, fontFamily: MONT, fontWeight: 900, fontSize: 16, display: "flex", alignItems: "center", justifyContent: "center", padding: "0 5px", transform: `scale(${c.k})`, boxShadow: "0 3px 8px rgba(0,0,0,0.5)" }}>{c.n}</div>
-        ) : null}
-      </div>
-    );
-  });
-
-  // p-row labels (Zn)
-  const rowLabels = isP
-    ? PROWS.filter((pr) => f >= at(pr.t)).map((pr) => {
-        const k = spring({ frame: f - at(pr.t), fps: FPS, config: { damping: 12, stiffness: 200 } });
-        const bad = !pr.ok && f >= at(P_CROSS);
-        return (
-          <div key={pr.lbl} style={{ position: "absolute", left: 6 * STEP + 6, top: (pr.row - 1) * STEP + 6, height: CELL - 12, display: "flex", alignItems: "center", gap: 8, fontFamily: MONT, fontWeight: 900, fontSize: 22, color: bad ? "#ff6b78" : ICE, opacity: k, transform: `translateX(${(1 - k) * 30}px)` }}>
-            <span style={{ background: bad ? "rgba(255,59,78,0.2)" : "rgba(159,220,90,0.22)", border: `2px solid ${bad ? "#ff6b78" : COL.p}`, borderRadius: 8, padding: "2px 10px" }}>{pr.lbl}</span>
-            <span>{bad ? N("kirmaydi ✕") : "6 ✓"}</span>
-          </div>
-        );
-      })
-    : null;
-
-  // header
-  const head = (() => {
-    if (intro) {
-      return (
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-          <div style={{ fontFamily: MONT, fontWeight: 800, fontSize: 34, color: ICE }}>{N("Davriy jadval ranglari")}</div>
-          <div style={{ display: "flex", gap: 10 }}>
-            {LEGEND.map(([t, b]) => {
-              const k = spring({ frame: f - at(t), fps: FPS, config: { damping: 11, stiffness: 220 } });
-              return (
-                <div key={b} style={{ width: 62, height: 52, borderRadius: 12, background: COL[b], color: INK, fontFamily: MONT, fontWeight: 900, fontSize: 32, display: "flex", alignItems: "center", justifyContent: "center", transform: `scale(${k})`, opacity: Math.min(1, k * 1.5) }}>{b}</div>
-              );
-            })}
-          </div>
-        </div>
-      );
-    }
-    const e = BY[sc!.el];
-    const ek = spring({ frame: f - at(sc!.elT), fps: FPS, config: { damping: 12, stiffness: 180 } });
-    const qk = qOn ? spring({ frame: f - at(sc!.qT), fps: FPS, config: { damping: 12, stiffness: 200 } }) : 0;
-    const nCount = counted.size;
-    const lastT = nCount ? at(sc!.counts[nCount - 1][0]) : 0;
-    const bump = nCount ? 1 + 0.25 * Math.max(0, 1 - (f - lastT) / 8) : 1;
-    let shown = String(nCount);
-    if (isP && f >= at(P_TWO)) shown = f >= at(sc!.resT) ? "12" : "6";
-    return (
-      <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
-        <div style={{ width: 96, height: 96, borderRadius: 16, background: COL[e.b], color: INK, position: "relative", transform: `scale(${0.5 + 0.5 * ek}) rotate(${(1 - ek) * -12}deg)`, boxShadow: `0 0 24px ${COL[e.b]}99` }}>
-          <div style={{ position: "absolute", left: 9, top: 6, fontFamily: MONT, fontWeight: 700, fontSize: 18 }}>{e.z}</div>
-          <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", paddingTop: 12, fontFamily: MONT, fontWeight: 900, fontSize: 46 }}>{e.s}</div>
-        </div>
-        <div style={{ flex: 1, opacity: qk, transform: `translateX(${(1 - qk) * 30}px)` }}>
-          <div style={{ fontFamily: MONT, fontWeight: 700, fontSize: 26, color: "rgba(238,245,255,0.7)" }}>{N(sc!.el === "Al" ? "Alyuminiy" : sc!.el === "Sc" ? "Skandiy" : "Rux")}</div>
-          <div style={{ fontFamily: MONT, fontWeight: 800, fontSize: 38, color: ICE }}>
-            <span style={{ color: COL[sc!.q] }}>{sc!.q}</span>-elektronlar = ?
-          </div>
-        </div>
-        <div style={{ width: 120, height: 96, borderRadius: 18, background: "rgba(255,255,255,0.08)", border: `3px solid ${COL[sc!.q]}`, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: BEBAS, fontSize: 92, lineHeight: 1, paddingTop: 10, color: ICE, opacity: qk }}>
-          <span style={{ display: "inline-block", transform: `scale(${bump})` }}>{shown}</span>
-        </div>
-      </div>
-    );
-  })();
-
-  // tray / result
-  const tray = (() => {
-    if (intro) {
-      return null;
-    }
-    const s = sc!;
-    const resK = f >= at(s.resT) ? spring({ frame: f - at(s.resT), fps: FPS, config: { damping: 13, stiffness: 170 } }) : 0;
-    if (resK > 0) {
-      const zn = s.el === "Zn" && s.q === "p";
-      return (
-        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6, transform: `scale(${0.8 + 0.2 * resK})`, opacity: Math.min(1, resK * 1.5) }}>
-          <div style={{ fontFamily: MONT, fontWeight: 900, fontSize: 44, color: ICE }}>
-            {s.el} → <span style={{ color: COL[s.q] }}>{N(s.res)}</span>
-          </div>
-          {zn ? (
-            <div style={{ display: "flex", gap: 12, fontFamily: MONT, fontWeight: 900, fontSize: 30 }}>
-              {(["s", "p", "d"] as Blk[]).map((b) => (
-                <span key={b} style={{ background: COL[b], color: INK, borderRadius: 10, padding: "4px 14px" }}>{b} = {b === "s" ? 8 : b === "p" ? 12 : 10}</span>
-              ))}
-            </div>
-          ) : (
-            <Sup cfg={s.cfg} hi={s.q} k={interpolate(f - at(s.resT), [4, 26], [0, 1], clamp)} />
-          )}
-        </div>
-      );
-    }
-    if (isP && f >= at(P_TWO)) {
-      const k6 = f >= at(P_SIX) ? spring({ frame: f - at(P_SIX), fps: FPS, config: { damping: 12, stiffness: 200 } }) : 0;
-      return (
-        <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 18, fontFamily: MONT, fontWeight: 900, fontSize: 44, color: ICE }}>
-          <span>{N("2 ta p-qavat")}</span>
-          <span style={{ opacity: k6, transform: `scale(${0.6 + 0.4 * k6})`, color: COL.p }}>× 6</span>
-        </div>
-      );
-    }
-    const list = s.counts.filter(([t]) => f >= at(t));
-    const TW = Math.min(80, Math.floor((PANEL_W - 40 - 9 * 6) / Math.max(6, s.counts.length)));
-    return (
-      <div style={{ display: "flex", justifyContent: "center", gap: 6, height: TW + 10 }}>
-        {list.map(([t, sy], i) => {
-          const e = BY[sy];
-          const k = spring({ frame: f - at(t), fps: FPS, config: { damping: 11, stiffness: 230 } });
+  const out = interpolate(f, [B - 8, B], [0, 1], clamp);
+  const hk = spring({ frame: f - A, fps: FPS, config: { damping: 14, stiffness: 150 } });
+  return (
+    <div style={{ position: "absolute", top: TOP_Y, left: 0, right: 0, display: "flex", flexDirection: "column", alignItems: "center", opacity: 1 - out, transform: `translateY(${out * 40}px)` }}>
+      <div style={{ fontFamily: MONT, fontWeight: 800, fontSize: 40, color: ICE, textShadow: "0 3px 10px rgba(0,0,0,0.7)", opacity: hk, marginBottom: 22 }}>{N("Doskadagi ranglar:")}</div>
+      <div style={{ display: "flex", gap: 22 }}>
+        {LEGEND.map(([t, b]) => {
+          const k = spring({ frame: f - at(t), fps: FPS, config: { damping: 11, stiffness: 200 } });
           return (
-            <div key={sy + i} style={{ position: "relative", width: TW, height: TW, borderRadius: 12, background: COL[e.b], color: INK, transform: `translateY(${(1 - k) * -60}px) scale(${0.5 + 0.5 * k})`, opacity: Math.min(1, k * 1.6), boxShadow: `0 6px 16px rgba(0,0,0,0.4)` }}>
-              <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: MONT, fontWeight: 900, fontSize: TW * 0.4 }}>{sy}</div>
-              <div style={{ position: "absolute", left: 6, top: 3, fontFamily: MONT, fontWeight: 800, fontSize: 15 }}>{i + 1}</div>
+            <div key={b} style={{ width: 190, height: 200, borderRadius: 24, background: COL[b], color: INK, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", transform: `scale(${0.4 + 0.6 * k}) rotate(${(1 - k) * -10}deg)`, opacity: Math.min(1, k * 1.5), boxShadow: `0 16px 40px rgba(0,0,0,0.4), 0 0 30px ${COL[b]}55`, fontFamily: MONT }}>
+              <div style={{ fontWeight: 900, fontSize: 110, lineHeight: 1 }}>{b}</div>
+              <div style={{ fontWeight: 800, fontSize: 26 }}>{N("elementlar")}</div>
             </div>
           );
         })}
       </div>
-    );
-  })();
-
-  // switch flash between scenes
-  const sw = SCENES.map((s) => interpolate(f - at(s.a), [0, 3, 10], [0, 0.18, 0], clamp)).reduce((p, v) => p + v, 0);
-  const tableH = (9 * STEP + 10 - GAP) - fold * (2 * STEP + 10);
-  const trayH = fold * 106;
-  return (
-    <div style={{ position: "absolute", left: PANEL_X, top: PANEL_TOP, width: PANEL_W, opacity: Math.min(1, inK * 1.4) * (1 - out), transform: `translateY(${(1 - inK) * 140 + out * 80}px) scale(${0.92 + 0.08 * inK})`, transformOrigin: "50% 0%" }}>
-      <div style={{ position: "absolute", inset: 0, borderRadius: 34, background: "rgba(10,18,32,0.80)", border: "2px solid rgba(143,211,255,0.25)", boxShadow: "0 24px 60px rgba(0,0,0,0.45)" }} />
-      <div style={{ position: "absolute", inset: 0, borderRadius: 34, background: "white", opacity: sw }} />
-      <div style={{ position: "relative", padding: "18px 16px 16px" }}>
-        <div style={{ height: 96, display: "flex", flexDirection: "column", justifyContent: "center", padding: "0 6px" }}>{head}</div>
-        <div style={{ position: "relative", margin: "12px auto 0", width: 18 * STEP - GAP, height: tableH }}>
-          {cells}
-          {rowLabels}
-        </div>
-        <div style={{ marginTop: 14 * fold, height: trayH, display: "flex", flexDirection: "column", justifyContent: "center", overflow: "visible" }}>{tray}</div>
-      </div>
     </div>
+  );
+};
+
+// element tile pops in the middle when he names it, then docks left; counter on the right
+const Stage = () => {
+  const f = useCurrentFrame();
+  const A = at(SCENES[0].a), B = at(PANEL_OUT);
+  if (f < A || f >= B) return null;
+  const sc = sceneAt(f);
+  if (!sc) return null;
+  const out = interpolate(f, [B - 9, B], [0, 1], { ...clamp, easing: Easing.in(Easing.cubic) });
+  // first scene that introduces this element (Zn is introduced once)
+  const first = SCENES.find((s) => s.el === sc.el)!;
+  const pop = spring({ frame: f - at(first.elT), fps: FPS, config: { damping: 11, stiffness: 150 } });
+  if (f < at(first.elT)) return null;
+  const dockT = Math.min(first.elT + 2.6, first.counts[0][0] - 0.6);
+  const dock = interpolate(f, [at(dockT), at(dockT) + 14], [0, 1], { ...clamp, easing: EASE });
+  const BIG = 460, SMALL = 250;
+  const w = BIG + (SMALL - BIG) * dock;
+  const x = (1080 - BIG) / 2 + (80 - (1080 - BIG) / 2) * dock;
+  // counter
+  const counted = sc.counts.filter(([t]) => f >= at(t));
+  const n = counted.length;
+  const lastT = n ? at(counted[n - 1][0]) : -99;
+  const bump = 1 + 0.3 * Math.max(0, 1 - (f - lastT) / 7);
+  const isP = sc.q === "p";
+  let big = String(n);
+  if (isP && f >= at(P_TWO)) big = f >= at(sc.resT) ? "12" : f >= at(P_SIX) ? "6 × 2" : "6";
+  const qk = spring({ frame: f - Math.max(at(sc.a), at(dockT)) - 6, fps: FPS, config: { damping: 13, stiffness: 180 } });
+  const hint = sc.pulse < 900 && f >= at(sc.pulse) && n === 0 ? interpolate(f - at(sc.pulse), [0, 8], [0, 1], clamp) : 0;
+  const resK = f >= at(sc.resT) ? spring({ frame: f - at(sc.resT), fps: FPS, config: { damping: 13, stiffness: 170 } }) : 0;
+  const sw = interpolate(f - at(sc.a), [0, 3, 10], [0, 0.5, 0], clamp);
+  const prows = isP ? PROWS.filter((r) => f >= at(r.t)) : [];
+  return (
+    <AbsoluteFill style={{ opacity: 1 - out }}>
+      <div style={{ position: "absolute", left: x, top: TOP_Y + (1 - pop) * 120, transform: `scale(${0.5 + 0.5 * pop}) rotate(${(1 - pop) * -8}deg)`, transformOrigin: "50% 50%", opacity: Math.min(1, pop * 1.5) }}>
+        <Tile el={sc.el} w={w} />
+      </div>
+      {dock > 0.5 ? (
+        <div style={{ position: "absolute", left: 360, right: 80, top: TOP_Y, height: SMALL * 0.82, borderRadius: 26, background: "rgba(10,18,32,0.82)", border: `3px solid ${COL[sc.q]}`, boxShadow: "0 18px 44px rgba(0,0,0,0.45)", padding: "18px 26px", fontFamily: MONT, color: ICE, opacity: qk, transform: `translateX(${(1 - qk) * 60}px)`, overflow: "hidden" }}>
+          <div style={{ position: "absolute", inset: 0, background: "white", opacity: sw }} />
+          <div style={{ fontWeight: 800, fontSize: 36 }}>
+            <span style={{ color: COL[sc.q] }}>{sc.q}</span>-elektronlar
+          </div>
+          <div style={{ position: "absolute", right: 26, top: 14, fontFamily: BEBAS, fontSize: 130, lineHeight: 1, color: ICE, transform: `scale(${bump})`, transformOrigin: "100% 30%" }}>{big}</div>
+          <div style={{ position: "absolute", left: 26, bottom: 18, right: 150, display: "flex", flexWrap: "wrap", gap: 6 }}>
+            {hint > 0 ? (
+              <span style={{ fontWeight: 800, fontSize: 28, color: COL[sc.q], opacity: hint }}>{N("= " + Q_LBL[sc.q])}</span>
+            ) : prows.length ? (
+              prows.map((r) => {
+                const bad = !r.ok && f >= at(P_CROSS);
+                const k = spring({ frame: f - at(r.t), fps: FPS, config: { damping: 12, stiffness: 220 } });
+                return (
+                  <span key={r.lbl} style={{ fontWeight: 900, fontSize: 26, padding: "4px 12px", borderRadius: 10, background: bad ? "rgba(255,59,78,0.22)" : COL.p, color: bad ? "#ff8a95" : INK, textDecoration: bad ? "line-through" : undefined, transform: `scale(${k})` }}>
+                    {r.lbl} {bad ? "✕" : "✓"}
+                  </span>
+                );
+              })
+            ) : (
+              counted.map(([t, sy], i) => {
+                const k = spring({ frame: f - at(t), fps: FPS, config: { damping: 11, stiffness: 240 } });
+                return (
+                  <span key={i} style={{ fontWeight: 900, fontSize: 22, minWidth: 40, textAlign: "center", padding: "4px 6px", borderRadius: 8, background: COL[BY[sy].b], color: INK, transform: `scale(${k})` }}>{sy}</span>
+                );
+              })
+            )}
+          </div>
+        </div>
+      ) : null}
+      {resK > 0 ? (
+        <div style={{ position: "absolute", left: 80, right: 80, top: TOP_Y + SMALL * 0.82 + 26, borderRadius: 26, background: "rgba(10,18,32,0.82)", padding: "18px 20px 16px", display: "flex", flexDirection: "column", alignItems: "center", gap: 8, transform: `translateY(${(1 - resK) * 40}px) scale(${0.9 + 0.1 * resK})`, opacity: Math.min(1, resK * 1.5), boxShadow: "0 18px 44px rgba(0,0,0,0.45)" }}>
+          <div style={{ fontFamily: MONT, fontWeight: 900, fontSize: 46, color: ICE }}>
+            {sc.el} → <span style={{ color: COL[sc.q] }}>{N(sc.res)}</span>
+          </div>
+          {sc.el === "Zn" && sc.q === "p" ? (
+            <div style={{ display: "flex", gap: 12, fontFamily: MONT, fontWeight: 900, fontSize: 32 }}>
+              {(["s", "p", "d"] as Blk[]).map((b) => (
+                <span key={b} style={{ background: COL[b], color: INK, borderRadius: 10, padding: "4px 16px" }}>{b} = {b === "s" ? 8 : b === "p" ? 12 : 10}</span>
+              ))}
+            </div>
+          ) : (
+            <Sup cfg={sc.cfg} hi={sc.q} k={interpolate(f - at(sc.resT), [4, 26], [0, 1], clamp)} />
+          )}
+        </div>
+      ) : null}
+    </AbsoluteFill>
   );
 };
 
@@ -499,7 +427,8 @@ export const Elektron41: React.FC = () => (
   <AbsoluteFill style={{ background: "black" }}>
     <Plate />
     <AbsoluteFill style={{ background: "linear-gradient(to bottom, rgba(0,0,0,0) 50%, rgba(0,0,0,0.42) 100%)" }} />
-    <Panel />
+    <Legend />
+    <Stage />
     <Subscribe />
     <Captions />
     <Hook />
