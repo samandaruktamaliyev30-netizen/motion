@@ -31,7 +31,7 @@ const TOP = 1150; // chin ≤ ~1055
 const CHIP_TOP = 1215;
 
 // ── cuts ──────────────────────────────────────────────────────────────────────
-const END_SRC = 53.55;
+const END_SRC = 54.95;
 const SIL: [number, number][] = [
   [6.11, 6.721], [7.128, 7.672], [8.79, 9.246], [11.018, 11.499], [22.115, 22.58], [37.095, 37.802], [47.813, 48.343], [49.353, 49.758],
 ];
@@ -122,12 +122,12 @@ const Intro = () => {
     <AbsoluteFill style={{ opacity: out }}>
       <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(0,0,0,0) 45%, rgba(0,0,0,0.55) 64%, rgba(0,0,0,0.72) 100%)" }} />
       <div style={{ position: "absolute", top: TOP, left: 0, right: 0, display: "flex", flexDirection: "column", alignItems: "center", textShadow: SH }}>
-        <div style={{ fontFamily: BEBAS, fontSize: 210, lineHeight: 0.95, color: "white", letterSpacing: 3, transform: `scale(${2 - a})`, opacity: Math.min(1, a * 1.5), filter: `blur(${(1 - a) * 10}px)` }}>
+        <div style={{ fontFamily: BEBAS, fontSize: 190, lineHeight: 0.95, color: "white", letterSpacing: 3, transform: `scale(${2 - a})`, opacity: Math.min(1, a * 1.5), filter: `blur(${(1 - a) * 10}px)` }}>
           {U("KIMYONI")}
         </div>
         <div style={{ position: "relative", marginTop: 14, transform: `scale(${0.6 + c * 0.4})`, opacity: Math.min(1, c * 1.4) }}>
           <div style={{ position: "absolute", left: -22, right: -22, top: 4, bottom: 0, background: "#3b2416", border: `3px solid ${BROWN2}`, borderRadius: 16, transformOrigin: "left", transform: `scaleX(${bar})`, boxShadow: "0 14px 34px rgba(0,0,0,0.45)" }} />
-          <div style={{ position: "relative", fontFamily: BEBAS, fontSize: 150, lineHeight: 1, color: bar > 0.5 ? CREAM : "white", letterSpacing: 3, padding: "6px 8px 0" }}>
+          <div style={{ position: "relative", fontFamily: BEBAS, fontSize: 132, lineHeight: 1, color: bar > 0.5 ? CREAM : "white", letterSpacing: 3, padding: "6px 8px 0" }}>
             {U("BEPUL ÖRGANING")}
           </div>
         </div>
@@ -150,28 +150,28 @@ const NumberScene: React.FC<{ c: Ch }> = ({ c }) => {
       {/* giant number */}
       <div
         style={{
-          position: "absolute", left: 0, right: 0, top: 260, textAlign: "center", fontFamily: BEBAS, fontSize: 1150, lineHeight: 0.8, color: BROWN, textShadow: "0 18px 40px rgba(90,50,25,0.3)",
+          position: "absolute", left: 0, right: 0, top: 260, textAlign: "center", fontFamily: BEBAS, fontSize: 1000, lineHeight: 0.8, color: BROWN, textShadow: "0 18px 40px rgba(90,50,25,0.3)",
           opacity: Math.min(1, num * 1.4) * (1 - back * 0.86),
           transform: `translateY(${(1 - num) * 500 - back * 120}px) scale(${(0.7 + 0.3 * num) * (1 - back * 0.25)}) rotate(${(1 - num) * -12 + drift * 0.8}deg)`,
         }}
       >
         {c.n}
       </div>
-      <div style={{ position: "absolute", left: 70, top: 340, fontFamily: BEBAS, fontSize: 120, color: BROWN2, letterSpacing: 8, transformOrigin: "0 0", transform: `rotate(90deg) translateY(-110px) translateX(${(1 - num) * 300}px)`, opacity: num * (1 - back) }}>
+      <div style={{ position: "absolute", left: 150, top: 380, fontFamily: BEBAS, fontSize: 100, color: BROWN2, letterSpacing: 8, transformOrigin: "0 0", transform: `rotate(90deg) translateY(-110px) translateX(${(1 - num) * 300}px)`, opacity: num * (1 - back) }}>
         {c.word} {U("KANAL")}
       </div>
       {/* channel reveal */}
       {f >= T ? (
-        <div style={{ position: "absolute", left: 0, right: 0, top: 560, display: "flex", flexDirection: "column", alignItems: "center", fontFamily: MONT, color: BROWN }}>
-          <div style={{ position: "relative", width: 420, height: 420, transform: `scale(${rev}) rotate(${(1 - rev) * -20}deg)` }}>
+        <div style={{ position: "absolute", left: 0, right: 0, top: 600, display: "flex", flexDirection: "column", alignItems: "center", fontFamily: MONT, color: BROWN }}>
+          <div style={{ position: "relative", width: 340, height: 340, transform: `scale(${rev}) rotate(${(1 - rev) * -20}deg)` }}>
             <div style={{ position: "absolute", inset: -16, borderRadius: "50%", border: `5px solid ${BROWN}`, clipPath: `inset(0 ${(1 - rev) * 100}% 0 0)` }} />
-            <Img src={F(`${c.id}_ava.png`)} style={{ width: 420, height: 420, borderRadius: 210, boxShadow: "0 30px 60px rgba(90,50,25,0.35)" }} />
-            <div style={{ position: "absolute", right: -20, bottom: -10, width: 130, height: 130, borderRadius: 65, background: BROWN, color: CREAM, fontFamily: BEBAS, fontSize: 110, display: "flex", alignItems: "center", justifyContent: "center", paddingTop: 10 }}>{c.n}</div>
+            <Img src={F(`${c.id}_ava.png`)} style={{ width: 340, height: 340, borderRadius: 170, boxShadow: "0 30px 60px rgba(90,50,25,0.35)" }} />
+            <div style={{ position: "absolute", right: -20, bottom: -10, width: 106, height: 106, borderRadius: 53, background: BROWN, color: CREAM, fontFamily: BEBAS, fontSize: 90, display: "flex", alignItems: "center", justifyContent: "center", paddingTop: 10 }}>{c.n}</div>
           </div>
-          <div style={{ marginTop: 56, fontSize: 70, fontWeight: 900, letterSpacing: -1, textAlign: "center", lineHeight: 1.05, padding: "0 60px", opacity: rev, transform: `translateY(${(1 - rev) * 60}px)` }}>{c.name}</div>
-          <div style={{ display: "flex", alignItems: "center", gap: 20, marginTop: 22, opacity: interpolate(f - T, [8, 16], [0, 1], clamp) }}>
-            <span style={{ fontSize: 40, fontWeight: 700, color: BROWN2 }}>{c.handle}</span>
-            <span style={{ background: BROWN, color: CREAM, fontFamily: BEBAS, fontSize: 52, padding: "8px 22px 2px", borderRadius: 12, letterSpacing: 2 }}>{c.subs} {U("obunachi")}</span>
+          <div style={{ marginTop: 44, fontSize: 56, fontWeight: 900, letterSpacing: -1, textAlign: "center", lineHeight: 1.08, padding: "0 140px", opacity: rev, transform: `translateY(${(1 - rev) * 60}px)` }}>{c.name}</div>
+          <div style={{ display: "flex", alignItems: "center", gap: 16, marginTop: 18, opacity: interpolate(f - T, [8, 16], [0, 1], clamp) }}>
+            <span style={{ fontSize: 32, fontWeight: 700, color: BROWN2 }}>{c.handle}</span>
+            <span style={{ background: BROWN, color: CREAM, fontFamily: BEBAS, fontSize: 42, padding: "6px 18px 0", borderRadius: 10, letterSpacing: 2 }}>{c.subs} {U("obunachi")}</span>
           </div>
         </div>
       ) : null}
@@ -186,18 +186,18 @@ const Features: React.FC<{ c: Ch }> = ({ c }) => {
   if (f < A || f >= B) return null;
   const inK = spring({ frame: f - A, fps: FPS, config: { damping: 16, stiffness: 140 } });
   const out = interpolate(f, [B - 8, B], [0, 1], { ...clamp, easing: Easing.in(Easing.cubic) });
-  const W = 1080, H = 560;
-  const path = "M 40 150 C 420 110, 760 200, 620 290 S 140 330, 260 430 S 900 520, 1060 470";
+  const W = 840, H = 400;
+  const path = "M 30 112 C 330 82, 590 150, 480 212 S 110 240, 200 312 S 700 382, 820 344";
   const draw = interpolate(f, [A, at(c.tags[2][0]) + 10], [0, 1], { ...clamp, easing: EASE });
-  const spots: [number, number][] = [[110, 170], [440, 300], [150, 440]];
+  const spots: [number, number][] = [[44, 138], [300, 236], [64, 332]];
   return (
-    <div style={{ position: "absolute", top: TOP, left: 0, width: W, height: H, opacity: 1 - out, transform: `translateY(${(1 - inK) * 120 + out * 60}px)` }}>
-      <div style={{ position: "absolute", inset: "0 40px", borderRadius: 40, background: "rgba(253,235,225,0.94)", boxShadow: "0 24px 60px rgba(0,0,0,0.35)" }} />
-      <div style={{ position: "absolute", left: 80, top: 34, display: "flex", alignItems: "center", gap: 16, fontFamily: MONT }}>
-        <Img src={F(`${c.id}_ava.png`)} style={{ width: 70, height: 70, borderRadius: 35, border: `3px solid ${BROWN}` }} />
+    <div style={{ position: "absolute", top: TOP, left: (1080 - W) / 2, width: W, height: H, opacity: 1 - out, transform: `translateY(${(1 - inK) * 120 + out * 60}px)` }}>
+      <div style={{ position: "absolute", inset: 0, borderRadius: 34, background: "rgba(253,235,225,0.94)", boxShadow: "0 24px 60px rgba(0,0,0,0.35)" }} />
+      <div style={{ position: "absolute", left: 36, top: 26, display: "flex", alignItems: "center", gap: 14, fontFamily: MONT }}>
+        <Img src={F(`${c.id}_ava.png`)} style={{ width: 58, height: 58, borderRadius: 29, border: `3px solid ${BROWN}` }} />
         <div>
-          <div style={{ fontFamily: BEBAS, fontSize: 30, color: BROWN2, letterSpacing: 3 }}>{c.word} {U("KANAL")} · {c.n}/3</div>
-          <div style={{ fontSize: 34, fontWeight: 900, color: BROWN, whiteSpace: "nowrap" }}>{c.name}</div>
+          <div style={{ fontFamily: BEBAS, fontSize: 26, color: BROWN2, letterSpacing: 3 }}>{c.word} {U("KANAL")} · {c.n}/3</div>
+          <div style={{ fontSize: 29, fontWeight: 900, color: BROWN, whiteSpace: "nowrap" }}>{c.name}</div>
         </div>
       </div>
       <svg width={W} height={H} style={{ position: "absolute", left: 0, top: 0 }}>
@@ -209,7 +209,7 @@ const Features: React.FC<{ c: Ch }> = ({ c }) => {
         const [x, y] = spots[i];
         return (
           <div key={txt} style={{ position: "absolute", left: x, top: y, transform: `translate(0, -50%) scale(${0.6 + 0.4 * k}) rotate(${(1 - k) * -8}deg)`, opacity: Math.min(1, k * 1.5) }}>
-            <div style={{ background: BROWN, color: CREAM, fontFamily: BEBAS, fontSize: 56, letterSpacing: 2, padding: "10px 26px 4px", borderRadius: 14, boxShadow: "0 10px 24px rgba(90,50,25,0.35)", whiteSpace: "nowrap" }}>{U(txt)}</div>
+            <div style={{ background: BROWN, color: CREAM, fontFamily: BEBAS, fontSize: 46, letterSpacing: 2, padding: "8px 22px 2px", borderRadius: 12, boxShadow: "0 10px 24px rgba(90,50,25,0.35)", whiteSpace: "nowrap" }}>{U(txt)}</div>
           </div>
         );
       })}
@@ -317,51 +317,32 @@ const Subscribe = () => {
   );
 };
 
-// ── ending: comment «3» → bot replies with the three links (cream/brown) ──────
-const PlayIcon: React.FC<{ s: number }> = ({ s }) => (
-  <svg width={s * 1.4} height={s} viewBox="0 0 28 20">
-    <rect x="0" y="0" width="28" height="20" rx="5.5" fill="#ff3b47" />
-    <path d="M11 5.5v9l8-4.5z" fill="white" />
-  </svg>
-);
+// ── ending: just a comment with «3» typed ─────────────────────────────────────
 const Bot = () => {
   const f = useCurrentFrame();
   const A = at(50.9);
   if (f < A) return null;
   const inP = spring({ frame: f - A, fps: FPS, config: { damping: 14, stiffness: 150 } });
   const t = f - A;
-  const typed = t >= 10;
-  const sent = t >= 16;
-  const dm = t >= 24 ? spring({ frame: t - 24, fps: FPS, config: { damping: 14, stiffness: 170 } }) : 0;
+  const typed = t >= 12;
+  const k3 = typed ? spring({ frame: t - 12, fps: FPS, config: { damping: 9, stiffness: 240 } }) : 0;
+  const caret = Math.floor(t / 8) % 2 === 0;
   return (
-    <div style={{ position: "absolute", top: TOP - 10, left: 0, right: 0, display: "flex", flexDirection: "column", alignItems: "center", fontFamily: MONT, opacity: Math.min(1, inP * 1.5), transform: `translateY(${(1 - inP) * 80}px)` }}>
-      <div style={{ width: 880, display: "flex", alignItems: "center", gap: 18, background: CREAM, borderRadius: 30, padding: "14px 18px", boxShadow: "0 20px 50px rgba(0,0,0,0.4)", color: BROWN }}>
-        <Img src={F("avatar.png")} style={{ width: 60, height: 60, borderRadius: 30 }} />
-        <div style={{ flex: 1, fontSize: 30, fontWeight: 700, opacity: typed ? 1 : 0.6 }}>
-          {typed ? <span style={{ fontFamily: BEBAS, fontSize: 58 }}>3</span> : N("Izoh qoldiring…")}
+    <div style={{ position: "absolute", top: TOP + 40, left: 0, right: 0, display: "flex", justifyContent: "center", fontFamily: MONT, opacity: Math.min(1, inP * 1.5), transform: `translateY(${(1 - inP) * 80}px)` }}>
+      <div style={{ width: 760, display: "flex", alignItems: "center", gap: 18, background: CREAM, borderRadius: 30, padding: "14px 20px", boxShadow: "0 20px 50px rgba(0,0,0,0.4)", color: BROWN }}>
+        <Img src={F("avatar.png")} style={{ width: 62, height: 62, borderRadius: 31 }} />
+        <div style={{ flex: 1, display: "flex", alignItems: "center", fontSize: 30, fontWeight: 700 }}>
+          {typed ? (
+            <span style={{ fontFamily: BEBAS, fontSize: 70, lineHeight: 1, paddingTop: 8, display: "inline-block", transform: `scale(${0.5 + 0.5 * k3})` }}>3</span>
+          ) : (
+            <span style={{ opacity: 0.55 }}>{N("Izoh qoldiring…")}</span>
+          )}
+          <span style={{ width: 3, height: 44, marginLeft: 6, background: BROWN, opacity: caret ? 0.8 : 0 }} />
         </div>
-        <div style={{ background: BROWN, color: CREAM, borderRadius: 20, padding: "12px 22px", fontSize: 26, fontWeight: 800 }}>{sent ? N("Yuborildi ✓") : N("Yuborish")}</div>
+        <div style={{ width: 62, height: 62, borderRadius: 31, background: BROWN, display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <svg width={32} height={32} viewBox="0 0 24 24"><path d="M3 11.5 21 3l-8.5 18-2-7.5z" fill={CREAM} /></svg>
+        </div>
       </div>
-      {dm > 0 ? (
-        <div style={{ width: 880, marginTop: 16, background: "white", color: "#1d1410", borderRadius: 30, padding: "18px 24px 12px", boxShadow: "0 24px 60px rgba(0,0,0,0.45)", transformOrigin: "10% 0%", transform: `scale(${0.8 + 0.2 * dm})`, opacity: Math.min(1, dm * 1.4) }}>
-          <div style={{ fontFamily: BEBAS, fontSize: 34, color: BROWN2, letterSpacing: 3 }}>{U("chatbot · hozir")}</div>
-          <div style={{ fontSize: 30, fontWeight: 800, margin: "2px 0 8px" }}>{N("Mana, uchala kanal:")}</div>
-          {CH.map((c, i) => {
-            const k = spring({ frame: t - 30 - i * 5, fps: FPS, config: { damping: 13, stiffness: 200 } });
-            return (
-              <div key={c.id} style={{ display: "flex", alignItems: "center", gap: 16, padding: "9px 0", borderTop: "1px solid #efe2d9", opacity: Math.min(1, k * 1.5), transform: `translateX(${(1 - k) * 40}px)` }}>
-                <div style={{ fontFamily: BEBAS, fontSize: 48, color: BROWN, width: 30 }}>{c.n}</div>
-                <Img src={F(`${c.id}_ava.png`)} style={{ width: 56, height: 56, borderRadius: 28 }} />
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: 26, fontWeight: 800, whiteSpace: "nowrap" }}>{c.name}</div>
-                  <div style={{ fontSize: 24, fontWeight: 600, color: "#2f7cf6", whiteSpace: "nowrap" }}>youtube.com/{c.handle}</div>
-                </div>
-                <PlayIcon s={28} />
-              </div>
-            );
-          })}
-        </div>
-      ) : null}
     </div>
   );
 };
