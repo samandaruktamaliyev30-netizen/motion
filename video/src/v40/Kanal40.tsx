@@ -27,7 +27,6 @@ const EASE = Easing.bezier(0.2, 0.8, 0.2, 1);
 const CREAM = "#fdebe1";
 const BROWN = "#7a4a2e";
 const BROWN2 = "#a8714d";
-const TSH = "0 6px 14px rgba(90,50,25,0.28)";
 const TOP = 1150; // chin ≤ ~1055
 const CHIP_TOP = 1215;
 
@@ -73,7 +72,7 @@ const CH: Ch[] = [
   { id: "ums", n: 3, word: "UCHINCHI", name: "Татьяна Граева | Умскул", handle: "@umschegechem", subs: "49,3 MING", cut: [37.9, 40.8], numT: 38.0, nameT: 39.14, feat: [41.4, 47.8], tags: [[41.78, "Organik kimyo"], [45.02, "Qiyin masalalar"], [46.38, "Oddiy tilda"]] },
 ];
 const INTRO: [number, number] = [0, 3.3];
-const CUTS: [number, number][] = [INTRO, ...CH.map((c) => c.cut)];
+const CUTS: [number, number][] = CH.map((c) => c.cut);
 
 // ── torn paper edge ───────────────────────────────────────────────────────────
 const jag = (seed: number, n: number, amp: number) => {
@@ -109,39 +108,31 @@ const Page: React.FC<{ a: number; b: number; children: React.ReactNode; seed: nu
 };
 
 // ── intro: KIMYONI BEPUL ÖRGANING ─────────────────────────────────────────────
-const Row: React.FC<{ t: number; y: number; size: number; children: React.ReactNode; col?: string; font?: string; from?: [number, number, number]; flip?: boolean; ls?: number; weight?: number }> = ({ t, y, size, children, col = BROWN, font = BEBAS, from = [0, 120, 0], flip, ls = 0, weight }) => {
-  const f = useCurrentFrame();
-  const k = spring({ frame: f - at(t), fps: FPS, config: { damping: 14, stiffness: 120 } });
-  if (f < at(t)) return null;
-  // "flip": arrives mirrored (like the reference) and turns around
-  const ry = flip ? interpolate(f - at(t), [6, 20], [180, 0], { ...clamp, easing: EASE }) : 0;
-  return (
-    <div style={{ position: "absolute", left: 0, right: 0, top: y, textAlign: "center", perspective: 1200 }}>
-      <div
-        style={{
-          display: "inline-block", fontFamily: font, fontSize: size, color: col, lineHeight: 0.9, letterSpacing: ls, fontWeight: weight, whiteSpace: "nowrap", textShadow: TSH,
-          opacity: Math.min(1, k * 1.6), filter: k < 0.98 ? `blur(${(1 - k) * 8}px)` : undefined,
-          transform: `translate(${(1 - k) * from[0]}px, ${(1 - k) * from[1]}px) rotate(${(1 - k) * from[2]}deg) rotateY(${ry}deg)`,
-        }}
-      >
-        {children}
-      </div>
-    </div>
-  );
-};
+// opening hook over the speaker (face visible): Bebas slam + keyword in a dark box (house hook style)
 const Intro = () => {
   const f = useCurrentFrame();
-  const drift = interpolate(f, [0, at(INTRO[1])], [0, 1], clamp);
+  const B = at(INTRO[1]);
+  if (f >= B) return null;
+  const out = interpolate(f, [B - 6, B], [1, 0], clamp);
+  const slam = (d: number) => spring({ frame: f - d, fps: FPS, config: { damping: 13, stiffness: 190 } });
+  const a = slam(0), c = slam(14);
+  const bar = interpolate(f, [18, 30], [0, 1], { ...clamp, easing: EASE });
+  const SH = "0 3px 8px rgba(0,0,0,0.55), 0 10px 30px rgba(0,0,0,0.5)";
   return (
-    <Page a={INTRO[0]} b={INTRO[1]} seed={1}>
-      <AbsoluteFill style={{ transform: `scale(${1.1 - drift * 0.1}) rotate(${-4 + drift * 4}deg)`, transformOrigin: "50% 50%" }}>
-        <Row t={0.0} y={520} size={96} col={BROWN2} from={[0, -120, 0]} ls={8}>{U("3 ta kanal bilan")}</Row>
-        <Row t={0.2} y={620} size={270} from={[-600, 0, -12]}>{U("KIMYONI")}</Row>
-        <Row t={0.7} y={850} size={400} flip from={[0, 0, 0]}>{U("BEPUL")}</Row>
-        <Row t={1.1} y={1200} size={270} from={[600, 0, 10]}>{U("ÖRGANING")}</Row>
-        <Row t={1.6} y={1470} size={54} col={BROWN2} font={MONT} weight={800} ls={4} from={[0, 80, 0]}>{U("qimmat kurslarsiz")}</Row>
-      </AbsoluteFill>
-    </Page>
+    <AbsoluteFill style={{ opacity: out }}>
+      <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(0,0,0,0) 45%, rgba(0,0,0,0.55) 64%, rgba(0,0,0,0.72) 100%)" }} />
+      <div style={{ position: "absolute", top: TOP, left: 0, right: 0, display: "flex", flexDirection: "column", alignItems: "center", textShadow: SH }}>
+        <div style={{ fontFamily: BEBAS, fontSize: 210, lineHeight: 0.95, color: "white", letterSpacing: 3, transform: `scale(${2 - a})`, opacity: Math.min(1, a * 1.5), filter: `blur(${(1 - a) * 10}px)` }}>
+          {U("KIMYONI")}
+        </div>
+        <div style={{ position: "relative", marginTop: 14, transform: `scale(${0.6 + c * 0.4})`, opacity: Math.min(1, c * 1.4) }}>
+          <div style={{ position: "absolute", left: -22, right: -22, top: 4, bottom: 0, background: "#3b2416", border: `3px solid ${BROWN2}`, borderRadius: 16, transformOrigin: "left", transform: `scaleX(${bar})`, boxShadow: "0 14px 34px rgba(0,0,0,0.45)" }} />
+          <div style={{ position: "relative", fontFamily: BEBAS, fontSize: 150, lineHeight: 1, color: bar > 0.5 ? CREAM : "white", letterSpacing: 3, padding: "6px 8px 0" }}>
+            {U("BEPUL ÖRGANING")}
+          </div>
+        </div>
+      </div>
+    </AbsoluteFill>
   );
 };
 
