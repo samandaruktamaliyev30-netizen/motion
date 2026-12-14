@@ -5,12 +5,12 @@ import { AlignLeft, Bell, Check, DollarSign, Eye, Hand, Heart, Infinity as Infin
 import { INTER } from "../v4/ui";
 import { BEBAS } from "../med/ui";
 import { PAGES } from "./captions";
-import { s } from "./timeline";
+import { sw as s } from "./timeline";
 import ENV from "./env.json";
 
 // "4 xil hook" — full motion edit. The speaker sits in a round frame at the top; everything
 // below is motion graphics, one beat per spoken sentence. Voice untouched (+3 dB gain only).
-export const DURATION = 1452; // 48.4 s
+export const DURATION = 1538; // 51.27 s (user's own cut)
 const W = "#FFFFFF";
 const INK = "#070B1A";
 const BLUE = "#2D7BFF";
