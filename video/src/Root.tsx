@@ -39,6 +39,7 @@ import { Sovuq37, SOVUQ37_DURATION } from "./v37/Sovuq37";
 import { Sovuq38, SOVUQ38_DURATION } from "./v38/Sovuq38";
 import { Kanal39, KANAL39_DURATION } from "./v39/Kanal39";
 import { Kanal40, KANAL40_DURATION } from "./v40/Kanal40";
+import { Elektron41, ELEKTRON41_DURATION } from "./v41/Elektron41";
 import { Grant34, GRANT34_DURATION } from "./v34/Grant34";
 import { Byudjet33, BYUDJET33_DURATION } from "./v33/Byudjet33";
 import { Ulush32, ULUSH32_DURATION } from "./v32/Ulush32";
@@ -103,6 +104,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="Sovuq38" component={Sovuq38} durationInFrames={SOVUQ38_DURATION} fps={30} width={1080} height={1920} />
       <Composition id="Kanal39" component={Kanal39} durationInFrames={KANAL39_DURATION} fps={30} width={1080} height={1920} />
       <Composition id="Kanal40" component={Kanal40} durationInFrames={KANAL40_DURATION} fps={30} width={1080} height={1920} />
+      <Composition id="Elektron41" component={Elektron41} durationInFrames={ELEKTRON41_DURATION} fps={30} width={1080} height={1920} />
     </>
   );
 };
