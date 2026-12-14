@@ -297,6 +297,52 @@ const Tip = () => {
   );
 };
 
+// ── 6b. the joke: iPhone batteries don't pick a season — always flat ─────────
+const SEASONS = ["Qish", "Bahor", "Yoz", "Kuz"];
+const Joke = () => {
+  const { f, A, show } = useWin(40.56, 44.15);
+  if (!show) return null;
+  const S0 = at(42.2);
+  const al = at(43.0);
+  const ak = spring({ frame: f - al, fps: FPS, config: { damping: 9, stiffness: 220 } });
+  const shake = f >= al && f < al + 12 ? Math.sin((f - al) * 2.2) * (12 - (f - al)) * 0.9 : 0;
+  const blink = Math.floor((f - A) / 8) % 2 === 0 ? 1 : 0.35;
+  return (
+    <Card a={40.56} b={44.15} tint="rgba(255,91,107,0.5)">
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+        <Lbl col={LOW}>{N("iPHONE ZARYADI")}</Lbl>
+        <div style={{ fontSize: 24, fontWeight: 700, color: "rgba(255,255,255,0.6)" }}>{N("sezon tanlamaydi")}</div>
+      </div>
+      <div style={{ display: "flex", gap: 14, marginTop: 16 }}>
+        {SEASONS.map((n, i) => {
+          const k = spring({ frame: f - S0 - i * 4, fps: FPS, config: { damping: 12, stiffness: 220 } });
+          return (
+            <div key={n} style={{ flex: 1, borderRadius: 20, background: "rgba(255,255,255,0.07)", padding: "14px 0 12px", display: "flex", flexDirection: "column", alignItems: "center", gap: 10, opacity: f < S0 + i * 4 ? 0.25 : 1, transform: `scale(${f < S0 + i * 4 ? 0.9 : 0.9 + 0.1 * k})` }}>
+              <div style={{ fontSize: 26, fontWeight: 800 }}>{N(n)}</div>
+              <div style={{ opacity: f < S0 + i * 4 ? 1 : blink }}>
+                <Battery w={110} level={0.04} col={LOW} />
+              </div>
+              <div style={{ fontSize: 30, fontWeight: 900, color: LOW }}>1%</div>
+            </div>
+          );
+        })}
+      </div>
+      {f >= al ? (
+        <div style={{ position: "absolute", left: "50%", top: 60, width: 660, marginLeft: -330, transform: `translateX(${shake}px) scale(${0.7 + 0.3 * ak}) rotate(${(1 - ak) * -4}deg)`, opacity: Math.min(1, ak * 1.5), background: "rgba(245,245,247,0.97)", borderRadius: 28, color: "#111", textAlign: "center", boxShadow: "0 30px 70px rgba(0,0,0,0.55)", overflow: "hidden" }}>
+          <div style={{ padding: "24px 24px 18px" }}>
+            <div style={{ fontSize: 38, fontWeight: 800 }}>{N("Batareya o'tirib qoldi")}</div>
+            <div style={{ fontSize: 28, fontWeight: 500, color: "#555", marginTop: 6 }}>{N("1% qoldi. Yana. Har doimgidek.")}</div>
+          </div>
+          <div style={{ display: "flex", borderTop: "1px solid #ccc", fontSize: 30, fontWeight: 700, color: "#2a6fdb" }}>
+            <div style={{ flex: 1, padding: "14px 0", borderRight: "1px solid #ccc" }}>{N("Ko'nikdim")}</div>
+            <div style={{ flex: 1, padding: "14px 0" }}>{N("Powerbank qani?")}</div>
+          </div>
+        </div>
+      ) : null}
+    </Card>
+  );
+};
+
 // ── 7. share widget (Referns style) ───────────────────────────────────────────
 const Plane: React.FC<{ s: number }> = ({ s }) => (
   <svg width={s} height={s} viewBox="0 0 24 24" fill="none">
@@ -369,12 +415,10 @@ const Share = () => {
 // ── captions (v35b style: Montserrat, ice-white, soft shadow) ─────────────────
 type Cap = [number, number, string, string[]?];
 const CAPS: Cap[] = [
-  [0.0, 1.85, "Akbar aka, nima qilyapsiz?", ["nima"]],
+  [0.0, 1.85, "Akmal aka, nima qilyapsiz?", ["nima"]],
   [32.3, 33.65, "Bunday holatda nima qilish kerak?", ["nima"]],
   [37.6, 39.3, "Endi iPhone'larda qanaqa ustunlik bor?", ["iPhone'larda"]],
   [39.5, 40.55, "iPhone'larning ustunligimi?", ["ustunligimi?"]],
-  [40.56, 41.95, "iPhone'larda zaryad", ["zaryad"]],
-  [41.95, 44.05, "sezon tanlamaydi — ular har doim muammoda.", ["muammoda."]],
   [44.18, 45.5, "Videomiz foydali bo'lgan bo'lsa,", ["foydali"]],
 ];
 const Captions = () => {
@@ -442,6 +486,7 @@ export const Sovuq37: React.FC = () => (
     <Ions />
     <StillThere />
     <Tip />
+    <Joke />
     <Share />
     <Captions />
   </AbsoluteFill>
