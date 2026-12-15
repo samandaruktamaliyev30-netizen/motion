@@ -3,6 +3,7 @@ import { AbsoluteFill, Easing, interpolate, Img, Sequence, spring, staticFile, u
 import { Video } from "@remotion/media";
 import { INTER } from "../shared/StyleCaptions";
 import { toNewAlphabet } from "../kiut2/alphabet";
+import SHIFT from "./shift.json";
 
 // v32 — "Massa ulushini topishning eng oson usuli" (kadrlar/1797023302675333.mp4). Light edit, own style:
 // dark glass cards + sky-blue accent, white bold captions with the key numbers marked,
@@ -94,6 +95,44 @@ const Mark: React.FC<{ t: number; children: React.ReactNode }> = ({ t, children 
 const Tag: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <span style={{ display: "inline-block", background: Y, color: "white", fontWeight: 800, fontSize: 24, letterSpacing: 2, padding: "5px 14px", borderRadius: 8 }}>{children}</span>
 );
+
+
+// ── gold element tile "in the window" (covers the spot where a reflection was; anchored to the
+//    background with the tracked camera shift, the teacher is matted back on top so it sits behind him)
+const AU_END = 140;
+const AuTile = () => {
+  const f = useCurrentFrame();
+  if (f >= AU_END) return null;
+  const [dx, dy] = (SHIFT as number[][])[Math.min(f, SHIFT.length - 1)];
+  const k = spring({ frame: f - 4, fps: FPS, config: { damping: 13, stiffness: 120 } });
+  const o = interpolate(f, [AU_END - 4, AU_END], [1, 0], clamp);
+  const fl = Math.sin(f / 14) * 4;
+  const W0 = 158, H0 = 186;
+  const cx = 268 + dx, cy = 1128 + dy + fl;
+  const rot = f * 6;
+  return (
+    <div style={{ position: "absolute", left: cx - W0 / 2, top: cy - H0 / 2, width: W0, height: H0, opacity: k * o, transform: `scale(${0.6 + 0.4 * k})`, fontFamily: INTER }}>
+      <svg width={W0 + 90} height={H0 + 60} style={{ position: "absolute", left: -45, top: -30, overflow: "visible" }}>
+        <g transform={`translate(${(W0 + 90) / 2},${(H0 + 60) / 2}) rotate(-18)`}>
+          <ellipse rx={(W0 + 70) / 2} ry={34} fill="none" stroke="rgba(226,205,160,0.55)" strokeWidth={2} />
+          <circle cx={Math.cos((rot * Math.PI) / 180) * ((W0 + 70) / 2)} cy={Math.sin((rot * Math.PI) / 180) * 34} r={6} fill="#f3e6c8" />
+          <circle cx={Math.cos(((rot + 180) * Math.PI) / 180) * ((W0 + 70) / 2)} cy={Math.sin(((rot + 180) * Math.PI) / 180) * 34} r={5} fill="#e2cda0" />
+        </g>
+      </svg>
+      <div style={{ position: "absolute", inset: 0, borderRadius: 18, background: "linear-gradient(150deg, rgba(40,34,26,0.92), rgba(18,16,14,0.92))", border: "2.5px solid #cdb17c", boxShadow: "0 10px 30px rgba(0,0,0,0.45), inset 0 0 22px rgba(205,177,124,0.18)" }} />
+      <div style={{ position: "absolute", left: 14, top: 10, color: "#e8dcc0", fontWeight: 700, fontSize: 24 }}>79</div>
+      <div style={{ position: "absolute", right: 12, top: 13, color: "rgba(232,220,192,0.7)", fontWeight: 600, fontSize: 17 }}>196,97</div>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 44, textAlign: "center", fontWeight: 900, fontSize: 82, letterSpacing: -2, lineHeight: 1,
+        background: "linear-gradient(180deg, #f6ecd2 0%, #d8bd85 55%, #a8874f 100%)", WebkitBackgroundClip: "text", color: "transparent" }}>Au</div>
+      <div style={{ position: "absolute", left: 0, right: 0, bottom: 14, textAlign: "center", color: "#efe5cc", fontWeight: 700, fontSize: 22, letterSpacing: 1 }}>Oltin</div>
+    </div>
+  );
+};
+const Matte = () => {
+  const f = useCurrentFrame();
+  if (f >= AU_END) return null;
+  return <Img src={F(`matte/${String(f).padStart(3, "0")}.png`)} style={{ position: "absolute", left: 0, top: 800, width: 760, height: 700 }} />;
+};
 
 // ── hook title (his face, 0–3.3 s) ───────────────────────────────────────────
 const Hook = () => {
@@ -321,6 +360,8 @@ export const Ulush32: React.FC = () => {
           </AbsoluteFill>
         </Sequence>
       ))}
+      <AuTile />
+      <Matte />
       <AbsoluteFill style={{ background: "linear-gradient(to bottom, rgba(0,0,0,0) 55%, rgba(0,0,0,0.35) 100%)" }} />
       <Hook />
       <Step a={9.42} b={32.45} n="1" t={N("Mr ni topamiz")} />
