@@ -13,6 +13,7 @@ import { Interyer, INTERYER_DURATION } from "./v8/Interyer";
 import { Interyer7, INTERYER7_DURATION } from "./v9/Interyer7";
 import { Interyer8, INTERYER8_DURATION } from "./v10/Interyer8";
 import { Interyer9, INTERYER9_DURATION } from "./v11/Interyer9";
+import { Interyer10, INTERYER10_DURATION } from "./v12/Interyer10";
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -43,6 +44,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="InteryerDizayn7" component={Interyer7} durationInFrames={INTERYER7_DURATION} fps={30} width={1080} height={1920} />
       <Composition id="InteryerDizayn8" component={Interyer8} durationInFrames={INTERYER8_DURATION} fps={30} width={1080} height={1920} />
       <Composition id="InteryerDizayn9" component={Interyer9} durationInFrames={INTERYER9_DURATION} fps={30} width={1080} height={1920} />
+      <Composition id="InteryerDizayn10" component={Interyer10} durationInFrames={INTERYER10_DURATION} fps={30} width={1080} height={1920} />
     </>
   );
 };
