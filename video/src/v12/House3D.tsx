@@ -31,9 +31,9 @@ const RW = B.rewind + 14; // rewind finished
 // ---- camera path ----
 const CK = [0, 40, 70, 125, B.rewind - 4, RW, B.design, B.design + 70, B.fly, B.fly + 70, B.end];
 const cam = (s: number) => {
-  const th = (kf(s, CK, [30, 38, 44, 34, 30, 22, 28, 40, 46, -5, -18]) * Math.PI) / 180;
-  const R = kf(s, CK, [21, 18.5, 16.5, 14.5, 13.5, 22, 20, 16.5, 15, 10, 7.6]);
-  const H = kf(s, CK, [25, 21.5, 18, 14, 13, 25, 22.5, 17, 15, 6.5, 3.2]);
+  const th = (kf(s, CK, [30, 38, 44, 34, 30, 8, 40, 54, 60, -5, -18]) * Math.PI) / 180;
+  const R = kf(s, CK, [21, 18.5, 16.5, 14.5, 13.5, 22, 18.5, 16, 15, 10, 7.6]);
+  const H = kf(s, CK, [25, 21.5, 18, 14, 13, 25, 21, 16.5, 15, 6.5, 3.2]);
   const lx = kf(s, CK, [0, 0, 1, 2.4, 2.6, 0, 0, 0, -0.5, -1.6, -2.2]);
   const ly = kf(s, CK, [-3.5, -3.2, -2.2, -1, -0.6, -3.5, -3.3, -2.2, -1.6, 0.2, 0.9]);
   const lz = kf(s, CK, [0, 0, -0.5, -2, -2.4, 0, 0, 0, 0, -0.6, -1.2]);
@@ -468,13 +468,11 @@ const World: React.FC = () => {
             );
           })()}
           {(() => {
-            const o = 1 - k01(s, B.design + 20, B.design + 40);
+            const o = 1 - k01(s, B.design - 14, B.design);
             return (
               <group>
                 <DimLine a={[-5, 4.75]} b={[5, 4.75]} p={k01(s, B.measure + 4, B.measure + 24) * o} />
-                <DimLine a={[5.75, -4]} b={[5.75, 4]} p={k01(s, B.measure + 14, B.measure + 34) * o} />
                 <Label text="10.0 m" p={[0, 0.05, 5.55]} op={k01(s, B.measure + 18, B.measure + 28) * o} />
-                <Label text="8.0 m" p={[6.6, 0.05, 0]} rotZ={Math.PI / 2} op={k01(s, B.measure + 28, B.measure + 38) * o} />
               </group>
             );
           })()}

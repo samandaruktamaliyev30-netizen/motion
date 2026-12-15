@@ -10,7 +10,7 @@ export const FACE = { cx: 480, cy: 820 };
 export const LOW = 1100;
 
 // Full-screen 3D scene (covers the side-angle voice-over shot + a hair on both sides).
-export const SCENE = r(5.6, 22.0);
+export const SCENE = r(5.3, 22.0);
 export const T0 = SCENE.from; // scene-local frame = f - T0
 /** scene-local frame for an absolute second */
 export const L = (sec: number): number => at(sec) - T0;
@@ -18,7 +18,7 @@ export const L = (sec: number): number => at(sec) - T0;
 // Speaker-side motion inserts (captions hidden meanwhile).
 export const M = {
   buzib: r(1.9, 3.95),
-  siz: r(4.0, 5.6),
+  siz: r(4.0, 5.45),
   adc: r(22.0, 23.76),
   stats: r(23.76, 26.6),
   cta: r(26.95, 30.05),
@@ -40,7 +40,7 @@ export const SFX: [number, string, number][] = [
   [at(1.9), "rm-whoosh.wav", 0.14],
   [at(2.64), "bass.wav", 0.16],
   [at(4.0), "pop.wav", 0.14],
-  [at(5.5), "rm-whip.wav", 0.16],
+  [at(5.3), "rm-whoosh.wav", 0.16],
   [at(5.95), "tick.wav", 0.1],
   [at(6.3), "tick.wav", 0.1],
   [at(6.88), "rm-switch.wav", 0.16],
@@ -56,9 +56,11 @@ export const SFX: [number, string, number][] = [
   [at(15.6), "pop.wav", 0.12],
   [at(17.5), "riser.wav", 0.08],
   [at(17.9), "rm-ding.wav", 0.12],
-  [at(21.9), "rm-whip.wav", 0.16],
+  [at(21.72), "rm-whoosh.wav", 0.14],
   [at(22.1), "rm-shutter-modern.wav", 0.14],
-  [at(23.8), "rm-page-turn.wav", 0.14],
+  [at(23.6), "rm-whoosh.wav", 0.08],
+  [at(25.2), "rm-whoosh.wav", 0.08],
+  [at(23.8), "rm-page-turn.wav", 0.12],
   [at(27.0), "pop.wav", 0.14],
   [at(28.5), "rm-mouse-click.wav", 0.22],
 ];

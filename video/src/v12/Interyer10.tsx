@@ -13,11 +13,13 @@ const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 type R = { from: number; to: number };
 const d = (r: R) => r.to - r.from;
 
-// Work-process B-roll for "Biz, A.D.C jamoasi, 7 yillik tajriba…"
+// Work-process B-roll for "Biz, A.D.C jamoasi, 7 yillik tajriba…" (office only, no VR footage).
+// Clips overlap by 8 frames and dissolve into each other; the first one sits under the 3D exit.
+const XF = 8;
 const BROLL = [
-  { name: "Ofis: chizmalar → jamoa (IMG_0172)", src: "b0172.mp4", from: at(22.0), to: at(23.62), trim: 60 },
-  { name: "Ish jarayoni: kompyuterda reja (IMG_0178)", src: "b0178.mp4", from: at(23.62), to: at(25.24), trim: 30 },
-  { name: "Ish jarayoni: dizayner (IMG_0176)", src: "b0176a.mp4", from: at(25.24), to: at(26.95), trim: 20 },
+  { name: "Ofis: chizmalar → jamoa (IMG_0172)", src: "b0172.mp4", from: at(21.7), to: at(23.62) + XF, trim: 52, fadeIn: false, fadeOut: false },
+  { name: "Ish jarayoni: kompyuterda reja (IMG_0178)", src: "b0178.mp4", from: at(23.62), to: at(25.24) + XF, trim: 30, fadeIn: true, fadeOut: false },
+  { name: "Ish jarayoni: dizayner (IMG_0176)", src: "b0176a.mp4", from: at(25.24), to: at(26.95) + XF, trim: 20, fadeIn: true, fadeOut: true },
 ];
 
 /** Punch-in camera on the speaker. */
@@ -29,13 +31,14 @@ const Camera: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   return <AbsoluteFill style={{ transform: `scale(${s})`, transformOrigin: `${FACE.cx}px ${FACE.cy}px`, filter: GRADE }}>{children}</AbsoluteFill>;
 };
 
-const BRoll: React.FC<{ src: string; dur: number; trim: number }> = ({ src, dur, trim }) => {
+/** B-roll: soft zoom-dissolve in/out (no slides, nothing underneath shows through). */
+const BRoll: React.FC<{ src: string; dur: number; trim: number; fadeIn: boolean; fadeOut: boolean }> = ({ src, dur, trim, fadeIn, fadeOut }) => {
   const f = useCurrentFrame();
-  const x = interpolate(f, [0, 7], [1080, 0], { ...clamp, easing: Easing.out(Easing.cubic) });
-  const blur = interpolate(f, [0, 7], [14, 0], clamp);
-  const s = interpolate(f, [0, dur], [1.04, 1.12]);
+  const i = fadeIn ? interpolate(f, [0, XF], [0, 1], { ...clamp, easing: Easing.inOut(Easing.sin) }) : 1;
+  const o = fadeOut ? interpolate(f, [dur - XF, dur], [1, 0], { ...clamp, easing: Easing.inOut(Easing.sin) }) : 1;
+  const s = interpolate(f, [0, dur], [1.06, 1.14]) + (1 - i) * 0.06;
   return (
-    <AbsoluteFill style={{ transform: `translateX(${x}px) scale(${s})`, filter: `${GRADE} blur(${blur}px)` }}>
+    <AbsoluteFill style={{ opacity: i * o, transform: `scale(${s})`, filter: `${GRADE}${i < 1 ? ` blur(${(1 - i) * 6}px)` : ""}` }}>
       <Video src={src} muted trimBefore={trim} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
     </AbsoluteFill>
   );
@@ -44,12 +47,13 @@ const BRoll: React.FC<{ src: string; dur: number; trim: number }> = ({ src, dur,
 /** Full-screen 3D scene: whip-slides in, slides out back to the speaker. */
 const Scene3D: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
-  const inn = interpolate(f, [0, 8], [1, 0], { ...clamp, easing: Easing.out(Easing.cubic) });
+  // in: over the speaker's front shot (zoom + de-blur); out: over the first B-roll (push + blur)
+  const inn = interpolate(f, [0, 9], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) });
   const out = interpolate(f, [dur - 8, dur], [0, 1], { ...clamp, easing: Easing.in(Easing.cubic) });
-  const x = inn * 1080 - out * 1080;
-  const blur = (inn + out) * 16;
+  const scale = 1 + (1 - inn) * 0.25 + out * 0.18;
+  const blur = (1 - inn) * 18 + out * 14;
   return (
-    <AbsoluteFill style={{ transform: `translateX(${x}px)`, filter: blur > 0.3 ? `blur(${blur}px)` : undefined }}>
+    <AbsoluteFill style={{ opacity: inn * (1 - out), transform: `scale(${scale})`, filter: blur > 0.3 ? `blur(${blur}px)` : undefined }}>
       <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 32%, #24364F 0%, #121C2C 55%, #0A111C 100%)" }} />
       <House3D />
       <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(10,17,28,0.35) 0%, transparent 14%, transparent 62%, rgba(10,17,28,0.75) 100%)" }} />
@@ -74,7 +78,7 @@ export const Interyer10: React.FC = () => (
 
     {BROLL.map((b) => (
       <S key={b.name} name={b.name} r={b}>
-        <BRoll src={F(b.src)} dur={d(b)} trim={b.trim} />
+        <BRoll src={F(b.src)} dur={d(b)} trim={b.trim} fadeIn={b.fadeIn} fadeOut={b.fadeOut} />
       </S>
     ))}
 
