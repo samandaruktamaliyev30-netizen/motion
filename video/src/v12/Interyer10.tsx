@@ -5,6 +5,7 @@ import { at, DURATION, FACE, LOW, M, MUSIC_VOL, SCENE, SFX, SHOTS } from "./time
 import { PHRASES } from "./captions";
 import { StyleCaptions } from "../shared/StyleCaptions";
 import { House3D } from "./House3D";
+import { Renders } from "./Renders";
 import { Adc, Buzib, Cta, SceneOverlay, Siz, Stats } from "./Motion";
 
 const F = (p: string) => staticFile(`v12/${p}`);
@@ -56,6 +57,7 @@ const Scene3D: React.FC<{ dur: number }> = ({ dur }) => {
     <AbsoluteFill style={{ opacity: inn * (1 - out), transform: `scale(${scale})`, filter: blur > 0.3 ? `blur(${blur}px)` : undefined }}>
       <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 32%, #24364F 0%, #121C2C 55%, #0A111C 100%)" }} />
       <House3D />
+      <Renders />
       <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(10,17,28,0.35) 0%, transparent 14%, transparent 62%, rgba(10,17,28,0.75) 100%)" }} />
       <SceneOverlay />
     </AbsoluteFill>
