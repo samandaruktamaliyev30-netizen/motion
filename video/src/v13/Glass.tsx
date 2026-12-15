@@ -39,42 +39,58 @@ const Ico: React.FC<{ size: number; color: string; w?: number; children: React.R
   </svg>
 );
 
-/* ───────── 1. Hook: three office photos in glass frames ───────── */
-const PHOTOS = [
-  { src: "o1.jpg", x: 40, y: 0, rot: -9, at: -4 },
-  { src: "o3.jpg", x: 660, y: 0, rot: 9, at: 10 },
-  { src: "o2.jpg", x: 330, y: -40, rot: 0, at: 26 },
-];
+/* ───────── 1. Hook: three office photos — glass cover-flow carousel ───────── */
+const PHOTOS = ["o1.jpg", "o2.jpg", "o3.jpg"];
+const CW = 560;
+const CH = 760;
 export const Photos: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
-  const out = interpolate(f, [dur - 9, dur], [0, 1], { ...cl, easing: Easing.in(Easing.cubic) });
+  const out = interpolate(f, [dur - 10, dur], [0, 1], { ...cl, easing: Easing.in(Easing.cubic) });
+  const enter = sp(f, -3, 16, 120);
+  // carousel position: glides to the next photo on the beat of the words
+  const idx = sp(f, 26, 18, 110) + sp(f, 52, 18, 110);
   const tag = rel(2.3, M.photos);
   const no = rel(3.16, M.photos);
-  const t = sp(f, tag, 14);
+  const t = sp(f, tag, 15);
   const dim = k(f, no, no + 8);
   return (
-    <div style={{ position: "absolute", top: LOW - 30, left: 0, right: 0, height: 860, opacity: 1 - out, transform: `translateY(${out * 60}px)` }}>
-      {PHOTOS.map((p, i) => {
-        const s = sp(f, p.at, 13, 150);
-        const fan = interpolate(dim, [0, 1], [1, 0.94]);
+    <div style={{ position: "absolute", top: LOW - 20, left: 0, right: 0, height: 880, perspective: 1600, opacity: (1 - out) * Math.min(1, enter * 1.4), transform: `translateY(${(1 - enter) * 120 + out * 50}px)`, filter: out > 0 ? `blur(${out * 8}px)` : undefined }}>
+      {PHOTOS.map((src, i) => {
+        const r = i - idx; // 0 = centre
+        const ar = Math.min(Math.abs(r), 1.6);
+        if (Math.abs(r) > 1.7) return null;
+        const x = 540 - CW / 2 + r * 470;
+        const sc = 1 - 0.2 * ar;
+        const rotY = -Math.max(-1, Math.min(1, r)) * 32;
+        const op = 1 - 0.45 * Math.min(ar, 1) - Math.max(0, ar - 1) * 1.5;
+        const centre = 1 - Math.min(ar, 1);
         return (
-          <div key={p.src} style={{ position: "absolute", left: p.x, top: p.y + 60, width: 380, height: 560, transform: `translateY(${(1 - s) * 260}px) rotate(${p.rot * s}deg) scale(${(0.7 + 0.3 * s) * fan})`, opacity: Math.min(1, s * 1.6), filter: `blur(${(1 - Math.min(1, s)) * 10}px) saturate(${1 - dim * 0.5}) brightness(${1 - dim * 0.15})`, zIndex: i === 2 ? 3 : 1 }}>
-            <div style={{ ...glass(46), width: "100%", height: "100%", padding: 14, boxSizing: "border-box" }}>
-              <Img src={staticFile(`v13/${p.src}`)} style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: 34, transform: `scale(${1.12 - 0.08 * Math.min(1, f / 110)})` }} />
-              <Sheen f={f} delay={p.at + 6} />
+          <div key={src} style={{ position: "absolute", left: x, top: 20, width: CW, height: CH, zIndex: 10 - Math.round(ar * 3), opacity: op, transform: `rotateY(${rotY}deg) scale(${sc})`, filter: `blur(${ar * 3}px) saturate(${1 - dim * 0.55}) brightness(${1 - dim * 0.15 - ar * 0.12})` }}>
+            <div style={{ ...glass(52), width: "100%", height: "100%", padding: 12, boxSizing: "border-box", boxShadow: `inset 0 1.5px 0 rgba(255,255,255,0.7), 0 ${20 + 20 * centre}px ${50 + 30 * centre}px rgba(0,0,0,${0.25 + 0.15 * centre})` }}>
+              <div style={{ width: "100%", height: "100%", borderRadius: 42, overflow: "hidden" }}>
+                <Img src={staticFile(`v13/${src}`)} style={{ width: "100%", height: "100%", objectFit: "cover", transform: `scale(${1.14 - 0.1 * interpolate(f, [i * 26, i * 26 + 70], [0, 1], cl)})` }} />
+              </div>
+              {/* glass specular edge */}
+              <div style={{ position: "absolute", inset: 0, borderRadius: 52, background: "linear-gradient(135deg, rgba(255,255,255,0.28) 0%, transparent 22%, transparent 78%, rgba(255,255,255,0.12) 100%)", pointerEvents: "none" }} />
             </div>
           </div>
         );
       })}
+      {/* page dots */}
+      <div style={{ position: "absolute", top: CH + 34, left: 0, right: 0, display: "flex", justifyContent: "center", gap: 12, opacity: 1 - t }}>
+        {PHOTOS.map((_, i) => {
+          const on = 1 - Math.min(1, Math.abs(i - idx));
+          return <div key={i} style={{ width: 14 + on * 22, height: 14, borderRadius: 7, background: `rgba(255,255,255,${0.4 + 0.6 * on})` }} />;
+        })}
+      </div>
       {/* "qimmat mebel … yetmaydi" */}
-      <div style={{ position: "absolute", top: 620, left: 0, right: 0, display: "flex", justifyContent: "center", zIndex: 5 }}>
-        <div style={{ ...glass(999), padding: "20px 38px", display: "flex", alignItems: "center", gap: 16, transform: `scale(${0.8 + 0.2 * t})`, opacity: Math.min(1, t * 1.5), background: "linear-gradient(160deg, rgba(20,20,24,0.55), rgba(20,20,24,0.35))" }}>
+      <div style={{ position: "absolute", top: CH - 50, left: 0, right: 0, display: "flex", justifyContent: "center", zIndex: 20 }}>
+        <div style={{ ...glass(999), padding: "20px 38px", display: "flex", alignItems: "center", gap: 16, transform: `translateY(${(1 - t) * 40}px) scale(${0.85 + 0.15 * t})`, opacity: Math.min(1, t * 1.5), background: "linear-gradient(160deg, rgba(20,20,24,0.6), rgba(20,20,24,0.4))" }}>
           <Ico size={46} color={dim > 0.5 ? ORANGE : "white"} w={2.4}>
             {dim > 0.5 ? <path d="M6 6l12 12M18 6 6 18" /> : <path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8zM7.5 7.5h.01" />}
           </Ico>
           <T s={46} w={700}>{N("Qimmat mebel")}</T>
           <T s={46} w={500} c="rgba(255,255,255,0.75)" style={{ opacity: dim, width: `${dim * 230}px`, overflow: "hidden", whiteSpace: "nowrap", display: "inline-block" }}>{N("yetmaydi")}</T>
-          <Sheen f={f} delay={tag + 4} />
         </div>
       </div>
     </div>
@@ -112,6 +128,40 @@ export const Problems: React.FC<{ dur: number }> = ({ dur }) => {
   );
 };
 
+const Viz: React.FC<{ t: number }> = ({ t }) => {
+  const c = sp(t, 0, 16, 140);
+  const scan = interpolate(t, [10, 40], [0, 1], { ...cl, easing: Easing.inOut(Easing.cubic) });
+  const W = 860;
+  const H = 540;
+  const rotY = interpolate(t, [0, 60], [-16, 6], { ...cl, easing: Easing.out(Easing.sin) });
+  const tag = k(t, 36, 46);
+  const corner = (pos: React.CSSProperties, rot: number) => (
+    <div style={{ position: "absolute", width: 46, height: 46, borderTop: "4px solid white", borderLeft: "4px solid white", borderRadius: "14px 0 0 0", transform: `rotate(${rot}deg)`, opacity: 0.9, ...pos }} />
+  );
+  return (
+    <div style={{ position: "absolute", top: LOW, left: 0, right: 0, display: "flex", justifyContent: "center", perspective: 1400 }}>
+      <div style={{ ...glass(50), padding: 12, opacity: Math.min(1, c * 1.5), transform: `translateY(${(1 - c) * 120}px) rotateY(${rotY}deg) rotateX(${(1 - c) * 18}deg) scale(${0.86 + 0.14 * c})`, filter: c < 0.98 ? `blur(${(1 - c) * 8}px)` : undefined }}>
+        <div style={{ position: "relative", width: W, height: H, borderRadius: 40, overflow: "hidden" }}>
+          <Img src={staticFile("v13/o1_sketch.jpg")} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", objectPosition: "50% 58%", transform: `scale(${1.08 - 0.06 * k(t, 0, 60)})` }} />
+          <div style={{ position: "absolute", inset: 0, clipPath: `inset(0 ${(1 - scan) * 100}% 0 0)` }}>
+            <Img src={staticFile("v13/o1.jpg")} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", objectPosition: "50% 58%", transform: `scale(${1.08 - 0.06 * k(t, 0, 60)})` }} />
+          </div>
+          {scan > 0 && scan < 1 && (
+            <div style={{ position: "absolute", top: 0, bottom: 0, left: `${scan * 100}%`, width: 6, marginLeft: -3, background: "white", boxShadow: "0 0 30px 10px rgba(140,200,255,0.7)" }} />
+          )}
+          {corner({ left: 22, top: 22 }, 0)}
+          {corner({ right: 22, top: 22 }, 90)}
+          {corner({ right: 22, bottom: 22 }, 180)}
+          {corner({ left: 22, bottom: 22 }, 270)}
+          <div style={{ position: "absolute", left: 30, bottom: 30, ...glass(999), padding: "10px 24px", background: "rgba(20,20,24,0.45)", opacity: tag, transform: `translateY(${(1 - tag) * 20}px)` }}>
+            <T s={30} w={700}>{N("3D vizualizatsiya")}</T>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
 /* ───────── 3. Process: 1 o'lchov → 2 tahlil → 3 3D vizualizatsiya ───────── */
 export const Process: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
@@ -123,23 +173,12 @@ export const Process: React.FC<{ dur: number }> = ({ dur }) => {
   ];
   const active = steps.filter((s) => f >= s.at).length - 1;
   const r3 = steps[2].at;
-  const card = sp(f, r3 + 2, 14);
   return (
     <div style={{ position: "absolute", inset: 0, opacity: p }}>
-      {/* 3D render card (on the speaker shot) */}
-      {f >= r3 && (
-        <div style={{ position: "absolute", top: LOW - 10, left: 0, right: 0, display: "flex", justifyContent: "center" }}>
-          <div style={{ ...glass(48), padding: 14, transform: `translateY(${(1 - card) * 140}px) scale(${0.85 + 0.15 * card})`, opacity: Math.min(1, card * 1.6), filter: `blur(${(1 - Math.min(1, card)) * 10}px)` }}>
-            <Img src={staticFile("v13/render1.jpg")} style={{ width: 560, height: 470, objectFit: "cover", borderRadius: 36, display: "block", transform: `scale(${1.1 - 0.06 * Math.min(1, (f - r3) / 60)})` }} />
-            <div style={{ position: "absolute", left: 30, top: 30, ...glass(999), padding: "10px 22px", background: "rgba(20,20,24,0.45)" }}>
-              <T s={30} w={700}>3D</T>
-            </div>
-            <Sheen f={f} delay={r3 + 8} />
-          </div>
-        </div>
-      )}
+      {/* 3D visualisation: blueprint sketch turns into the real render under a scan line */}
+      {f >= r3 && <Viz t={f - r3} />}
       {/* step tracker */}
-      <div style={{ position: "absolute", top: 1620, left: 0, right: 0, display: "flex", justifyContent: "center" }}>
+      <div style={{ position: "absolute", top: 1655, left: 0, right: 0, display: "flex", justifyContent: "center" }}>
         <div style={{ ...glass(999), padding: 10, display: "flex", gap: 8, background: "linear-gradient(160deg, rgba(20,20,24,0.5), rgba(20,20,24,0.3))", transform: `translateY(${(1 - sp(f, 0)) * 80}px)` }}>
           {steps.map((s, i) => {
             const on = i === active;

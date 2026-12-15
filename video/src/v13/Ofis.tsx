@@ -66,7 +66,7 @@ export const Ofis: React.FC = () => (
         <Audio src={staticFile(`sfx/${file}`)} volume={vol} />
       </Sequence>
     ))}
-    <Audio name="Music: my head is empty (instrumental)" src={F("music.wav")} trimBefore={MUSIC_TRIM} volume={(f) => MUSIC_VOL(f)} />
+    <Audio name="Music: Mist (instrumental)" src={F("music.wav")} trimBefore={MUSIC_TRIM} volume={(f) => MUSIC_VOL(f)} />
   </AbsoluteFill>
 );
 

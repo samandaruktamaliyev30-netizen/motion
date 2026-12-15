@@ -51,10 +51,10 @@ export const SFX: [number, string, number][] = [
   [at(30.78), "rm-mouse-click.wav", 0.2],
 ];
 
-// "my head is empty" (instrumental): its beat comes in at "Biz avval ofisingizni…".
-export const MUSIC_TRIM = 60;
+// "Mist" (instrumental, vocals removed): soft build, the beat drops at "Biz avval ofisingizni…" (17.5 s).
+export const MUSIC_TRIM = 0;
 export const MUSIC_VOL = (f: number): number => {
-  let v = 0.12;
+  let v = f < at(17.45) ? 0.17 : 0.11;
   if (f > DURATION - 25) v *= Math.max(0, (DURATION - f) / 25);
   return v;
 };
