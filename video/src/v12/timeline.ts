@@ -1,8 +1,13 @@
 // "Interyer dizayn — 10" (target ad): kadr/20.mp4 (30.05 s).
 // 5.67–21.97 s is a voice-over (side angle) -> full 3D motion scene.
 export const FPS = 30;
-export const DURATION = 902;
-export const at = (sec: number): number => Math.round(sec * FPS);
+export const DURATION = 880;
+// The speaker said "Biz kvarti- / biz kvartirangizni" twice: 12.38–13.08 s of the source is cut out.
+// All times below stay in source seconds; at() maps them onto the cut edit.
+const CUT_A = 12.38;
+const CUT_LEN = 0.7;
+export const at = (sec: number): number =>
+  Math.round((sec >= CUT_A + CUT_LEN ? sec - CUT_LEN : Math.min(sec, CUT_A)) * FPS);
 const r = (a: number, b: number) => ({ from: at(a), to: at(b) });
 
 // Speaker: face ≈ (480, 820), chin ≈ 1040 at the start, a bit higher at the end.
