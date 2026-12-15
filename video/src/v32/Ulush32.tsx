@@ -100,7 +100,7 @@ const Tag: React.FC<{ children: React.ReactNode }> = ({ children }) => (
 // ── gold element tile "in the window" (covers the spot where a reflection was; anchored to the
 //    background with the tracked camera shift, the teacher is matted back on top so it sits behind him)
 const AU_END = 140;
-const AuTile = () => {
+export const AuTile = () => {
   const f = useCurrentFrame();
   if (f >= AU_END) return null;
   const [dx, dy] = (SHIFT as number[][])[Math.min(f, SHIFT.length - 1)];
@@ -375,3 +375,6 @@ export const Ulush32: React.FC = () => {
     </AbsoluteFill>
   );
 };
+
+// overlay-only pass (transparent): the gold tile, composited onto v32b in post
+export const AuOnly: React.FC = () => <AbsoluteFill><AuTile /></AbsoluteFill>;
