@@ -442,14 +442,13 @@ const Plate: React.FC = () => {
 const CutFlash = () => {
   const f = useCurrentFrame();
   let o = 0;
-  for (const c of CLIPS.slice(1)) o = Math.max(o, interpolate(f - c.out, [0, 6], [0.22, 0], clamp));
+  for (const c of CLIPS.slice(1)) if (f >= c.out && f < c.out + 6) o = Math.max(o, interpolate(f - c.out, [0, 6], [0.22, 0], clamp));
   return o > 0 ? <AbsoluteFill style={{ background: "white", opacity: o }} /> : null;
 };
 
 export const Sovun45: React.FC = () => (
   <AbsoluteFill style={{ background: "black" }}>
     <Plate />
-    <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(0,0,0,0) 45%, rgba(0,0,0,0.28) 100%)" }} />
     <Hook />
     <Question />
     <Caption />
