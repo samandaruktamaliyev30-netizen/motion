@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill, Easing, Img, interpolate, random, Sequence, spring, staticFile, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Easing, Img, interpolate, Sequence, spring, staticFile, useCurrentFrame } from "remotion";
 import { Video } from "@remotion/media";
 import { INTER, StyleCaptions } from "../shared/StyleCaptions";
 import { toNewAlphabet } from "../kiut2/alphabet";
@@ -24,25 +24,29 @@ const at = (t: number) => Math.round(t * FPS);
 
 // ── opening: faint sparks over the flame while salt is sprinkled ─────────────
 const SALT_END = 29; // frames: cut to talking shot
+const FLASHES: { t: number; c: string; g: string }[] = [
+  { t: 7, c: "255,150,40", g: "#ffb347" },
+  { t: 14, c: "60,220,120", g: "#5dff9a" },
+  { t: 20, c: "255,60,90", g: "#ff6b8a" },
+  { t: 25, c: "170,100,255", g: "#c49bff" },
+];
 const Sparks = () => {
   const f = useCurrentFrame();
   if (f >= SALT_END) return null;
-  const fx = 590 + f * 0.3, fy = 1228;
-  const sparks = Array.from({ length: 40 }, (_, i) => i);
-  const glow = 0.26 + 0.18 * Math.abs(Math.sin(f * 1.7)) * interpolate(f, [4, 10, 24, 28], [0, 1, 1, 0], clamp);
+  const fx = 590 + f * 0.3, fy = 1205;
   return (
     <AbsoluteFill style={{ pointerEvents: "none", mixBlendMode: "screen" }}>
-      <div style={{ position: "absolute", left: fx - 46, top: fy - 70, width: 92, height: 110, borderRadius: "50%", background: "radial-gradient(ellipse at 50% 60%, rgba(255,190,110,0.9), rgba(255,140,60,0.35) 45%, rgba(255,120,40,0) 70%)", opacity: glow }} />
-      {sparks.map((i) => {
-        const t0 = 5 + random(`t${i}`) * 19, life = 7 + random(`l${i}`) * 8, tt = f - t0;
-        if (tt < 0 || tt > life) return null;
-        const p = tt / life;
-        const ang = (-90 + (random(`a${i}`) - 0.5) * 120) * (Math.PI / 180);
-        const sp = 60 + random(`s${i}`) * 120;
-        const x = fx + Math.cos(ang) * sp * p, y = fy - 20 + Math.sin(ang) * sp * p + 60 * p * p;
-        const s = 4 + random(`z${i}`) * 4;
-        const o = (1 - p) * 0.9;
-        return <div key={i} style={{ position: "absolute", left: x - s / 2, top: y - s / 2, width: s, height: s, borderRadius: s, background: "#fff4e0", boxShadow: `0 0 ${s * 2}px ${s}px rgba(255,170,80,${0.55 * o})`, opacity: o }} />;
+      {FLASHES.map((F0, i) => {
+        const tt = f - F0.t;
+        if (tt < 0 || tt > 9) return null;
+        const p = tt / 9;
+        const o = Math.sin(p * Math.PI);
+        const R = 40 + p * 34;
+        return (
+          <React.Fragment key={i}>
+            <div style={{ position: "absolute", left: fx - R, top: fy - R * 1.9, width: R * 2, height: R * 2.8, borderRadius: "50%", background: `radial-gradient(ellipse at 50% 58%, rgba(${F0.c},1) 0%, rgba(${F0.c},0.7) 28%, rgba(${F0.c},0) 66%)`, opacity: o }} />
+          </React.Fragment>
+        );
       })}
     </AbsoluteFill>
   );
