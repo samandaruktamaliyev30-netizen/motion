@@ -44,6 +44,7 @@ import { Sinf42, SINF42_DURATION } from "./v42/Sinf42";
 import { Rus43, RUS43_DURATION } from "./v43/Rus43";
 import { Grant34, GRANT34_DURATION } from "./v34/Grant34";
 import { Byudjet33, BYUDJET33_DURATION } from "./v33/Byudjet33";
+import { Idish46, IDISH46_DURATION } from "./v46/Idish46";
 import { Sovun45, SOVUN45_DURATION } from "./v45/Sovun45";
 import { Kanal44, KANAL44_DURATION } from "./v44/Kanal44";
 import { AuOnly, Ulush32, ULUSH32_DURATION } from "./v32/Ulush32";
@@ -114,6 +115,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="AuOnly" component={AuOnly} durationInFrames={140} fps={30} width={1080} height={1920} />
       <Composition id="Kanal44" component={Kanal44} durationInFrames={KANAL44_DURATION} fps={30} width={1080} height={1920} />
       <Composition id="Sovun45" component={Sovun45} durationInFrames={SOVUN45_DURATION} fps={30} width={1080} height={1920} />
+      <Composition id="Idish46" component={Idish46} durationInFrames={IDISH46_DURATION} fps={30} width={1080} height={1920} />
     </>
   );
 };
