@@ -51,7 +51,7 @@ export const SFX: [number, string, number][] = [
   [at(28.25), "rm-mouse-click.wav", 0.18],
 ];
 
-// YOM – Garden of Eden (instrumental opening).
+// The xx – Intro (beat drop lands at ≈8.3 s).
 export const MUSIC_VOL = (f: number): number => {
   let v = 0.1;
   if (f > DURATION - 25) v *= Math.max(0, (DURATION - f) / 25);
