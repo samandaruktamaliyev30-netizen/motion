@@ -462,24 +462,8 @@ const GasTag = () => {
   const k = spring({ frame: f - GAS_A, fps: FPS, config: { damping: 11, stiffness: 220 } });
   const out = interpolate(f, [GAS_B, GAS_B + 8], [0, 1], clamp);
   const sx = 330, sy = 1380; // spout tip
-  const puffs = Array.from({ length: 40 }, (_, i) => i);
   return (
     <AbsoluteFill style={{ opacity: 1 - out, pointerEvents: "none" }}>
-      {puffs.map((i) => {
-        const life = 28, t0 = GAS_A - 10 + i * 1.3, tt = f - t0;
-        if (tt < 0 || tt > life) return null;
-        const p = tt / life;
-        const x = sx - 5 + p * (360 + random(`px${i}`) * 140), y = sy + 5 - p * (90 + random(`py${i}`) * 150) + Math.sin(p * 7 + i) * 10 * p;
-        const r = 18 + p * 130;
-        const o = Math.min(1, p * 6) * (1 - p * p);
-        return (
-          <React.Fragment key={i}>
-            {[1, 0.72, 0.45].map((m, q) => (
-              <div key={q} style={{ position: "absolute", left: x - r * m, top: y - r * m, width: r * 2 * m, height: r * 2 * m, borderRadius: r * m, background: "rgba(100,105,112,0.25)", opacity: o }} />
-            ))}
-          </React.Fragment>
-        );
-      })}
       <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
         <path d={`M ${sx + 230} ${sy + 150} Q ${sx + 120} ${sy + 150} ${sx + 30} ${sy + 30}`} stroke="white" strokeWidth={7} fill="none" strokeLinecap="round" strokeDasharray={400} strokeDashoffset={400 * (1 - k)} style={{ filter: "drop-shadow(0 2px 6px rgba(0,0,0,0.6))" }} />
         <path d={`M ${sx + 30} ${sy + 30} l 4 30 M ${sx + 30} ${sy + 30} l 28 8`} stroke="white" strokeWidth={7} strokeLinecap="round" opacity={k} />
