@@ -3,6 +3,7 @@ import { AbsoluteFill, Easing, Img, interpolate, random, Sequence, spring, stati
 import { Video } from "@remotion/media";
 import { INTER, StyleCaptions } from "../shared/StyleCaptions";
 import { toNewAlphabet } from "../kiut2/alphabet";
+import { BEBAS } from "../med/ui";
 import { glass, Glyph, AppIcon, Touch, pressK } from "../v45/Sovun45";
 import { Plane, Heart, Hand } from "../v40/Kanal40";
 
@@ -20,7 +21,7 @@ const RED = "#e5383b";
 const INK = "#1c1c1e";
 const SUB = "#6e6e73";
 const CARD_TOP = 790; // chin ≤ ~700
-const CAP_TOP = 800;
+const CAP_TOP = 1060; // user: lower
 
 // ── cuts ──────────────────────────────────────────────────────────────────────
 const START = 0.4;
@@ -411,7 +412,6 @@ const Subscribe = () => {
 
 // ── captions (house style) ────────────────────────────────────────────────────
 const CH: [number, number, string][] = [
-  [5.4, 7.2, "Oldingi videomizdan keyin"],
   [10.4, 12.4, "Bilasizmi, statistik ma'lumotlarga ko'ra,"],
   [16.2, 17.6, "Bunga sabab nima?"],
   [17.6, 19.3, "Odamlarimizning e'tiborsizligi."],
@@ -454,6 +454,41 @@ const Grain = () => {
   );
 };
 
+// gas tap label + escaping gas wisps while the valve is opened (B&W skit, first ~2 s)
+const GAS_A = 3, GAS_B = 56;
+const GasTag = () => {
+  const f = useCurrentFrame();
+  if (f < GAS_A || f >= GAS_B + 8) return null;
+  const k = spring({ frame: f - GAS_A, fps: FPS, config: { damping: 11, stiffness: 220 } });
+  const out = interpolate(f, [GAS_B, GAS_B + 8], [0, 1], clamp);
+  const sx = 330, sy = 1380; // spout tip
+  const puffs = Array.from({ length: 40 }, (_, i) => i);
+  return (
+    <AbsoluteFill style={{ opacity: 1 - out, pointerEvents: "none" }}>
+      {puffs.map((i) => {
+        const life = 28, t0 = GAS_A - 10 + i * 1.3, tt = f - t0;
+        if (tt < 0 || tt > life) return null;
+        const p = tt / life;
+        const x = sx - 5 + p * (360 + random(`px${i}`) * 140), y = sy + 5 - p * (90 + random(`py${i}`) * 150) + Math.sin(p * 7 + i) * 10 * p;
+        const r = 18 + p * 130;
+        const o = Math.min(1, p * 6) * (1 - p * p);
+        return (
+          <React.Fragment key={i}>
+            {[1, 0.72, 0.45].map((m, q) => (
+              <div key={q} style={{ position: "absolute", left: x - r * m, top: y - r * m, width: r * 2 * m, height: r * 2 * m, borderRadius: r * m, background: "rgba(100,105,112,0.25)", opacity: o }} />
+            ))}
+          </React.Fragment>
+        );
+      })}
+      <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
+        <path d={`M ${sx + 230} ${sy + 150} Q ${sx + 120} ${sy + 150} ${sx + 30} ${sy + 30}`} stroke="white" strokeWidth={7} fill="none" strokeLinecap="round" strokeDasharray={400} strokeDashoffset={400 * (1 - k)} style={{ filter: "drop-shadow(0 2px 6px rgba(0,0,0,0.6))" }} />
+        <path d={`M ${sx + 30} ${sy + 30} l 4 30 M ${sx + 30} ${sy + 30} l 28 8`} stroke="white" strokeWidth={7} strokeLinecap="round" opacity={k} />
+      </svg>
+      <div style={{ position: "absolute", left: sx + 240, top: sy + 100, transform: `scale(${k}) rotate(${-4 + Math.sin(f / 3) * 2}deg)`, transformOrigin: "0% 50%", background: "#111", color: "white", border: "5px solid white", borderRadius: 22, padding: "6px 30px 0", fontFamily: BEBAS, fontSize: 110, letterSpacing: 4, boxShadow: "0 12px 30px rgba(0,0,0,0.5)" }}>GAZ</div>
+    </AbsoluteFill>
+  );
+};
+
 const HIDE: [number, number][] = [
   [7.2, BW_END], [12.4, 15.95], [SMS_A, SMS_B], [SMS_B, 28.55], [28.85, 31.72], [32.55, 37.5], [42.45, 50.2], [SHARE_A, 99],
 ].map(([a, b]) => [at(a), b > 90 ? 1e9 : at(b)]);
@@ -466,6 +501,7 @@ export const Gaz47: React.FC = () => (
       </Sequence>
     ))}
     <Grain />
+    <GasTag />
     <Count18 />
     <TwoDays />
     <SmsPhone />
