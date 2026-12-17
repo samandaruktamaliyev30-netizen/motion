@@ -16,6 +16,7 @@ import { Interyer9, INTERYER9_DURATION } from "./v11/Interyer9";
 import { Interyer10, INTERYER10_DURATION } from "./v12/Interyer10";
 import { Ofis, OFIS_DURATION } from "./v13/Ofis";
 import { Obyekt, OBYEKT_DURATION } from "./v14/Obyekt";
+import { UyQurish, UYQURISH_DURATION } from "./v15/UyQurish";
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -49,6 +50,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="InteryerDizayn10" component={Interyer10} durationInFrames={INTERYER10_DURATION} fps={30} width={1080} height={1920} />
       <Composition id="OfisDizayn" component={Ofis} durationInFrames={OFIS_DURATION} fps={30} width={1080} height={1920} />
       <Composition id="KattaObyekt" component={Obyekt} durationInFrames={OBYEKT_DURATION} fps={30} width={1080} height={1920} />
+      <Composition id="UyQurish" component={UyQurish} durationInFrames={UYQURISH_DURATION} fps={30} width={1080} height={1920} />
     </>
   );
 };
