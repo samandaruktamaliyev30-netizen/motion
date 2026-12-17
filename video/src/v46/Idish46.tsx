@@ -380,27 +380,68 @@ const Warn: React.FC<{ s: number; f: number; ph: number }> = ({ s, f, ph }) => {
     </svg>
   );
 };
+// skull & crossbones + radiation trefoil — scary icons for the cover
+const Spin: React.FC<{ s: number; f: number; ph: number; children: React.ReactNode }> = ({ s, f, ph, children }) => {
+  const on = Math.floor((f + ph * 3) / 4) % 2 === 0;
+  const wob = Math.sin(f / 2.2 + ph) * 9, pul = 1 + Math.abs(Math.sin(f / 3.5 + ph)) * 0.12;
+  return (
+    <svg width={s} height={s} viewBox="0 0 100 100" style={{ transform: `rotate(${wob}deg) scale(${pul})`, filter: `drop-shadow(0 0 ${on ? 24 : 10}px rgba(255,40,40,${on ? 0.95 : 0.5}))` }}>
+      <circle cx={50} cy={50} r={46} fill={on ? "#ff2d2d" : "#c81414"} stroke="white" strokeWidth={5} />
+      {children}
+    </svg>
+  );
+};
+const Skull: React.FC<{ s: number; f: number; ph: number }> = (p) => (
+  <Spin {...p}>
+    <g stroke="white" strokeWidth={7} strokeLinecap="round">
+      <line x1={24} y1={66} x2={76} y2={86} /><line x1={76} y1={66} x2={24} y2={86} />
+    </g>
+    <path d="M50 16 C31 16 24 29 24 41 C24 50 29 55 33 57 L33 67 L67 67 L67 57 C71 55 76 50 76 41 C76 29 69 16 50 16 Z" fill="white" />
+    <circle cx={40} cy={43} r={7} fill="#b30000" /><circle cx={60} cy={43} r={7} fill="#b30000" />
+    <path d="M50 49 L46 57 L54 57 Z" fill="#b30000" />
+    <g stroke="#b30000" strokeWidth={2.5}><line x1={43} y1={61} x2={43} y2={67} /><line x1={50} y1={61} x2={50} y2={67} /><line x1={57} y1={61} x2={57} y2={67} /></g>
+  </Spin>
+);
+const Radiation: React.FC<{ s: number; f: number; ph: number }> = (p) => {
+  const blade = (r: number) => {
+    const A = (d: number) => ((r + d - 90) * Math.PI) / 180, R1 = 12, R2 = 38;
+    const pt = (R: number, d: number) => `${50 + R * Math.cos(A(d))} ${50 + R * Math.sin(A(d))}`;
+    return `M${pt(R1, -30)} L${pt(R2, -30)} A${R2} ${R2} 0 0 1 ${pt(R2, 30)} L${pt(R1, 30)} A${R1} ${R1} 0 0 0 ${pt(R1, -30)} Z`;
+  };
+  const rot = p.f * 6;
+  return (
+    <Spin {...p}>
+      <g transform={`rotate(${rot} 50 50)`} fill="white">{[0, 120, 240].map((r) => <path key={r} d={blade(r)} />)}</g>
+      <circle cx={50} cy={50} r={8} fill="white" />
+    </Spin>
+  );
+};
 const TitleCard = () => {
   const f = useCurrentFrame();
   if (f >= TITLE) return null;
   const out = interpolate(f, [TITLE - 5, TITLE], [0, 1], { ...clamp, easing: Easing.in(Easing.cubic) });
   const sh = Math.sin(f * 2.7) * 4, sv = Math.cos(f * 2.1) * 3;
   const pulse = 1 + Math.sin(f / 2.5) * 0.025;
+  const on = Math.floor(f / 4) % 2 === 0;
   const L = { fontFamily: BEBAS, color: "white", lineHeight: 0.95, letterSpacing: 2, textShadow: "0 4px 10px rgba(0,0,0,0.9), 0 0 30px rgba(0,0,0,0.6)" } as const;
+  const stripes = "repeating-linear-gradient(135deg, #e01b1b 0 22px, #111 22px 44px)";
   return (
     <AbsoluteFill style={{ opacity: 1 - out }}>
-      <div style={{ position: "absolute", top: 930, left: 0, right: 0, display: "flex", flexDirection: "column", alignItems: "center", transform: `translate(${sh}px, ${sv}px) scale(${pulse * (1 + out * 0.4)})` }}>
-        <div style={{ ...L, fontSize: 122 }}>{N("BU IDISHDA OVQAT")}</div>
-        <div style={{ ...L, fontSize: 122 }}>{N("YESANGIZ…")}</div>
-        <div style={{ marginTop: 18, background: "#e01b1b", borderRadius: 18, padding: "14px 30px 4px", boxShadow: "0 14px 40px rgba(150,0,0,0.6), inset 0 0 0 4px rgba(255,255,255,0.85)", transform: `rotate(-2deg) scale(${1 + Math.abs(Math.sin(f / 3)) * 0.05})` }}>
-          <div style={{ ...L, fontSize: 96, textAlign: "center", textShadow: "0 3px 10px rgba(0,0,0,0.4)" }}>{N("O'LIMGA OLIB KELISHI")}</div>
-          <div style={{ ...L, fontSize: 96, textAlign: "center", textShadow: "0 3px 10px rgba(0,0,0,0.4)" }}>{N("MUMKIN!")}</div>
+      <div style={{ position: "absolute", top: 915, left: 165, right: 165, transform: `translate(${sh}px, ${sv}px) scale(${pulse * (1 + out * 0.4)})` }}>
+        <div style={{ border: `8px solid ${on ? "#ff2d2d" : "#ffffff"}`, borderRadius: 10, overflow: "hidden", background: "rgba(10,0,0,0.55)", backdropFilter: "blur(6px)", boxShadow: `0 0 ${on ? 50 : 20}px rgba(255,30,30,0.8)` }}>
+          <div style={{ height: 26, background: stripes, backgroundPosition: `${f * 4}px 0` }} />
+          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", padding: "16px 0 6px" }}>
+            <div style={{ ...L, fontSize: 150 }}>{N("O'LIMGA OLIB")}</div>
+            <div style={{ ...L, fontSize: 132, whiteSpace: "nowrap" }}>{N("KELUVCHI")} <span style={{ color: "#ff3b30", textShadow: "0 0 24px rgba(255,40,40,0.7), 0 4px 10px rgba(0,0,0,0.9)" }}>{N("IDISH!")}</span></div>
+          </div>
+          <div style={{ height: 26, background: stripes, backgroundPosition: `${-f * 4}px 0` }} />
         </div>
       </div>
       {[0, 1].map((side) => (
-        <div key={side} style={{ position: "absolute", top: 940, [side ? "right" : "left"]: 6, display: "flex", flexDirection: "column", gap: 150 }}>
+        <div key={side} style={{ position: "absolute", top: 930, [side ? "right" : "left"]: 14, display: "flex", flexDirection: "column", alignItems: "center", gap: 56 }}>
           <Warn s={128} f={f} ph={side * 1.7} />
-          <Warn s={128} f={f} ph={side * 1.7 + 2.4} />
+          {side ? <Radiation s={124} f={f} ph={2.4} /> : <Skull s={124} f={f} ph={0.9} />}
+          <Warn s={128} f={f} ph={side * 1.7 + 4.1} />
         </div>
       ))}
     </AbsoluteFill>
