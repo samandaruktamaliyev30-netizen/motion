@@ -3,7 +3,7 @@ import { AbsoluteFill, Easing, Img, interpolate, random, Sequence, spring, stati
 import { Video } from "@remotion/media";
 import { INTER, StyleCaptions } from "../shared/StyleCaptions";
 import { toNewAlphabet } from "../kiut2/alphabet";
-import { glass, Glyph, AppIcon, Touch, pressK } from "../v45/Sovun45";
+import { Glyph, AppIcon, Touch, pressK } from "../v45/Sovun45";
 import { Plane, Heart, Hand } from "../v40/Kanal40";
 
 /**
@@ -28,19 +28,19 @@ const Sparks = () => {
   const f = useCurrentFrame();
   if (f >= SALT_END) return null;
   const fx = 590 + f * 0.3, fy = 1228;
-  const sparks = Array.from({ length: 26 }, (_, i) => i);
-  const glow = 0.18 + 0.12 * Math.abs(Math.sin(f * 1.7)) * interpolate(f, [4, 10, 24, 28], [0, 1, 1, 0], clamp);
+  const sparks = Array.from({ length: 40 }, (_, i) => i);
+  const glow = 0.26 + 0.18 * Math.abs(Math.sin(f * 1.7)) * interpolate(f, [4, 10, 24, 28], [0, 1, 1, 0], clamp);
   return (
     <AbsoluteFill style={{ pointerEvents: "none", mixBlendMode: "screen" }}>
       <div style={{ position: "absolute", left: fx - 46, top: fy - 70, width: 92, height: 110, borderRadius: "50%", background: "radial-gradient(ellipse at 50% 60%, rgba(255,190,110,0.9), rgba(255,140,60,0.35) 45%, rgba(255,120,40,0) 70%)", opacity: glow }} />
       {sparks.map((i) => {
-        const t0 = 5 + random(`t${i}`) * 19, life = 6 + random(`l${i}`) * 7, tt = f - t0;
+        const t0 = 5 + random(`t${i}`) * 19, life = 7 + random(`l${i}`) * 8, tt = f - t0;
         if (tt < 0 || tt > life) return null;
         const p = tt / life;
         const ang = (-90 + (random(`a${i}`) - 0.5) * 120) * (Math.PI / 180);
-        const sp = 45 + random(`s${i}`) * 85;
+        const sp = 60 + random(`s${i}`) * 120;
         const x = fx + Math.cos(ang) * sp * p, y = fy - 20 + Math.sin(ang) * sp * p + 60 * p * p;
-        const s = 3 + random(`z${i}`) * 3;
+        const s = 4 + random(`z${i}`) * 4;
         const o = (1 - p) * 0.9;
         return <div key={i} style={{ position: "absolute", left: x - s / 2, top: y - s / 2, width: s, height: s, borderRadius: s, background: "#fff4e0", boxShadow: `0 0 ${s * 2}px ${s}px rgba(255,170,80,${0.55 * o})`, opacity: o }} />;
       })}
@@ -242,41 +242,69 @@ const Subscribe = () => {
     </div>
   );
 };
-const PEOPLE: [string, [string, string], string][] = [["A", ["#64d2ff", "#0a84ff"], "Akmal"], ["D", ["#ff8fab", "#ff375f"], "Dilnoza"], ["S", ["#5be0c8", "#20a8a0"], "Sardor"], ["M", ["#bf8cff", "#7d5cff"], "Madina"]];
+// share — messenger "forward" sheet (light, list style; different from earlier edits)
+const CHATS: [string, [string, string], string, string][] = [
+  ["A", ["#7ed0ff", "#2a9df4"], "Akmal", "onlayn"],
+  ["D", ["#ffa8c0", "#ff5a87"], "Dilnoza", "yaqinda"],
+  ["S", ["#8ce9c4", "#25b58a"], "Sardor", "onlayn"],
+  ["O", ["#ffc58a", "#f0883a"], "Oilam", "guruh"],
+];
+const BLUE = "#2a9df4";
 const Share = () => {
   const f = useCurrentFrame();
   const A = at(SHARE_A);
   if (f < A) return null;
-  const inK = spring({ frame: f - A, fps: FPS, config: { damping: 16, stiffness: 150 } });
-  const taps = [A + 14, A + 26, A + 38];
+  const t = f - A;
+  const inK = spring({ frame: t, fps: FPS, config: { damping: 16, stiffness: 160 } });
+  const ticks = [9, 15, 21, 27];
+  const send = 33;
+  const sent = t >= send + 3;
+  const plane = interpolate(t, [send + 2, send + 16], [0, 1], { ...clamp, easing: Easing.in(Easing.cubic) });
+  const toast = spring({ frame: t - (send + 10), fps: FPS, config: { damping: 13, stiffness: 200 } });
   return (
-    <div style={{ position: "absolute", top: CARD_TOP + 40, left: 80, right: 80, fontFamily: INTER, opacity: Math.min(1, inK * 1.5), transform: `translateY(${(1 - inK) * 200}px)` }}>
-      <div style={{ ...glass(48), padding: "26px 30px 34px" }}>
-        <div style={{ width: 90, height: 8, borderRadius: 4, background: "rgba(255,255,255,0.35)", margin: "0 auto 22px" }} />
-        <div style={{ display: "flex", alignItems: "center", gap: 18, paddingBottom: 22, borderBottom: "1px solid rgba(255,255,255,0.14)" }}>
-          <AppIcon s={80} g={["#ff8a5c", "#e0344a"]}><Glyph k="spark" s={46} /></AppIcon>
+    <div style={{ position: "absolute", top: CARD_TOP + 10, left: 90, right: 90, fontFamily: INTER, opacity: Math.min(1, inK * 1.5), transform: `translateY(${(1 - inK) * 220}px)` }}>
+      <div style={{ background: "rgba(255,255,255,0.94)", borderRadius: 40, padding: "22px 26px 26px", boxShadow: "0 30px 80px rgba(0,0,0,0.45)" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 18, marginBottom: 14 }}>
+          <div style={{ width: 120, height: 150, borderRadius: 18, overflow: "hidden", position: "relative", background: "#0b0b18", flexShrink: 0 }}>
+            <Sequence from={A} layout="none"><Video src={F("fw3.mp4")} muted trimBefore={75} style={{ width: 120, height: 213, marginTop: -20 }} /></Sequence>
+            <div style={{ position: "absolute", left: 38, top: 53, width: 44, height: 44, borderRadius: 22, background: "rgba(0,0,0,0.45)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+              <svg width={20} height={20} viewBox="0 0 24 24"><path d="M7 4v16l13-8Z" fill="white" /></svg>
+            </div>
+          </div>
           <div>
-            <div style={{ fontWeight: 700, fontSize: 36, color: "white" }}>{N("Salyut ranglari siri")}</div>
-            <div style={{ fontWeight: 500, fontSize: 27, color: "rgba(255,255,255,0.7)" }}>{N("Tanishlaringizga yuboring")}</div>
+            <div style={{ fontWeight: 800, fontSize: 36, color: "#111" }}>{N("Salyut ranglari siri")}</div>
+            <div style={{ fontWeight: 500, fontSize: 26, color: "#8a8a8e", marginTop: 4 }}>{N("Video · 0:35")}</div>
           </div>
         </div>
-        <div style={{ display: "flex", justifyContent: "space-between", marginTop: 26 }}>
-          {PEOPLE.map(([ini, gr, name], i) => {
-            const k = spring({ frame: f - A - 4 - i * 2, fps: FPS, config: { damping: 12, stiffness: 190 } });
-            const ti = i < 3 ? taps[i] : 1e9;
-            const sent = f >= ti + 3;
-            const sk = sent ? spring({ frame: f - ti - 3, fps: FPS, config: { damping: 9, stiffness: 240 } }) : 0;
-            return (
-              <div key={ini} style={{ position: "relative", display: "flex", flexDirection: "column", alignItems: "center", gap: 10, transform: `scale(${k * pressK(f - ti)})` }}>
-                <div style={{ width: 128, height: 128, borderRadius: 64, background: `linear-gradient(180deg, ${gr[0]}, ${gr[1]})`, display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700, fontSize: 56, color: "white", boxShadow: "0 8px 20px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.45)" }}>{ini}</div>
-                <div style={{ fontWeight: 600, fontSize: 26, color: "rgba(255,255,255,0.9)" }}>{name}</div>
-                {sent ? <div style={{ position: "absolute", right: -4, top: -4, width: 46, height: 46, borderRadius: 23, background: "#30d158", border: "3px solid rgba(20,22,28,0.8)", display: "flex", alignItems: "center", justifyContent: "center", transform: `scale(${sk})` }}><Glyph k="check" s={28} /></div> : null}
-                <Touch t={f - ti} x={64} y={64} />
+        {CHATS.map(([ini, gr, name, st], i) => {
+          const on = t >= ticks[i];
+          const ck = on ? spring({ frame: t - ticks[i], fps: FPS, config: { damping: 9, stiffness: 260 } }) : 0;
+          const rk = spring({ frame: t - 3 - i * 2, fps: FPS, config: { damping: 14, stiffness: 200 } });
+          return (
+            <div key={ini} style={{ position: "relative", display: "flex", alignItems: "center", gap: 18, padding: "12px 6px", borderTop: "1px solid rgba(0,0,0,0.07)", opacity: rk, transform: `translateX(${(1 - rk) * 40}px)`, background: on ? "rgba(42,157,244,0.07)" : "transparent", borderRadius: 14 }}>
+              <div style={{ width: 76, height: 76, borderRadius: 38, background: `linear-gradient(180deg, ${gr[0]}, ${gr[1]})`, display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700, fontSize: 34, color: "white", flexShrink: 0 }}>{ini}</div>
+              <div style={{ flex: 1 }}>
+                <div style={{ fontWeight: 700, fontSize: 32, color: "#111" }}>{name}</div>
+                <div style={{ fontWeight: 500, fontSize: 24, color: st === "onlayn" ? BLUE : "#8a8a8e" }}>{N(st)}</div>
               </div>
-            );
-          })}
+              <div style={{ width: 46, height: 46, borderRadius: 23, border: on ? "none" : "3px solid #c7c7cc", background: on ? BLUE : "transparent", display: "flex", alignItems: "center", justifyContent: "center", transform: `scale(${on ? 0.6 + 0.4 * ck : 1})` }}>
+                {on ? <Glyph k="check" s={30} /> : null}
+              </div>
+              <Touch t={t - ticks[i] + 2} x={760} y={50} />
+            </div>
+          );
+        })}
+        <div style={{ position: "relative", marginTop: 16, height: 84, borderRadius: 24, background: sent ? "#34c759" : BLUE, display: "flex", alignItems: "center", justifyContent: "center", gap: 14, color: "white", fontWeight: 700, fontSize: 34, transform: `scale(${pressK(t - send)})`, overflow: "visible" }}>
+          <svg width={40} height={40} viewBox="0 0 24 24" style={{ transform: `translate(${plane * 520}px, ${-plane * 260}px) rotate(${-plane * 20}deg)`, opacity: 1 - plane * 0.8 }}><path d="M3 11.5 21 3l-6.5 18-3.2-7.3Z" fill="white" /></svg>
+          {sent ? N("Yuborildi") : N("4 ta chatga yuborish")}
+          <Touch t={t - send + 2} x={380} y={42} />
         </div>
       </div>
+      {t >= send + 10 ? (
+        <div style={{ position: "absolute", left: "50%", top: "100%", marginTop: 22, transform: `translateX(-50%) scale(${toast})`, background: "rgba(30,30,32,0.88)", color: "white", fontWeight: 600, fontSize: 28, padding: "14px 26px", borderRadius: 30, whiteSpace: "nowrap", display: "flex", alignItems: "center", gap: 10 }}>
+          <Glyph k="check" s={28} /> {N("Video do'stlaringizga yuborildi")}
+        </div>
+      ) : null}
     </div>
   );
 };
