@@ -258,7 +258,7 @@ const BUSY: [number, number][] = [INTRO, ...CH.map((c) => c.cut), ...CH.map((c) 
 const busy = (f: number) => BUSY.some(([a, b]) => f >= at(a) && f < at(b));
 
 // ── subscribe widget (Referns) ────────────────────────────────────────────────
-const Plane: React.FC<{ s: number }> = ({ s }) => (
+export const Plane: React.FC<{ s: number }> = ({ s }) => (
   <svg width={s} height={s} viewBox="0 0 24 24" fill="none">
     <defs>
       <linearGradient id="pg40" x1="0" y1="1" x2="1" y2="0">
@@ -269,12 +269,12 @@ const Plane: React.FC<{ s: number }> = ({ s }) => (
     <path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7Z" stroke="url(#pg40)" strokeWidth={1.8} strokeLinejoin="round" />
   </svg>
 );
-const Heart: React.FC<{ s: number; col: string }> = ({ s, col }) => (
+export const Heart: React.FC<{ s: number; col: string }> = ({ s, col }) => (
   <svg width={s} height={s} viewBox="0 0 24 24">
     <path d="M12 21s-7.5-4.6-10-9.2C.3 8.4 2.2 4 6.3 4c2.2 0 3.7 1.3 4.6 2.6h2.2C14 5.3 15.5 4 17.7 4c4.1 0 6 4.4 4.3 7.8C19.5 16.4 12 21 12 21Z" fill={col} />
   </svg>
 );
-const Hand: React.FC = () => (
+export const Hand: React.FC = () => (
   <svg width={64} height={64} viewBox="0 0 24 24">
     <path d="M9 11V4.5a1.5 1.5 0 0 1 3 0V10h.5V8.5a1.5 1.5 0 0 1 3 0V10h.3V9.2a1.5 1.5 0 0 1 3 0v6.3c0 3.6-2.6 6.5-6.2 6.5-2.2 0-3.7-.8-4.9-2.4l-3.1-4.4a1.5 1.5 0 0 1 2.3-1.9L9 15V11Z" fill="white" stroke="#111" strokeWidth={1.1} strokeLinejoin="round" />
   </svg>

@@ -52,7 +52,7 @@ const at = (t: number) => {
 };
 
 // ── glass + iOS bits ──────────────────────────────────────────────────────────
-const glass = (r = 40): React.CSSProperties => ({
+export const glass = (r = 40): React.CSSProperties => ({
   background: "linear-gradient(150deg, rgba(40,46,58,0.62) 0%, rgba(22,26,34,0.55) 55%, rgba(14,16,22,0.6) 100%)",
   backdropFilter: "blur(30px) saturate(170%)",
   WebkitBackdropFilter: "blur(30px) saturate(170%)",
@@ -61,7 +61,7 @@ const glass = (r = 40): React.CSSProperties => ({
   boxShadow: "0 24px 60px rgba(0,0,0,0.30), inset 0 1.5px 0 rgba(255,255,255,0.35), inset 0 -1px 0 rgba(255,255,255,0.08)",
 });
 type G = "drop" | "soap" | "check" | "x" | "germ" | "send" | "bell" | "spark";
-const Glyph: React.FC<{ k: G; s: number; c?: string }> = ({ k, s, c = "white" }) => {
+export const Glyph: React.FC<{ k: G; s: number; c?: string }> = ({ k, s, c = "white" }) => {
   const st = { fill: "none", stroke: c, strokeWidth: 2, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
   const P: Record<G, React.ReactNode> = {
     drop: <path d="M12 3.2c3.2 4.2 6 7.6 6 11a6 6 0 0 1-12 0c0-3.4 2.8-6.8 6-11Z" fill={c} />,
@@ -75,19 +75,19 @@ const Glyph: React.FC<{ k: G; s: number; c?: string }> = ({ k, s, c = "white" })
   };
   return <svg width={s} height={s} viewBox="0 0 24 24">{P[k]}</svg>;
 };
-const AppIcon: React.FC<{ s: number; g: [string, string]; children: React.ReactNode }> = ({ s, g, children }) => (
+export const AppIcon: React.FC<{ s: number; g: [string, string]; children: React.ReactNode }> = ({ s, g, children }) => (
   <div style={{ width: s, height: s, borderRadius: s * 0.235, background: `linear-gradient(180deg, ${g[0]}, ${g[1]})`, position: "relative", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 10px 24px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.45)", overflow: "hidden", flexShrink: 0 }}>
     <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: "50%", background: "linear-gradient(180deg, rgba(255,255,255,0.3), rgba(255,255,255,0))" }} />
     <div style={{ position: "relative", display: "flex" }}>{children}</div>
   </div>
 );
-const Touch: React.FC<{ t: number; x: number; y: number }> = ({ t, x, y }) => {
+export const Touch: React.FC<{ t: number; x: number; y: number }> = ({ t, x, y }) => {
   if (t < -6 || t > 12) return null;
   const o = interpolate(t, [-6, -2, 4, 12], [0, 0.9, 0.9, 0], clamp);
   const sc = interpolate(t, [-6, 0, 3, 12], [1.3, 0.85, 1, 1.5], clamp);
   return <div style={{ position: "absolute", left: x - 34, top: y - 34, width: 68, height: 68, borderRadius: 34, background: "rgba(255,255,255,0.55)", border: "2px solid rgba(255,255,255,0.9)", boxShadow: "0 4px 18px rgba(0,0,0,0.25)", opacity: o, transform: `scale(${sc})`, pointerEvents: "none" }} />;
 };
-const pressK = (t: number) => (t >= 0 && t < 8 ? 1 - Math.sin((t / 8) * Math.PI) * 0.1 : 1);
+export const pressK = (t: number) => (t >= 0 && t < 8 ? 1 - Math.sin((t / 8) * Math.PI) * 0.1 : 1);
 const useWin = (a: number, b: number, d = 8) => {
   const f = useCurrentFrame();
   const A = at(a), B = at(b);
