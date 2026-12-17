@@ -4,6 +4,9 @@ import { Video } from "@remotion/media";
 import { INTER } from "../shared/StyleCaptions";
 import { BEBAS } from "../med/ui";
 import { toNewAlphabet } from "../kiut2/alphabet";
+import { glass, Glyph, AppIcon, Touch, pressK } from "../v45/Sovun45";
+import { Plane, Heart, Hand } from "../v40/Kanal40";
+import { Img } from "remotion";
 
 // v46 — "Idish tagidagi belgilar, 2-qism" (kadrlar/24.mp4): continuation of the cola / plastic-codes video (v24/v28),
 // built in the same visual language so the two parts read as a series: white spec cards under the chin with the
@@ -264,14 +267,15 @@ const CH: [number, number, string][] = [
   [16.76, 17.72, "Endi, nimani"],
   [17.72, 18.26, "qizdirish mumkin"],
   [18.26, 19.1, "emas desangiz,"],
-  [43.42, 44.4, "Videomiz foydali"],
-  [44.4, 45.6, "bo'lgan bo'lsa,"],
+  [43.42, 44.1, "Videomiz foydali"],
+  [44.1, 44.8, "bo'lgan bo'lsa,"],
 ];
 const CHUNKS: Chunk[] = CH.map(([a, b, t]) => ({ from: at(a), to: at(b), text: N(t) }));
 const Captions = () => {
   const f = useCurrentFrame();
   if (CARDS.some((c) => f >= at(c.a) && f <= at(c.b))) return null;
-  if (f >= at(45.6)) return null;
+  if (f >= at(44.8)) return null;
+  if (f < at(HOOK_END)) return null;
   const c = [...CHUNKS].reverse().find((x) => f >= x.from && f < x.to + 4);
   if (!c) return null;
   const p = spring({ frame: f - c.from, fps: FPS, config: { damping: 12, stiffness: 260 } });
@@ -284,43 +288,170 @@ const Captions = () => {
   );
 };
 
-// ── ending: cheat sheet + subscribe ───────────────────────────────────────────
-const SHEET: [string, string, string, Tone][] = [
-  ["5", "PP", "Saqlash mumkin", "ok"],
-  ["🍷🍴", N("ovqat"), "Ovqat uchun", "ok"],
-  ["6", "PS", "Qizdirmang", "bad"],
-  ["🔥", N("harorat"), "Chegarani ko'ring", "warn"],
-  ["✦", N("folga"), "Issiq ovqatga", "ok"],
-];
-const CheatSheet = () => {
+// ── ending: share sheet (as in v45) + our subscribe widget (avatar, ✈ ♥, blue button, hand) ──
+const SHARE_A = 44.8, SUB_A = 46.32;
+const PEOPLE: [string, [string, string], string][] = [["A", ["#64d2ff", "#0a84ff"], "Akmal"], ["D", ["#ff8fab", "#ff375f"], "Dilnoza"], ["S", ["#5be0c8", "#20a8a0"], "Sardor"], ["M", ["#bf8cff", "#7d5cff"], "Madina"]];
+const Share = () => {
   const f = useCurrentFrame();
-  const A = at(45.6);
-  if (f < A) return null;
-  const t = f - A;
-  const inP = spring({ frame: t, fps: FPS, config: { damping: 14, stiffness: 140 } });
-  const sub = spring({ frame: t - 44, fps: FPS, config: { damping: 12, stiffness: 180 } });
+  const A = at(SHARE_A), B = at(SUB_A);
+  if (f < A || f >= B) return null;
+  const inK = spring({ frame: f - A, fps: FPS, config: { damping: 16, stiffness: 150 } });
+  const out = interpolate(f, [B - 6, B], [0, 1], { ...clamp, easing: Easing.in(Easing.cubic) });
+  const taps = [A + 16, A + 26, A + 36];
   return (
-    <div style={{ position: "absolute", left: 40, right: 40, top: CARD_TOP - 20, background: "white", borderRadius: 44, padding: "26px 30px 30px", boxShadow: "0 26px 70px rgba(8,20,40,0.38)", transformOrigin: "50% 0%", transform: `translateY(${(1 - inP) * 160}px) scale(${(0.9 + 0.1 * inP) * 0.8})`, fontFamily: INTER, color: NAVY }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <div style={{ fontFamily: BEBAS, fontSize: 64, letterSpacing: 1 }}>{N("SAQLAB QO'YING")} 📌</div>
-        <div style={{ fontSize: 26, fontWeight: 700, color: MUTED }}>{N("2-qism · idishlar")}</div>
-      </div>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: 12, marginTop: 16 }}>
-        {SHEET.map(([code, short, verdict, tone], i) => {
-          const k = spring({ frame: t - 6 - i * 3, fps: FPS, config: { damping: 12, stiffness: 200 } });
-          return (
-            <div key={i} style={{ background: "#f4f7fb", borderRadius: 22, padding: "12px 6px 14px", textAlign: "center", transform: `scale(${k})`, borderBottom: `6px solid ${TONE[tone]}` }}>
-              <div style={{ fontFamily: BEBAS, fontSize: 50, lineHeight: 1 }}>{code}</div>
-              <div style={{ fontSize: 22, fontWeight: 800, color: MUTED }}>{short}</div>
-              <div style={{ fontSize: 20, fontWeight: 700, color: TONE[tone], marginTop: 4, lineHeight: 1.1 }}>{N(verdict)}</div>
-            </div>
-          );
-        })}
-      </div>
-      <div style={{ display: "flex", justifyContent: "center", marginTop: 20 }}>
-        <div style={{ fontWeight: 800, fontSize: 34, padding: "14px 40px", borderRadius: 40, background: sub > 0.5 ? "#eef2f7" : NAVY, color: sub > 0.5 ? NAVY : "white", transform: `scale(${1 + Math.sin(Math.min(sub, 1) * Math.PI) * 0.08})` }}>
-          {sub > 0.5 ? N("✓ Obuna bo'ldingiz") : N("Obuna bo'ling")}
+    <div style={{ position: "absolute", top: CARD_TOP, left: 80, right: 80, fontFamily: INTER, opacity: Math.min(1, inK * 1.5) * (1 - out), transform: `translateY(${(1 - inK) * 200 + out * 60}px)` }}>
+      <div style={{ ...glass(48), padding: "26px 30px 34px" }}>
+        <div style={{ width: 90, height: 8, borderRadius: 4, background: "rgba(255,255,255,0.35)", margin: "0 auto 22px" }} />
+        <div style={{ display: "flex", alignItems: "center", gap: 18, paddingBottom: 22, borderBottom: "1px solid rgba(255,255,255,0.14)" }}>
+          <AppIcon s={80} g={["#ff8a80", "#e0344a"]}><Glyph k="x" s={46} /></AppIcon>
+          <div>
+            <div style={{ fontWeight: 700, fontSize: 36, color: "white" }}>{N("Bu idishlarda ovqat isitmang!")}</div>
+            <div style={{ fontWeight: 500, fontSize: 27, color: "rgba(255,255,255,0.7)" }}>{N("Tanishlaringizga ulashing")}</div>
+          </div>
         </div>
+        <div style={{ display: "flex", justifyContent: "space-between", marginTop: 26 }}>
+          {PEOPLE.map(([ini, gr, name], i) => {
+            const k = spring({ frame: f - A - 4 - i * 2, fps: FPS, config: { damping: 12, stiffness: 190 } });
+            const ti = i < 3 ? taps[i] : 1e9;
+            const sent = f >= ti + 3;
+            const sk = sent ? spring({ frame: f - ti - 3, fps: FPS, config: { damping: 9, stiffness: 240 } }) : 0;
+            return (
+              <div key={ini} style={{ position: "relative", display: "flex", flexDirection: "column", alignItems: "center", gap: 10, transform: `scale(${k * pressK(f - ti)})` }}>
+                <div style={{ width: 128, height: 128, borderRadius: 64, background: `linear-gradient(180deg, ${gr[0]}, ${gr[1]})`, display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700, fontSize: 56, color: "white", boxShadow: "0 8px 20px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.45)" }}>{ini}</div>
+                <div style={{ fontWeight: 600, fontSize: 26, color: "rgba(255,255,255,0.9)" }}>{name}</div>
+                {sent ? <div style={{ position: "absolute", right: -4, top: -4, width: 46, height: 46, borderRadius: 23, background: "#30d158", border: "3px solid rgba(20,22,28,0.8)", display: "flex", alignItems: "center", justifyContent: "center", transform: `scale(${sk})` }}><Glyph k="check" s={28} /></div> : null}
+                <Touch t={f - ti} x={64} y={64} />
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+};
+const Subscribe = () => {
+  const f = useCurrentFrame();
+  const A = at(SUB_A);
+  if (f < A) return null;
+  const inP = spring({ frame: f - A, fps: FPS, config: { damping: 14, stiffness: 170 } });
+  const t = f - A;
+  const PX = [-110, 0, 140], TAP = [8, 16, 26];
+  const cx = interpolate(t, [2, TAP[0], TAP[0] + 3, TAP[1], TAP[1] + 3, TAP[2]], [260, PX[0], PX[0], PX[1], PX[1], PX[2] + 40], { ...clamp, easing: EASE });
+  const cy = interpolate(t, [2, TAP[0]], [220, 30], { ...clamp, easing: EASE });
+  const press = (i: number) => {
+    const d = t - TAP[i];
+    return d >= 0 && d < 6 ? 1 - Math.sin((d / 6) * Math.PI) * 0.18 : 1;
+  };
+  const liked = t >= TAP[1];
+  const subbed = t >= TAP[2] + 2;
+  const hp = liked ? spring({ frame: t - TAP[1], fps: FPS, config: { damping: 8, stiffness: 260 } }) : 0;
+  return (
+    <div style={{ position: "absolute", top: CARD_TOP + 10, left: 0, right: 0, display: "flex", flexDirection: "column", alignItems: "center", transform: `scale(${0.6 + 0.4 * inP})`, opacity: Math.min(1, inP * 1.6), transformOrigin: "50% 100%", fontFamily: INTER }}>
+      <div style={{ width: 200, height: 200, borderRadius: 100, border: "6px solid white", overflow: "hidden", boxShadow: "0 14px 40px rgba(0,0,0,0.45)" }}>
+        <Img src={F("avatar.png")} style={{ width: "100%", height: "100%" }} />
+      </div>
+      <div style={{ position: "relative", marginTop: -14, background: "white", borderRadius: 22, padding: "12px 14px", display: "flex", alignItems: "center", gap: 14, boxShadow: "0 14px 40px rgba(0,0,0,0.35)" }}>
+        <div style={{ transform: `scale(${press(0)})` }}><Plane s={56} /></div>
+        <div style={{ transform: `scale(${press(1) * (liked ? 1 + Math.sin(Math.min(1, hp) * Math.PI) * 0.25 : 1)})` }}>
+          <Heart s={60} col={liked ? "#e8304a" : "#f07ba0"} />
+        </div>
+        <div style={{ fontWeight: 700, fontSize: 32, color: "white", padding: "14px 26px", borderRadius: 14, minWidth: 250, textAlign: "center", background: subbed ? "#a9a9a9" : "#2731d6", transform: `scale(${press(2)})` }}>
+          {subbed ? N("Obuna bo'lingan") : N("Obuna bo'lish")}
+        </div>
+        <div style={{ position: "absolute", left: `calc(50% + ${cx}px)`, top: 40 + cy, opacity: interpolate(t, [1, 4, TAP[2] + 10, TAP[2] + 16], [0, 1, 1, 0], clamp) }}>
+          <Hand />
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// ── 1-second cover title: big warning text, animated ⚠ signs on both sides (frame 0 = thumbnail) ──
+const TITLE = 30;
+const Warn: React.FC<{ s: number; f: number; ph: number }> = ({ s, f, ph }) => {
+  const wob = Math.sin(f / 2.2 + ph) * 9;
+  const pul = 1 + Math.abs(Math.sin(f / 3.5 + ph)) * 0.12;
+  const on = Math.floor((f + ph * 3) / 4) % 2 === 0;
+  return (
+    <svg width={s} height={s} viewBox="0 0 100 100" style={{ transform: `rotate(${wob}deg) scale(${pul})`, filter: `drop-shadow(0 0 ${on ? 26 : 10}px rgba(255,40,40,${on ? 0.95 : 0.5}))` }}>
+      <path d="M50 6 L96 88 L4 88 Z" fill={on ? "#ff2d2d" : "#c81414"} stroke="white" strokeWidth={6} strokeLinejoin="round" />
+      <rect x={45} y={32} width={10} height={32} rx={5} fill="white" />
+      <circle cx={50} cy={75} r={6} fill="white" />
+    </svg>
+  );
+};
+const TitleCard = () => {
+  const f = useCurrentFrame();
+  if (f >= TITLE) return null;
+  const out = interpolate(f, [TITLE - 5, TITLE], [0, 1], { ...clamp, easing: Easing.in(Easing.cubic) });
+  const sh = Math.sin(f * 2.7) * 4, sv = Math.cos(f * 2.1) * 3;
+  const pulse = 1 + Math.sin(f / 2.5) * 0.025;
+  const L = { fontFamily: BEBAS, color: "white", lineHeight: 0.95, letterSpacing: 2, textShadow: "0 4px 10px rgba(0,0,0,0.9), 0 0 30px rgba(0,0,0,0.6)" } as const;
+  return (
+    <AbsoluteFill style={{ opacity: 1 - out }}>
+      <div style={{ position: "absolute", top: 930, left: 0, right: 0, display: "flex", flexDirection: "column", alignItems: "center", transform: `translate(${sh}px, ${sv}px) scale(${pulse * (1 + out * 0.4)})` }}>
+        <div style={{ ...L, fontSize: 122 }}>{N("BU IDISHDA OVQAT")}</div>
+        <div style={{ ...L, fontSize: 122 }}>{N("YESANGIZ…")}</div>
+        <div style={{ marginTop: 18, background: "#e01b1b", borderRadius: 18, padding: "14px 30px 4px", boxShadow: "0 14px 40px rgba(150,0,0,0.6), inset 0 0 0 4px rgba(255,255,255,0.85)", transform: `rotate(-2deg) scale(${1 + Math.abs(Math.sin(f / 3)) * 0.05})` }}>
+          <div style={{ ...L, fontSize: 96, textAlign: "center", textShadow: "0 3px 10px rgba(0,0,0,0.4)" }}>{N("O'LIMGA OLIB KELISHI")}</div>
+          <div style={{ ...L, fontSize: 96, textAlign: "center", textShadow: "0 3px 10px rgba(0,0,0,0.4)" }}>{N("MUMKIN!")}</div>
+        </div>
+      </div>
+      {[0, 1].map((side) => (
+        <div key={side} style={{ position: "absolute", top: 940, [side ? "right" : "left"]: 6, display: "flex", flexDirection: "column", gap: 150 }}>
+          <Warn s={128} f={f} ph={side * 1.7} />
+          <Warn s={128} f={f} ph={side * 1.7 + 2.4} />
+        </div>
+      ))}
+    </AbsoluteFill>
+  );
+};
+
+// ── hook: alarm — red pulsing edges, heartbeat jolts, "o'lib ketishni" in red ─
+const HOOK_END = 2.74;
+const BEATS = [0, 0.88, 1.82]; // jolts on each caption chunk
+const jolt = (f: number) => {
+  let j = 0;
+  for (const b of BEATS) {
+    const d = f - at(b);
+    if (d >= 0 && d < 14) j = Math.max(j, Math.exp(-d / 4));
+  }
+  return j;
+};
+const HookFX = () => {
+  const f = useCurrentFrame();
+  const B = at(HOOK_END);
+  if (f >= B + 6) return null;
+  const fade = interpolate(f, [B - 4, B + 6], [1, 0], clamp);
+  const beat = 0.55 + 0.45 * Math.abs(Math.sin((f / 30) * Math.PI * 1.6));
+  const j = jolt(f);
+  const k = spring({ frame: f - TITLE, fps: FPS, config: { damping: 9, stiffness: 200 } });
+  const blink = Math.floor(f / 6) % 2 === 0 ? 1 : 0.55;
+  return (
+    <AbsoluteFill style={{ opacity: fade }}>
+      <AbsoluteFill style={{ background: `radial-gradient(ellipse at 50% 42%, rgba(0,0,0,0) 42%, rgba(150,0,0,${0.32 * beat + 0.25 * j}) 78%, rgba(90,0,0,${0.55 * beat + 0.2 * j}) 100%)` }} />
+      <div style={{ position: "absolute", top: CAP_TOP + 215, left: 0, right: 0, display: "flex", justifyContent: "center" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 14, background: "#d61f1f", color: "white", fontFamily: BEBAS, fontSize: 56, letterSpacing: 4, padding: "10px 30px 4px", borderRadius: 14, boxShadow: "0 10px 30px rgba(120,0,0,0.5)", transform: `scale(${k * (1 + j * 0.08)}) rotate(-2deg)`, opacity: Math.min(1, k * 1.4) * blink }}>
+          <span style={{ fontSize: 50 }}>⚠</span> {N("XAVFLI IDISHLAR")}
+        </div>
+      </div>
+    </AbsoluteFill>
+  );
+};
+const HookCaption = () => {
+  const f = useCurrentFrame();
+  if (f >= at(HOOK_END) || f < TITLE) return null;
+  const c = CHUNKS.slice(0, 3).reverse().find((x) => f >= x.from);
+  if (!c) return null;
+  const idx = CHUNKS.indexOf(c);
+  const p = spring({ frame: f - c.from, fps: FPS, config: { damping: 10, stiffness: 300 } });
+  const j = jolt(f);
+  const red = idx === 1;
+  const sx = Math.sin(f * 2.3) * 9 * j, sy = Math.cos(f * 1.7) * 6 * j;
+  return (
+    <div style={{ position: "absolute", top: CAP_TOP - 6, left: 40, right: 40, display: "flex", justifyContent: "center" }}>
+      <div style={{ fontFamily: INTER, fontWeight: 900, fontSize: red ? 80 : 72, lineHeight: 1.1, color: red ? "#ff3b30" : "white", textAlign: "center", letterSpacing: -1.5, transform: `translate(${sx}px, ${sy}px) scale(${1.35 - 0.35 * p})`, opacity: Math.min(1, p * 2), textShadow: red ? "0 3px 8px rgba(0,0,0,0.85), 0 0 34px rgba(255,40,40,0.55)" : "0 3px 8px rgba(0,0,0,0.8), 0 0 28px rgba(0,0,0,0.5)" }}>
+        {c.text}
       </div>
     </div>
   );
@@ -329,17 +460,19 @@ const CheatSheet = () => {
 // ── camera: slow push-in per clip, alternating; card-on punch ─────────────────
 const Clip: React.FC<{ i: number; len: number; a: number }> = ({ i, len, a }) => {
   const f = useCurrentFrame();
-  const z = interpolate(f, [0, len], i % 2 ? [1.07, 1.02] : [1.0, 1.05], clamp);
+  const g = f + Math.round((CLIPS[i]?.out ?? 0));
+  const j = i === 0 ? jolt(g) : 0;
+  const hookZ = i === 0 ? interpolate(g, [0, at(HOOK_END)], [1.14, 1.06], { ...clamp, easing: EASE }) : 0;
+  const z = (i === 0 && g < at(HOOK_END) ? hookZ : interpolate(f, [0, len], i % 2 ? [1.07, 1.02] : [1.0, 1.05], clamp)) + j * 0.05;
+  const sx = Math.sin(g * 2.1) * 12 * j, sy = Math.cos(g * 1.6) * 9 * j;
   return (
-    <AbsoluteFill style={{ transform: `scale(${z})`, transformOrigin: "640px 560px" }}>
+    <AbsoluteFill style={{ transform: `translate(${sx}px, ${sy}px) scale(${z})`, transformOrigin: "640px 560px" }}>
       <Video src={F("plate.mp4")} muted trimBefore={Math.round(a * FPS)} />
     </AbsoluteFill>
   );
 };
 
 export const Idish46: React.FC = () => {
-  const f = useCurrentFrame();
-  const flash = interpolate(f, [0, 8], [0.85, 0], clamp);
   return (
     <AbsoluteFill style={{ background: "black" }}>
       {CLIPS.map((c, i) => (
@@ -350,9 +483,12 @@ export const Idish46: React.FC = () => {
       {CARDS.map((c, i) => (
         <CardView key={i} c={c} />
       ))}
-      <CheatSheet />
+      <HookFX />
+      <Share />
+      <Subscribe />
+      <HookCaption />
+      <TitleCard />
       <Captions />
-      {flash > 0 ? <AbsoluteFill style={{ background: "white", opacity: flash }} /> : null}
     </AbsoluteFill>
   );
 };
