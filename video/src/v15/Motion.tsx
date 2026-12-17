@@ -50,7 +50,7 @@ export const Hook: React.FC<{ dur: number }> = ({ dur }) => {
   const s = sp(f, -2, 14);
   const plot = interpolate(f, [2, 22], [0, 1], { ...cl, easing: Easing.inOut(Easing.cubic) });
   const pin = sp(f, 16, 9);
-  const q = rel(0.92, M.hook);
+  const q = rel(0.9, M.hook);
   const qs = sp(f, q, 12);
   const house = interpolate(f, [q + 6, q + 40], [0, 1], { ...cl, easing: Easing.inOut(Easing.cubic) });
   return (
@@ -120,8 +120,8 @@ export const Oila: React.FC<{ dur: number }> = ({ dur }) => {
     { at: 16, kid: true },
     { at: 21, kid: true },
   ];
-  const fut = rel(11.0, M.oila);
-  const need = rel(11.66, M.oila);
+  const fut = rel(10.8, M.oila);
+  const need = rel(11.52, M.oila);
   const count = people.filter((x) => f >= x.at).length + (f >= fut + 4 ? 1 : 0);
   return (
     <div style={{ position: "absolute", top: LOW, left: 0, right: 0, display: "flex", justifyContent: "center", opacity: p }}>
@@ -157,11 +157,11 @@ export const Tizim: React.FC<{ dur: number }> = ({ dur }) => {
   const p = io(f, dur);
   const s = sp(f, 0, 14);
   const items = [
-    { t: "Elektr", at: rel(18.46, M.tizim), icon: <path d="M13 2 4 14h7l-1 8 9-12h-7z" /> },
-    { t: "Kanalizatsiya", at: rel(19.24, M.tizim), icon: <><path d="M4 6h8a4 4 0 0 1 4 4v10" /><path d="M2 4v4M20 20h-8" /><circle cx="16" cy="20" r="0.5" /></> },
-    { t: "Isitish", at: rel(20.08, M.tizim), icon: <><path d="M12 3c2 3 5 5 5 9a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-8z" /></> },
+    { t: "Elektr", at: rel(18.44, M.tizim), icon: <path d="M13 2 4 14h7l-1 8 9-12h-7z" /> },
+    { t: "Kanalizatsiya", at: rel(19.2, M.tizim), icon: <><path d="M4 6h8a4 4 0 0 1 4 4v10" /><path d="M2 4v4M20 20h-8" /><circle cx="16" cy="20" r="0.5" /></> },
+    { t: "Isitish", at: rel(20.16, M.tizim), icon: <><path d="M12 3c2 3 5 5 5 9a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-8z" /></> },
   ];
-  const stamp = rel(21.68, M.tizim);
+  const stamp = rel(21.74, M.tizim);
   const st = sp(f, stamp, 9, 240);
   return (
     <div style={{ position: "absolute", top: LOW, left: 0, right: 0, display: "flex", flexDirection: "column", alignItems: "center", opacity: p }}>
@@ -198,7 +198,7 @@ export const Hujjat: React.FC<{ dur: number }> = ({ dur }) => {
   const p = io(f, dur);
   const s = sp(f, 0, 14);
   const lines = interpolate(f, [6, 36], [0, 1], { ...cl, easing: Easing.inOut(Easing.cubic) });
-  const stamp = rel(26.9, M.hujjat);
+  const stamp = rel(27.2, M.hujjat);
   const st = sp(f, stamp, 9, 260);
   const shake = f >= stamp && f < stamp + 6 ? Math.sin((f - stamp) * 3) * (6 - (f - stamp)) : 0;
   return (
@@ -235,7 +235,7 @@ export const Obuna: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
   const p = io(f, dur, 6, 10);
   const s = sp(f, 0, 14);
-  const click = rel(29.86, M.obuna);
+  const click = rel(30.36, M.obuna);
   const press = interpolate(f, [click - 3, click, click + 6], [1, 0.92, 1], cl);
   const done = f >= click;
   const hand = k(f, click - 14, click - 2);

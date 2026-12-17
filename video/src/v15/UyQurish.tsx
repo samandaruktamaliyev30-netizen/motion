@@ -11,15 +11,21 @@ const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 type R = { from: number; to: number };
 const d = (r: R) => r.to - r.from;
 
-/** Punch-ins: a different zoom on every sentence and on every hidden jump cut; a quick ease into each new zoom. */
+/** Gentle zoom per sentence: the camera glides from one zoom to the next over 14 frames (no snaps, no cuts). */
+const GLIDE = 14;
 const Camera: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const f = useCurrentFrame();
+  const zoomIn = (i: number) => {
+    const [a, b, s0, s1] = SHOTS[i];
+    return interpolate(f, [a, b], [s0, s1], { ...clamp, easing: Easing.inOut(Easing.sin) });
+  };
   const i = Math.max(0, SHOTS.findIndex(([a, b]) => f >= a && f < b));
-  const [a, b, s0, s1] = SHOTS[i] ?? SHOTS[SHOTS.length - 1];
-  const prev = i > 0 ? SHOTS[i - 1][3] : s0;
-  const snap = interpolate(f, [a, a + 4], [prev + (s0 - prev) * 0.75, s0], { ...clamp, easing: Easing.out(Easing.cubic) });
-  const drift = interpolate(f, [a, b], [0, s1 - s0], { ...clamp, easing: Easing.inOut(Easing.sin) });
-  return <AbsoluteFill style={{ transform: `scale(${snap + drift})`, transformOrigin: `${FACE.cx}px ${FACE.cy}px` }}>{children}</AbsoluteFill>;
+  let s = zoomIn(i);
+  if (i > 0) {
+    const t = interpolate(f, [SHOTS[i][0], SHOTS[i][0] + GLIDE], [0, 1], { ...clamp, easing: Easing.inOut(Easing.cubic) });
+    s = SHOTS[i - 1][3] + (s - SHOTS[i - 1][3]) * t;
+  }
+  return <AbsoluteFill style={{ transform: `scale(${s})`, transformOrigin: `${FACE.cx}px ${FACE.cy}px` }}>{children}</AbsoluteFill>;
 };
 
 const S: React.FC<{ name: string; r: R; children: React.ReactNode }> = ({ name, r, children }) => (
@@ -33,7 +39,7 @@ const HIDE: [number, number][] = Object.values(M).map((r) => [r.from, r.to] as [
 export const UyQurish: React.FC = () => (
   <AbsoluteFill style={{ backgroundColor: "black" }}>
     <Camera>
-      <Video name="Kadr (26.mp4: pauzalar kesilgan, 1.08×, yorug‘lik+kontrast)" src={F("raw.mp4")} muted style={{ width: "100%", height: "100%" }} />
+      <Video name="Kadr (26.mp4: uzluksiz, 1.1×, yorug‘lik+kontrast)" src={F("raw.mp4")} muted style={{ width: "100%", height: "100%" }} />
     </Camera>
     <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 40%, transparent 55%, rgba(0,0,0,0.3) 100%)" }} />
     <AbsoluteFill style={{ background: "linear-gradient(180deg, transparent 48%, rgba(0,0,0,0.28) 68%, rgba(0,0,0,0.1) 100%)" }} />
