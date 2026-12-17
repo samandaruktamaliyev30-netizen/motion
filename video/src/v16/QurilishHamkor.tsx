@@ -28,7 +28,7 @@ const Camera: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   return <AbsoluteFill style={{ transform: `scale(${s})`, transformOrigin: `${FACE.cx}px ${FACE.cy}px` }}>{children}</AbsoluteFill>;
 };
 
-/** Full-screen scene: soft zoom-dissolve in/out. When the next scene follows directly, it runs XF longer and the next one dissolves over it. */
+/** Motion block below the chin (speaker always visible): soft dissolve in/out; back-to-back blocks overlap by XF and cross-dissolve. */
 const XF = 8;
 const Full: React.FC<{ name: string; r: R; fadeIn?: boolean; fadeOut?: boolean; extend?: boolean; children: React.ReactNode }> = ({ name, r, fadeIn = true, fadeOut = true, extend = false, children }) => {
   const len = d(r) + (extend ? XF : 0);
@@ -42,8 +42,8 @@ const FullFade: React.FC<{ len: number; fadeIn: boolean; fadeOut: boolean; child
   const f = useCurrentFrame();
   const i = fadeIn ? interpolate(f, [0, XF], [0, 1], { ...clamp, easing: Easing.inOut(Easing.sin) }) : 1;
   const o = fadeOut ? interpolate(f, [len - XF, len], [1, 0], { ...clamp, easing: Easing.inOut(Easing.sin) }) : 1;
-  const s = 1 + (1 - i) * 0.06 + (1 - o) * 0.04;
-  return <AbsoluteFill style={{ opacity: Math.min(i, o), transform: `scale(${s})` }}>{children}</AbsoluteFill>;
+  const s = 1 - (1 - i) * 0.05 - (1 - o) * 0.04;
+  return <AbsoluteFill style={{ opacity: Math.min(i, o), transform: `scale(${s})`, transformOrigin: "50% 68%" }}>{children}</AbsoluteFill>;
 };
 
 const S: React.FC<{ name: string; r: R; children: React.ReactNode }> = ({ name, r, children }) => (
@@ -68,8 +68,8 @@ export const QurilishHamkor: React.FC = () => (
     <S name="CTA: biz bilan bog‘laning" r={M.cta}><Cta dur={d(M.cta)} /></S>
 
     <Full name="Hook: qurilish kompaniyangiz bormi?" r={FULL.hook} fadeIn={false}><Hook /></Full>
-    <Full name="Arxitektura / Fasad / Interyer" r={FULL.tri} fadeOut={false} extend><Tri /></Full>
-    <Full name="Sifatli loyiha = muhim bosqich" r={FULL.loyiha} fadeOut={false} extend><Loyiha /></Full>
+    <Full name="Arxitektura / Fasad / Interyer" r={FULL.tri} extend><Tri /></Full>
+    <Full name="Sifatli loyiha = muhim bosqich" r={FULL.loyiha} extend><Loyiha /></Full>
     <Full name="A.D.C Studio + hamkorlik (jamoa)" r={FULL.adc}><Adc /></Full>
     <Full name="Siz qurasiz / biz loyihalaymiz" r={FULL.split}><Split /></Full>
 

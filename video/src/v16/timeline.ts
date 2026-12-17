@@ -8,7 +8,7 @@ export const r = (a: number, b: number) => ({ from: at(a), to: at(b) });
 export const FACE = { cx: 540, cy: 660 };
 export const LOW = 985;
 
-// Full-screen motion scenes (speaker hidden).
+// Motion blocks below the chin (speaker stays visible the whole time).
 export const FULL = {
   hook: r(0, 1.34),
   tri: r(3.18, 8.3),
@@ -24,11 +24,10 @@ export const M = {
 
 export const SHOTS: [number, number, number, number][] = (
   [
-    [0, 3.18, 1.1, 1.15],
-    [3.18, 15.52, 1.05, 1.05],
-    [15.52, 18.8, 1.03, 1.07],
-    [18.8, 24.22, 1.1, 1.1],
-    [24.22, 29.2, 1.1, 1.16],
+    [0, 8.3, 1.04, 1.1],
+    [8.3, 15.52, 1.06, 1.12],
+    [15.52, 24.22, 1.05, 1.1],
+    [24.22, 29.2, 1.07, 1.14],
   ] as [number, number, number, number][]
 ).map(([a, b, s0, s1]) => [at(a), at(b), s0, s1]);
 

@@ -84,38 +84,45 @@ const Chain: React.FC<{ items: [string, number][]; xf?: number; zoom?: [number, 
     </>
   );
 };
-const Shade: React.FC<{ from?: number; to?: number }> = ({ from = 0.15, to = 0.75 }) => (
-  <AbsoluteFill style={{ background: `linear-gradient(180deg, rgba(10,10,12,${from}) 0%, rgba(10,10,12,0.05) 35%, rgba(10,10,12,${to}) 100%)` }} />
-);
-const Grain: React.FC = () => <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 45%, transparent 50%, rgba(0,0,0,0.45) 100%)" }} />;
 
-/* ───────── 0. Hook (full): crane site + "Qurilish kompaniyangiz bormi?" ───────── */
+/** framed video window (gold hairline + corner brackets) */
+const Win: React.FC<{ w: number; h: number; p?: number; children: React.ReactNode; style?: React.CSSProperties }> = ({ w, h, p = 1, children, style }) => (
+  <div style={{ position: "relative", width: w, height: h, borderRadius: 24, overflow: "hidden", border: `1.5px solid rgba(226,190,122,0.55)`, boxShadow: "0 26px 60px rgba(0,0,0,0.55)", backgroundColor: GRAPH, ...style }}>
+    {children}
+    <Corners p={p} inset={12} size={26} />
+  </div>
+);
+const Low: React.FC<{ children: React.ReactNode; top?: number }> = ({ children, top = LOW - 10 }) => (
+  <div style={{ position: "absolute", top, left: 0, right: 0, display: "flex", flexDirection: "column", alignItems: "center" }}>{children}</div>
+);
+
+/* ───────── 0. Hook: crane-site window + "Qurilish kompaniyangiz bormi?" (below the chin) ───────── */
 export const Hook: React.FC = () => {
   const f = useCurrentFrame();
-  const a = sp(f, 0, 13);
-  const b = sp(f, 5, 13);
-  const q = sp(f, 12, 9, 200);
+  const w = sp(f, 0, 15);
+  const a = sp(f, 3, 13);
+  const b = sp(f, 8, 13);
+  const q = sp(f, 14, 9, 200);
   return (
-    <AbsoluteFill style={{ backgroundColor: GRAPH }}>
-      <Clip src="c_site.mp4" dur={60} zoom={[1.15, 1.05]} />
-      <Shade from={0.2} to={0.85} />
-      <Grain />
-      <div style={{ position: "absolute", left: 0, right: 0, top: 1020, display: "flex", flexDirection: "column", alignItems: "center", gap: 6 }}>
-        <Rule p={k(f, 0, 12)} w={620} />
-        <div style={{ overflow: "hidden", marginTop: 14 }}>
-          <Head s={170} style={{ display: "block", transform: `translateY(${(1 - a) * 180}px)` }}>{N("QURILISH")}</Head>
-        </div>
-        <div style={{ overflow: "hidden" }}>
-          <Head s={132} gold style={{ display: "block", transform: `translateY(${(1 - b) * 160}px)` }}>{N("KOMPANIYANGIZ")}</Head>
-        </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 18, marginTop: 4 }}>
-          <Head s={132} style={{ display: "block", opacity: Math.min(1, b * 1.4), transform: `translateY(${(1 - b) * 40}px)` }}>{N("BORMI")}</Head>
-          <div style={{ width: 104, height: 104, borderRadius: 52, background: `linear-gradient(160deg, ${GOLD}, ${GOLD2})`, display: "flex", alignItems: "center", justifyContent: "center", transform: `scale(${q}) rotate(${(1 - q) * -90}deg)` }}>
-            <Head s={96} style={{ color: GRAPH, lineHeight: 1, marginTop: 8 }}>?</Head>
+    <Low>
+      <Win w={940} h={520} p={k(f, 2, 14)} style={{ transform: `translateY(${(1 - w) * 80}px) scale(${0.92 + 0.08 * w})` }}>
+        <Clip src="c_site.mp4" dur={60} zoom={[1.15, 1.05]} />
+        <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(10,10,12,0.1) 20%, rgba(10,10,12,0.85) 100%)" }} />
+        <div style={{ position: "absolute", left: 0, right: 0, bottom: 34, display: "flex", flexDirection: "column", alignItems: "center" }}>
+          <div style={{ overflow: "hidden" }}>
+            <Head s={118} style={{ display: "block", transform: `translateY(${(1 - a) * 130}px)` }}>{N("QURILISH")}</Head>
+          </div>
+          <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+            <div style={{ overflow: "hidden" }}>
+              <Head s={92} gold style={{ display: "block", transform: `translateY(${(1 - b) * 110}px)` }}>{N("KOMPANIYANGIZ BORMI")}</Head>
+            </div>
+            <div style={{ width: 76, height: 76, borderRadius: 38, background: `linear-gradient(160deg, ${GOLD}, ${GOLD2})`, display: "flex", alignItems: "center", justifyContent: "center", transform: `scale(${q}) rotate(${(1 - q) * -90}deg)` }}>
+              <Head s={70} style={{ color: GRAPH, lineHeight: 1, marginTop: 6 }}>?</Head>
+            </div>
           </div>
         </div>
-      </div>
-    </AbsoluteFill>
+      </Win>
+    </Low>
   );
 };
 
@@ -141,91 +148,91 @@ export const Taklif: React.FC<{ dur: number }> = ({ dur }) => {
   );
 };
 
-/* ───────── 2. Three disciplines (full): Arxitektura / Fasad / Interyer tiles ───────── */
+/* ───────── 2. Three disciplines: Arxitektura / Fasad / Interyer cards (below the chin) ───────── */
 export const Tri: React.FC = () => {
   const f = useCurrentFrame();
   const R = FULL.tri;
   const hits = [rel(3.95, R), rel(5.1, R), rel(6.08, R)];
+  const vid = (src: string, rate = 1, trim = 0) => <Video src={F(src)} muted playbackRate={rate} trimBefore={trim} style={{ width: "100%", height: "100%", objectFit: "cover" }} />;
   const items: { t: string; n: string; el: React.ReactNode }[] = [
-    { t: "ARXITEKTURA", n: "01", el: <Video src={F("c_timelapse.mp4")} muted playbackRate={1.4} style={{ width: "100%", height: "100%", objectFit: "cover" }} /> },
-    { t: "FASAD", n: "02", el: <Video src={F("c_crane.mp4")} muted style={{ width: "100%", height: "100%", objectFit: "cover" }} /> },
+    { t: "ARXITEKTURA", n: "01", el: vid("c_crane.mp4", 0.85) },
+    { t: "FASAD", n: "02", el: vid("c_timelapse.mp4", 1, 105) },
     { t: "INTERYER", n: "03", el: <Img src={F("r_kitchen.jpg")} style={{ width: "100%", height: "100%", objectFit: "cover" }} /> },
   ];
   const head = sp(f, 0, 14);
-  const focus = rel(7.0, R);
   return (
-    <AbsoluteFill style={{ background: `radial-gradient(ellipse at 50% 30%, #24252B 0%, ${GRAPH} 70%)` }}>
-      <AbsoluteFill style={{ backgroundImage: "linear-gradient(rgba(226,190,122,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(226,190,122,0.05) 1px, transparent 1px)", backgroundSize: "60px 60px", backgroundPosition: `0 ${f * 0.6}px` }} />
-      <div style={{ position: "absolute", top: 150, left: 0, right: 0, display: "flex", flexDirection: "column", alignItems: "center", opacity: head, transform: `translateY(${(1 - head) * -40}px)` }}>
-        <T s={30} w={600} c={GOLD} style={{ letterSpacing: 8 }}>{N("QURILISH JARAYONIDA")}</T>
-        <Head s={92} style={{ marginTop: 8 }}>{N("ALOHIDA E’TIBOR")}</Head>
-        <Rule p={k(f, 6, 22)} w={520} style={{ marginTop: 10 }} />
+    <Low>
+      <div style={{ ...glass, padding: "12px 40px", display: "flex", alignItems: "center", gap: 18, opacity: head, transform: `translateY(${(1 - head) * 40}px)` }}>
+        <T s={26} w={600} c={GOLD} style={{ letterSpacing: 6 }}>{N("LOYIHALARGA")}</T>
+        <Head s={60}>{N("ALOHIDA E’TIBOR")}</Head>
       </div>
-      <div style={{ position: "absolute", top: 400, left: 60, right: 60, display: "flex", flexDirection: "column", gap: 30 }}>
+      <div style={{ marginTop: 22, display: "flex", gap: 22 }}>
         {items.map((it, i) => {
           const s = sp(f, hits[i], 15);
-          const wipe = k(f, hits[i], hits[i] + 14);
-          const lit = f >= focus ? 1 : 0.92;
           return (
-            <div key={i} style={{ position: "relative", height: 420, borderRadius: 24, overflow: "hidden", border: `1.5px solid rgba(226,190,122,${0.25 + 0.4 * s})`, boxShadow: "0 24px 60px rgba(0,0,0,0.5)", opacity: Math.min(1, s * 1.6), transform: `translateX(${(1 - s) * (i % 2 ? 140 : -140)}px)`, clipPath: `inset(0 ${(1 - wipe) * 100}% 0 0 round 24px)` }}>
-              <AbsoluteFill style={{ transform: `scale(${1.12 - 0.08 * k(f, hits[i], hits[i] + 90)})`, filter: `brightness(${lit})` }}>
-                <Sequence from={hits[i] - 6} layout="none">{it.el}</Sequence>
-              </AbsoluteFill>
-              <AbsoluteFill style={{ background: "linear-gradient(90deg, rgba(12,12,14,0.85) 0%, rgba(12,12,14,0.35) 45%, transparent 70%)" }} />
-              <div style={{ position: "absolute", left: 40, bottom: 34, display: "flex", flexDirection: "column" }}>
-                <Head s={44} gold>{it.n}</Head>
-                <Head s={104} style={{ marginTop: 4 }}>{N(it.t)}</Head>
-              </div>
+            <div key={i} style={{ opacity: Math.min(1, s * 1.6), transform: `translateY(${(1 - s) * 120}px) scale(${0.85 + 0.15 * s})` }}>
+              <Win w={298} h={540} p={s}>
+                <AbsoluteFill style={{ transform: `scale(${1.12 - 0.08 * k(f, hits[i], hits[i] + 90)})` }}>
+                  <Sequence from={hits[i] - 6} layout="none">{it.el}</Sequence>
+                </AbsoluteFill>
+                <AbsoluteFill style={{ background: "linear-gradient(180deg, transparent 45%, rgba(12,12,14,0.9) 100%)" }} />
+                <div style={{ position: "absolute", left: 0, right: 0, bottom: 26, display: "flex", flexDirection: "column", alignItems: "center" }}>
+                  <Head s={36} gold>{it.n}</Head>
+                  <Head s={i === 0 ? 54 : 62} style={{ marginTop: 2 }}>{N(it.t)}</Head>
+                </div>
+              </Win>
             </div>
           );
         })}
       </div>
-    </AbsoluteFill>
+    </Low>
   );
 };
 
-/* ───────── 3. Quality project = key stage (full): work B-roll + stage tracker ───────── */
+/* ───────── 3. Quality project = key stage: work B-roll window + stage tracker (below the chin) ───────── */
 export const Loyiha: React.FC = () => {
   const f = useCurrentFrame();
   const R = FULL.loyiha;
   const steps = ["LOYIHA", "POYDEVOR", "KARKAS", "FASAD"];
-  const bar = sp(f, 4, 15);
+  const w = sp(f, 0, 15);
+  const bar = sp(f, 6, 15);
   const hl = sp(f, rel(9.2, R), 11, 200);
-  const title = sp(f, rel(8.6, R), 14);
+  const title = sp(f, rel(8.55, R), 14);
   return (
-    <AbsoluteFill style={{ backgroundColor: GRAPH }}>
-      <Chain items={[["c_weld.mp4", 38], ["c_bucket.mp4", 40], ["c_worker.mp4", 50]]} />
-      <Shade from={0.1} to={0.9} />
-      <Grain />
-      <div style={{ position: "absolute", left: 0, right: 0, top: 1000, display: "flex", flexDirection: "column", alignItems: "center" }}>
-        <div style={{ overflow: "hidden" }}>
-          <Head s={120} style={{ display: "block", transform: `translateY(${(1 - title) * 140}px)` }}>{N("SIFATLI LOYIHA")}</Head>
-        </div>
-        <T s={36} w={500} c="rgba(255,255,255,0.85)" style={{ marginTop: 8, opacity: title }}>{N("qurilishning eng muhim bosqichi")}</T>
-        <div style={{ ...glass, marginTop: 44, padding: "30px 34px", width: 940, opacity: bar, transform: `translateY(${(1 - bar) * 80}px)` }}>
-          <div style={{ position: "relative", display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-            <div style={{ position: "absolute", left: 60, right: 60, top: 27, height: 3, background: "rgba(255,255,255,0.15)" }}>
-              <div style={{ width: `${k(f, 10, 60) * 100}%`, height: "100%", background: `linear-gradient(90deg, ${GOLD}, rgba(226,190,122,0.2))` }} />
-            </div>
-            {steps.map((s, i) => {
-              const on = i === 0;
-              const d = sp(f, 8 + i * 6, 12, 200);
-              const sc = on ? 1 + 0.25 * hl : 1;
-              return (
-                <div key={i} style={{ position: "relative", width: 200, display: "flex", flexDirection: "column", alignItems: "center", gap: 14, transform: `scale(${d})` }}>
-                  <div style={{ width: 56, height: 56, borderRadius: 28, background: on ? `linear-gradient(160deg, #FFE7B0, ${GOLD2})` : "#2A2B30", border: on ? "none" : "2px solid rgba(255,255,255,0.25)", display: "flex", alignItems: "center", justifyContent: "center", transform: `scale(${sc})`, boxShadow: on ? `0 0 ${30 * hl}px rgba(226,190,122,0.8)` : undefined }}>
-                    <Head s={34} style={{ color: on ? GRAPH : "rgba(255,255,255,0.6)", lineHeight: 1, marginTop: 4 }}>{i + 1}</Head>
-                  </div>
-                  <Head s={44} gold={on} style={on ? {} : { color: "rgba(255,255,255,0.55)" }}>{N(s)}</Head>
-                </div>
-              );
-            })}
+    <Low>
+      <Win w={940} h={420} style={{ opacity: Math.min(1, w * 1.5), transform: `scale(${0.92 + 0.08 * w})` }}>
+        <Chain items={[["c_weld.mp4", 44], ["c_insp.mp4", 36], ["c_steel.mp4", 48]]} />
+        <AbsoluteFill style={{ background: "linear-gradient(180deg, transparent 40%, rgba(12,12,14,0.85) 100%)" }} />
+        <div style={{ position: "absolute", left: 0, right: 0, bottom: 26, display: "flex", flexDirection: "column", alignItems: "center" }}>
+          <div style={{ overflow: "hidden" }}>
+            <Head s={96} style={{ display: "block", transform: `translateY(${(1 - title) * 110}px)` }}>{N("SIFATLI LOYIHA")}</Head>
           </div>
+          <T s={30} w={500} c="rgba(255,255,255,0.88)" style={{ opacity: title }}>{N("qurilishning eng muhim bosqichi")}</T>
+        </div>
+      </Win>
+      <div style={{ ...glass, marginTop: 20, padding: "24px 34px", width: 940, boxSizing: "border-box", opacity: bar, transform: `translateY(${(1 - bar) * 60}px)` }}>
+        <div style={{ position: "relative", display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+          <div style={{ position: "absolute", left: 100, right: 100, top: 25, height: 3, background: "rgba(255,255,255,0.15)" }}>
+            <div style={{ width: `${k(f, 12, 60) * 100}%`, height: "100%", background: `linear-gradient(90deg, ${GOLD}, rgba(226,190,122,0.2))` }} />
+          </div>
+          {steps.map((s, i) => {
+            const on = i === 0;
+            const d = sp(f, 10 + i * 6, 12, 200);
+            return (
+              <div key={i} style={{ position: "relative", width: 200, display: "flex", flexDirection: "column", alignItems: "center", gap: 10, transform: `scale(${d})` }}>
+                <div style={{ width: 52, height: 52, borderRadius: 26, background: on ? `linear-gradient(160deg, #FFE7B0, ${GOLD2})` : "#2A2B30", border: on ? "none" : "2px solid rgba(255,255,255,0.25)", display: "flex", alignItems: "center", justifyContent: "center", transform: `scale(${on ? 1 + 0.25 * hl : 1})`, boxShadow: on ? `0 0 ${30 * hl}px rgba(226,190,122,0.8)` : undefined }}>
+                  <Head s={32} style={{ color: on ? GRAPH : "rgba(255,255,255,0.6)", lineHeight: 1, marginTop: 4 }}>{i + 1}</Head>
+                </div>
+                <Head s={42} gold={on} style={on ? {} : { color: "rgba(255,255,255,0.55)" }}>{N(s)}</Head>
+              </div>
+            );
+          })}
         </div>
       </div>
-    </AbsoluteFill>
+    </Low>
   );
 };
+
 
 /* ───────── 4. A.D.C Studio ready for partnership (full): team B-roll + gold glass ───────── */
 const AdcGlass: React.FC<{ f: number; sub: string }> = ({ f, sub }) => {
@@ -258,69 +265,72 @@ const AdcGlass: React.FC<{ f: number; sub: string }> = ({ f, sub }) => {
 export const Adc: React.FC = () => {
   const f = useCurrentFrame();
   const R = FULL.adc;
+  const w = sp(f, 0, 15);
   const h = sp(f, rel(14.2, R), 13);
   return (
-    <AbsoluteFill style={{ backgroundColor: GRAPH }}>
-      <Chain items={[["t0173.mp4", 52], ["t0168.mp4", 60]]} zoom={[1.03, 1.1]} />
-      <Shade from={0.15} to={0.85} />
-      <Grain />
-      <div style={{ position: "absolute", left: 0, right: 0, top: 960, display: "flex", flexDirection: "column", alignItems: "center" }}>
-        <AdcGlass f={f} sub="STUDIO" />
-        <div style={{ ...glass, marginTop: 40, padding: "22px 40px", display: "flex", alignItems: "center", gap: 26, opacity: h, transform: `translateY(${(1 - h) * 60}px)` }}>
-          <Head s={58}>{N("QURILISH KOMPANIYALARI")}</Head>
-          <div style={{ width: 2, height: 54, background: GOLD }} />
-          <Head s={58} gold>{N("HAMKORLIK")}</Head>
-        </div>
+    <Low>
+      <Win w={940} h={540} style={{ opacity: Math.min(1, w * 1.5), transform: `scale(${0.92 + 0.08 * w})` }}>
+        <Chain items={[["t0173.mp4", 52], ["t0168.mp4", 60]]} zoom={[1.03, 1.1]} />
+        <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 50%, rgba(10,10,12,0.25), rgba(10,10,12,0.65))" }} />
+        <AbsoluteFill style={{ display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <div style={{ transform: "scale(0.72)" }}><AdcGlass f={f - 4} sub="STUDIO" /></div>
+        </AbsoluteFill>
+      </Win>
+      <div style={{ ...glass, marginTop: 20, padding: "18px 38px", display: "flex", alignItems: "center", gap: 24, opacity: h, transform: `translateY(${(1 - h) * 50}px)` }}>
+        <Head s={54}>{N("QURILISH KOMPANIYALARI")}</Head>
+        <div style={{ width: 2, height: 48, background: GOLD }} />
+        <Head s={54} gold>{N("HAMKORLIK")}</Head>
       </div>
-    </AbsoluteFill>
+    </Low>
   );
 };
 
-/* ───────── 5. You build — we design (full split) ───────── */
+/* ───────── 5. You build — we design: two windows side by side (below the chin) ───────── */
 export const Split: React.FC = () => {
   const f = useCurrentFrame();
   const R = FULL.split;
   const biz = rel(21.15, R);
   const jam = rel(22.42, R);
-  const top = sp(f, 2, 14);
-  const bot = sp(f, biz, 14);
-  const dim = interpolate(f, [biz - 4, biz + 10], [0.25, 1], cl);
-  const topDim = interpolate(f, [biz - 4, biz + 10], [1, 0.6], cl);
+  const a = sp(f, 0, 15);
+  const b = sp(f, biz - 4, 15);
+  const dimR = interpolate(f, [biz - 4, biz + 10], [0.3, 1], cl);
+  const dimL = interpolate(f, [biz - 4, biz + 10], [1, 0.7], cl);
   const jb = sp(f, jam, 11, 200);
-  const H = 960;
-  const Label: React.FC<{ who: string; what: string; p: number; gold?: boolean }> = ({ who, what, p, gold }) => (
-    <div style={{ ...glass, padding: "18px 34px", display: "flex", alignItems: "baseline", gap: 18, opacity: p, transform: `translateY(${(1 - p) * 40}px)` }}>
-      <T s={30} w={700} c={GOLD} style={{ letterSpacing: 6 }}>{N(who)}</T>
-      <Head s={78} gold={gold}>{N(what)}</Head>
+  const plus = sp(f, biz, 10, 220);
+  const Label: React.FC<{ who: string; what: string; gold?: boolean }> = ({ who, what, gold }) => (
+    <div style={{ position: "absolute", top: 18, left: 0, right: 0, display: "flex", justifyContent: "center" }}>
+      <div style={{ ...glass, borderRadius: 18, padding: "8px 22px", display: "flex", alignItems: "baseline", gap: 12 }}>
+        <T s={24} w={700} c={GOLD} style={{ letterSpacing: 4 }}>{N(who)}</T>
+        <Head s={52} gold={gold}>{N(what)}</Head>
+      </div>
     </div>
   );
   return (
-    <AbsoluteFill style={{ backgroundColor: GRAPH }}>
-      <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: H, overflow: "hidden", filter: `brightness(${topDim})` }}>
-        <Chain items={[["c_aerial.mp4", 78], ["c_eng.mp4", 55], ["c_worker.mp4", 40]]} />
-        <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(10,10,12,0.4), transparent 40%)" }} />
-        <div style={{ position: "absolute", top: 120, left: 0, right: 0, display: "flex", justifyContent: "center" }}>
-          <Label who="SIZ" what="QURILISH" p={top} />
+    <Low>
+      <div style={{ position: "relative", display: "flex", gap: 26 }}>
+        <div style={{ opacity: Math.min(1, a * 1.5), transform: `translateX(${(1 - a) * -80}px)`, filter: `brightness(${dimL})` }}>
+          <Win w={457} h={560}>
+            <Chain items={[["c_aerial.mp4", 78], ["c_eng.mp4", 55], ["c_worker.mp4", 40]]} />
+            <Label who="SIZ" what="QURILISH" />
+          </Win>
+        </div>
+        <div style={{ opacity: Math.min(1, a * 1.5), transform: `translateX(${(1 - a) * 80}px)`, filter: `brightness(${dimR}) saturate(${dimR})` }}>
+          <Win w={457} h={560} p={b}>
+            <Chain items={[["t0169.mp4", 60], ["t0171.mp4", 52], ["t0174.mp4", 52]]} zoom={[1.03, 1.1]} />
+            <Label who="BIZ" what="LOYIHALASH" gold />
+          </Win>
+        </div>
+        <div style={{ position: "absolute", top: 280 - 40, left: 470 - 40, width: 80, height: 80, borderRadius: 40, background: GRAPH, border: `3px solid ${GOLD}`, display: "flex", alignItems: "center", justifyContent: "center", transform: `scale(${plus}) rotate(${(1 - plus) * 180}deg)` }}>
+          <Head s={62} gold style={{ lineHeight: 1, marginTop: 6 }}>+</Head>
         </div>
       </div>
-      <div style={{ position: "absolute", top: H, left: 0, right: 0, height: 1920 - H, overflow: "hidden", filter: `brightness(${dim}) saturate(${dim})` }}>
-        <Chain items={[["t0169.mp4", 60], ["t0171.mp4", 52], ["t0174.mp4", 52]]} zoom={[1.03, 1.1]} />
-        <AbsoluteFill style={{ background: "linear-gradient(0deg, rgba(10,10,12,0.55), transparent 45%)" }} />
-        <div style={{ position: "absolute", bottom: 130, left: 0, right: 0, display: "flex", flexDirection: "column", alignItems: "center", gap: 18 }}>
-          <Label who="BIZ" what="LOYIHALASH" p={bot} gold />
-          <div style={{ padding: "12px 28px", borderRadius: 40, background: `linear-gradient(160deg, ${GOLD}, ${GOLD2})`, transform: `scale(${jb})`, opacity: Math.min(1, jb * 1.5) }}>
-            <T s={32} w={800} c={GRAPH} style={{ letterSpacing: 4 }}>{N("A.D.C JAMOASI")}</T>
-          </div>
-        </div>
+      <div style={{ marginTop: 20, padding: "12px 30px", borderRadius: 40, background: `linear-gradient(160deg, ${GOLD}, ${GOLD2})`, transform: `scale(${jb})`, opacity: Math.min(1, jb * 1.5) }}>
+        <T s={32} w={800} c={GRAPH} style={{ letterSpacing: 4 }}>{N("LOYIHALASHNI A.D.C JAMOASIGA ISHONING")}</T>
       </div>
-      {/* gold seam with a handshake "+" */}
-      <div style={{ position: "absolute", top: H - 1, left: 0, right: 0, height: 3, background: `linear-gradient(90deg, transparent, ${GOLD}, transparent)`, transform: `scaleX(${k(f, 0, 16)})` }} />
-      <div style={{ position: "absolute", top: H - 46, left: 540 - 46, width: 92, height: 92, borderRadius: 46, background: GRAPH, border: `3px solid ${GOLD}`, display: "flex", alignItems: "center", justifyContent: "center", transform: `scale(${sp(f, biz, 10, 220)}) rotate(${(1 - sp(f, biz, 10, 220)) * 180}deg)` }}>
-        <Head s={70} gold style={{ lineHeight: 1, marginTop: 6 }}>+</Head>
-      </div>
-    </AbsoluteFill>
+    </Low>
   );
 };
+
 
 /* ───────── 6. CTA: "Biz bilan bog‘laning" button with a click (below the chin) ───────── */
 export const Cta: React.FC<{ dur: number }> = ({ dur }) => {
