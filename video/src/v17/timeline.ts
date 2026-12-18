@@ -37,10 +37,10 @@ export const TITLE = { from: 0, to: at(3.0) }; // 3 s hook: "TIZIMSIZ BOSHQARILG
 
 // Voice-over part (15.2–30.4 s): B-roll from "montaj uchun kadr", speaker hidden.
 export const BROLL: { src: string; r: { from: number; to: number }; trim: number; pos?: string }[] = [
-  { src: "v17/b10.mp4", r: r(15.92, 19.5), trim: 0 }, // xodim bitta vazifani bajarishi kerak
+  { src: "v17/n3.mp4", r: r(15.92, 19.5), trim: 0 }, // xodim bitta vazifani bajarishi kerak
   { src: "v17/b6.mp4", r: r(19.7, 23.76), trim: 0 }, // beshta odam besh xil ish talab qiladi
-  { src: "v17/b3.mp4", r: r(23.96, 27.04), trim: 8.5 }, // kimning gapiga kirishni bilmaydi
-  { src: "v17/b18.mp4", r: r(27.3, 30.42), trim: 0 }, // ishlar chalkashib ketadi
+  { src: "v17/n2.mp4", r: r(23.96, 27.04), trim: 0 }, // kimning gapiga kirishni bilmaydi
+  { src: "v17/n1.mp4", r: r(27.3, 30.42), trim: 0.6 }, // ishlar chalkashib ketadi
   { src: "v17/b2.mp4", r: r(54.88, 57.0), trim: 0 }, // biznes tartibli ishlay boshlaydi
 ];
 
