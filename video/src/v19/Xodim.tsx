@@ -22,21 +22,7 @@ const SH = "0 2px 6px rgba(0,0,0,0.55), 0 0 18px rgba(0,0,0,0.35)";
 const sp = (f: number, fps: number, d = 0, cfg = { damping: 15, stiffness: 200 }) => (f < d ? 0 : spring({ frame: f - d, fps, config: cfg }));
 const ui = (size: number, weight = 600, color = NAVY): React.CSSProperties => ({ fontFamily: INTER, fontSize: size, fontWeight: weight, color, lineHeight: 1.18 });
 
-/* ---------- camera: no wide/close jumps — a slow continuous push-in / pull-out that alternates per take ---------- */
-const zoomAt = (f: number) => {
-  const idx = SHOTS.findIndex(([a, b]) => f >= a && f < b);
-  const i = idx < 0 ? SHOTS.length - 1 : idx;
-  const [a, b] = SHOTS[i];
-  const z0 = i % 2 === 0 ? 1.0 : 1.07;
-  const z1 = i % 2 === 0 ? 1.07 : 1.0;
-  return z0 + (z1 - z0) * interpolate(f, [a, b], [0, 1], { ...clamp, easing: Easing.inOut(Easing.sin) });
-};
-const softCut = (f: number) => {
-  const idx = SHOTS.findIndex(([a, b]) => f >= a && f < b);
-  if (idx <= 0) return 0;
-  return interpolate(f - SHOTS[idx][0], [0, 5], [4, 0], clamp);
-};
-
+/* ---------- camera: one fixed framing, hard cuts, no zoom and no blur (face always sharp) ---------- */
 const SpeakerClips: React.FC<{ src: string }> = ({ src }) => (
   <>
     {CLIPS.map((c, i) => (
@@ -108,8 +94,7 @@ const Camera: React.FC = () => {
   const box = { x: lerp(0, THUMB.x), y: lerp(0, THUMB.y), w: lerp(1080, THUMB.w), h: lerp(1920, THUMB.h) };
   const sc = box.w / 1080;
   const ty = lerp(0, THUMB.h / 2 - FACE.cy * (THUMB.w / 1080) - 40);
-  const z = zoomAt(f);
-  const tail = f >= DURATION;
+    const tail = f >= DURATION;
   return (
     <AbsoluteFill>
       {st && (
@@ -120,7 +105,7 @@ const Camera: React.FC = () => {
       )}
       <div style={{ position: "absolute", left: box.x, top: box.y, width: box.w, height: box.h, overflow: "hidden", borderRadius: 28 * amt, border: amt > 0.02 ? `${10 * amt}px solid white` : "none", boxShadow: amt > 0.02 ? "0 22px 50px rgba(30,42,74,0.25)" : "none" }}>
         <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 1920, transformOrigin: "0 0", transform: `translateY(${ty}px) scale(${sc})` }}>
-          <AbsoluteFill style={{ transform: `scale(${z})`, transformOrigin: `540px ${FACE.cy}px`, filter: `contrast(1.04) saturate(1.02) blur(${st ? 0 : softCut(f)}px)` }}>
+          <AbsoluteFill style={{ filter: "contrast(1.04) saturate(1.02)" }}>
             {tail ? <Img src={staticFile("v19/still_end.jpg")} style={{ width: 1080, height: 1920 }} /> : <SpeakerClips src={RAW} />}
           </AbsoluteFill>
         </div>
@@ -194,11 +179,6 @@ const Hook: React.FC<{ dur: number }> = ({ dur }) => {
   const { fps } = useVideoConfig();
   const out = interpolate(f, [dur - 7, dur], [1, 0], clamp);
   const q = sp(f, fps, 0);
-  const a1 = sp(f, fps, 10);
-  const a2 = sp(f, fps, 14);
-  const tap = 52;
-  const cur = interpolate(f, [24, tap], [0, 1], { ...clamp, easing: EASE });
-  const pressed = f >= tap;
   return (
     <AbsoluteFill style={{ opacity: out }}>
       <AbsoluteFill style={{ background: "linear-gradient(180deg, transparent 45%, rgba(0,0,0,0.4) 62%, rgba(0,0,0,0.5))" }} />
@@ -207,18 +187,7 @@ const Hook: React.FC<{ dur: number }> = ({ dur }) => {
           <div style={{ ...ui(28, 700, MUTED), letterSpacing: 3, textAlign: "center", marginBottom: 6 }}>{N("SAVOL")}</div>
           <div style={{ ...ui(74, 900, NAVY), textAlign: "center", letterSpacing: -2, lineHeight: 1.02 }}>{N("XODIMLARINGIZ")}<br />{N("ISHDAN KETYAPTIMI?")}</div>
         </Tag>
-        <div style={{ display: "flex", gap: 22 }}>
-          <Tag k={a1} style={{ padding: "16px 54px", background: pressed ? NAVY : "white", transform: `scale(${(0.85 + 0.15 * a1) * (f >= tap - 2 && f < tap + 4 ? 0.92 : 1)})` }}>
-            <span style={ui(44, 800, pressed ? "white" : NAVY)}>{N("Ha")}</span>
-          </Tag>
-          <Tag k={a2} style={{ padding: "16px 54px" }}>
-            <span style={ui(44, 800, NAVY)}>{N("Yo‘q")}</span>
-          </Tag>
-        </div>
       </div>
-      <svg width={80} height={80} viewBox="0 0 24 24" style={{ position: "absolute", left: 640 - 220 * cur, top: 1560 - 140 * cur, opacity: f < 20 ? 0 : 1 }}>
-        <path d="M9 3v11.5l-2.4-2.2a1.6 1.6 0 0 0-2.3 2.2l4.6 5.2c.9 1 2.2 1.6 3.6 1.6H16a4 4 0 0 0 4-4v-5a1.5 1.5 0 0 0-3 0v-1a1.5 1.5 0 0 0-3 0v-1a1.5 1.5 0 0 0-3 0V3a1.5 1.5 0 0 0-3 0z" fill="white" stroke={NAVY} strokeWidth={1.2} />
-      </svg>
     </AbsoluteFill>
   );
 };
@@ -347,7 +316,6 @@ export const Xodim: React.FC = () => (
     {SLATE.tips.map((x, i) => <Sfx key={`sp${i}`} name={i ? "rm-whoosh" : "pop"} f={x + (i ? -6 : 12)} v={0.25} />)}
     <Sfx name="rm-whip" f={SLATE.r.to - 12} v={0.22} />
     <Sfx name="pop" f={HOOK.from} v={0.25} />
-    <Sfx name="rm-mouse-click" f={HOOK.from + 52} v={0.45} />
     {[13.88, 15.64, 19.66, 23.47].map((s, i) => <Sfx key={`b${i}`} name="tick" f={at(s)} v={0.2} />)}
     <Sfx name="pop" f={A.good.from} v={0.22} />
     <Sfx name="pop" f={A.keep.from} v={0.22} />
