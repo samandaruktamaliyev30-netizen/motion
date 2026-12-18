@@ -31,9 +31,8 @@ export const FACE = { cx: 540, cy: 640 };
 
 export const SHOTS: [number, number, number][] = CLIPS.map((c, i) => [c.out, c.out + c.srcEnd - c.srcStart, i % 2 === 0 ? 1.0 : 1.18]);
 
-// White timeline slates (reference): speaker shrinks into a card for each of the 3 tips.
-export const SLATES = [
-  { r: r(37.5, 41.3), idx: 0 },
-  { r: r(42.5, 46.57), idx: 1 },
-  { r: r(47.84, 53.08), idx: 2 },
-];
+// One white timeline slate for all 3 tips: the speaker shrinks once into the top card and stays still,
+// the numbered cards below slide sideways 1 → 2 → 3 on each tip, then the speaker grows back once.
+export const SLATE = { r: r(37.5, 53.08), tips: [at(37.5), at(42.5), at(47.84)] };
+export const TAIL = 30; // hold after the last word so the CTA finishes
+export const TOTAL = DURATION + TAIL;

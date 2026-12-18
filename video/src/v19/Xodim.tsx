@@ -3,13 +3,12 @@ import { AbsoluteFill, Easing, Img, interpolate, Sequence, spring, staticFile, u
 import { Audio, Video } from "@remotion/media";
 import { INTER } from "../shared/StyleCaptions";
 import { toNewAlphabet as N } from "../kiut2/alphabet";
-import { at, CLIPS, DURATION, FACE, r, SHOTS, SLATES } from "./timeline";
+import { at, CLIPS, DURATION, FACE, r, SHOTS, SLATE, TOTAL } from "./timeline";
 
 /* Reference format (standing-expert reel): tiny white word captions on the chest, white rounded tags and
    bullet lists beside the speaker, and white "timeline" slates where the live speaker shrinks into a card
    on a navy line with numbered tips, the camera pans along it, then the card grows back to full screen. */
 const RAW = staticFile("v19/raw.mp4");
-const RAW_CLOSE = staticFile("v19/raw_close.mp4");
 const VOICE = staticFile("v19/voice.wav");
 const NAVY = "#1E2A4A";
 const BG = "#F3F4F7";
@@ -23,13 +22,19 @@ const SH = "0 2px 6px rgba(0,0,0,0.55), 0 0 18px rgba(0,0,0,0.35)";
 const sp = (f: number, fps: number, d = 0, cfg = { damping: 15, stiffness: 200 }) => (f < d ? 0 : spring({ frame: f - d, fps, config: cfg }));
 const ui = (size: number, weight = 600, color = NAVY): React.CSSProperties => ({ fontFamily: INTER, fontSize: size, fontWeight: weight, color, lineHeight: 1.18 });
 
-/* ---------- cut transitions (cycled) ---------- */
-const trans = (t: number, type: number) => {
-  const k = interpolate(t, [0, 8], [1, 0], { ...clamp, easing: Easing.out(Easing.cubic) });
-  const s = 1 + 0.1 * k;
-  const ty = type % 3;
-  const tr = ty === 0 ? `scale(${s})` : ty === 1 ? `translateX(${(type % 2 ? 1 : -1) * 50 * k}px) scale(${s})` : `translateY(${-40 * k}px) scale(${s})`;
-  return { tr, blur: k * 8 };
+/* ---------- camera: no wide/close jumps — a slow continuous push-in / pull-out that alternates per take ---------- */
+const zoomAt = (f: number) => {
+  const idx = SHOTS.findIndex(([a, b]) => f >= a && f < b);
+  const i = idx < 0 ? SHOTS.length - 1 : idx;
+  const [a, b] = SHOTS[i];
+  const z0 = i % 2 === 0 ? 1.0 : 1.07;
+  const z1 = i % 2 === 0 ? 1.07 : 1.0;
+  return z0 + (z1 - z0) * interpolate(f, [a, b], [0, 1], { ...clamp, easing: Easing.inOut(Easing.sin) });
+};
+const softCut = (f: number) => {
+  const idx = SHOTS.findIndex(([a, b]) => f >= a && f < b);
+  if (idx <= 0) return 0;
+  return interpolate(f - SHOTS[idx][0], [0, 5], [4, 0], clamp);
 };
 
 const SpeakerClips: React.FC<{ src: string }> = ({ src }) => (
@@ -42,86 +47,81 @@ const SpeakerClips: React.FC<{ src: string }> = ({ src }) => (
   </>
 );
 
-/* ---------- white timeline slate geometry ---------- */
-const GAP = 760; // distance between tips on the line
-const THUMB = { w: 640, h: 500, x: 220, y: 470 };
-const LINE_Y = 1080;
+/* ---------- white timeline slate ---------- */
+const GAP = 760; // distance between tip cards on the line
+const THUMB = { w: 640, h: 500, x: 220, y: 380 };
+const LINE_Y = 1040;
 const TIPS = [
-  { title: "Vazifa va javobgarlikni aniq belgilang", btn: "Aniq vazifa", still: "v19/still14.jpg" },
-  { title: "Mehnat va natijaga yarasha maosh + bonus", btn: "Adolatli maosh", still: "v19/still39.jpg" },
-  { title: "Fikrini eshiting, hurmat bilan munosabat", btn: "Hurmat", still: "v19/still46.jpg" },
+  { title: "Vazifa va javobgarlikni aniq belgilang", btn: "Aniq vazifa" },
+  { title: "Mehnat va natijaga yarasha maosh + bonus", btn: "Adolatli maosh" },
+  { title: "Fikrini eshiting, hurmat bilan munosabat", btn: "Hurmat" },
 ];
 
 const slateState = (f: number) => {
-  for (const s of SLATES) {
-    if (f >= s.r.from && f < s.r.to) {
-      const t = f - s.r.from;
-      const d = s.r.to - s.r.from;
-      const amt = Math.min(interpolate(t, [0, 13], [0, 1], { ...clamp, easing: IO }), interpolate(t, [d - 13, d], [1, 0], { ...clamp, easing: IO }));
-      // pan from the previous tip to this one while the card is small
-      const pan = s.idx === 0 ? s.idx : interpolate(t, [6, 20], [s.idx - 1, s.idx], { ...clamp, easing: IO });
-      const panBlur = s.idx === 0 ? 0 : interpolate(t, [6, 13, 20], [0, 10, 0], clamp);
-      return { s, t, d, amt, pan, panBlur };
-    }
-  }
-  return null;
+  const { r: rr, tips } = SLATE;
+  if (f < rr.from || f >= rr.to) return null;
+  const t = f - rr.from;
+  const d = rr.to - rr.from;
+  const amt = Math.min(interpolate(t, [0, 14], [0, 1], { ...clamp, easing: IO }), interpolate(t, [d - 14, d], [1, 0], { ...clamp, easing: IO }));
+  const pan = interpolate(f, [tips[1] - 8, tips[1] + 14], [0, 1], { ...clamp, easing: IO }) + interpolate(f, [tips[2] - 8, tips[2] + 14], [0, 1], { ...clamp, easing: IO });
+  return { t, d, amt, pan };
 };
 
-const Tip: React.FC<{ i: number; t: number; live: boolean }> = ({ i, t, live }) => {
-  const tip = TIPS[i];
-  const k = live ? interpolate(t, [12, 24], [0, 1], { ...clamp, easing: EASE }) : 1;
+/* The numbered cards under the still speaker card: they slide like a carousel (active one big, neighbours tilt away). */
+const Track: React.FC<{ pan: number; t: number; amt: number }> = ({ pan, t, amt }) => {
+  const enter = interpolate(t, [10, 26], [0, 1], { ...clamp, easing: EASE });
+  const active = Math.round(pan);
   return (
-    <div style={{ position: "absolute", left: i * GAP, top: 0, width: 1080, height: 1920 }}>
-      {!live && (
-        <div style={{ position: "absolute", left: THUMB.x, top: THUMB.y, width: THUMB.w, height: THUMB.h, borderRadius: 28, overflow: "hidden", border: "10px solid white", boxShadow: "0 18px 40px rgba(30,42,74,0.18)" }}>
-          <Img src={staticFile(tip.still)} style={{ width: "100%", height: "160%", objectFit: "cover", objectPosition: "50% 20%", filter: "saturate(0.9)" }} />
-        </div>
-      )}
-      <div style={{ position: "absolute", left: THUMB.x + 6, top: THUMB.y + THUMB.h + 22, ...ui(30, 600, MUTED) }}>{N(`– ${i + 1}-qadam`)}</div>
-      <div style={{ position: "absolute", left: THUMB.x - 24, top: LINE_Y - 32, width: 64, height: 64, borderRadius: 32, background: NAVY, border: "6px solid white", boxShadow: "0 6px 14px rgba(30,42,74,0.25)", display: "flex", alignItems: "center", justifyContent: "center", transform: `scale(${live ? interpolate(t, [10, 18], [0.4, 1], { ...clamp, easing: EASE }) : 1})` }}>
-        <span style={ui(32, 800, "white")}>{i + 1}</span>
-      </div>
-      <div style={{ position: "absolute", left: THUMB.x, top: LINE_Y + 56, width: THUMB.w, padding: "26px 30px 22px", borderRadius: 22, background: NAVY, boxShadow: "0 20px 44px rgba(30,42,74,0.28)", opacity: k, transform: `translateY(${(1 - k) * 30}px)`, filter: `blur(${(1 - k) * 6}px)` }}>
-        <div style={{ ...ui(44, 700, "white"), marginBottom: 18 }}>{N(tip.title)}</div>
-        <div style={{ height: 10, width: "70%", borderRadius: 5, background: "rgba(255,255,255,0.16)", marginBottom: 10 }} />
-        <div style={{ height: 10, width: "45%", borderRadius: 5, background: "rgba(255,255,255,0.16)", marginBottom: 22 }} />
-        <div style={{ borderRadius: 14, background: "white", padding: "12px 0", textAlign: "center" }}>
-          <span style={ui(30, 700, NAVY)}>✓ {N(tip.btn)}</span>
-        </div>
-      </div>
-    </div>
+    <AbsoluteFill style={{ opacity: Math.min(enter, amt), perspective: 1400 }}>
+      <div style={{ position: "absolute", left: -2000, width: 6000, top: LINE_Y - 3, height: 6, background: NAVY, transform: `translateX(${-pan * GAP * 0.3}px)` }} />
+      {TIPS.map((tip, i) => {
+        const dx = i - pan;
+        const x = THUMB.x + dx * GAP;
+        const near = Math.max(0, 1 - Math.abs(dx));
+        return (
+          <div key={i} style={{ position: "absolute", left: x, top: LINE_Y - 34, width: THUMB.w, transform: `rotateY(${-dx * 10}deg) scale(${0.86 + 0.14 * near})`, transformOrigin: "50% 0%", opacity: 0.4 + 0.6 * near }}>
+            <div style={{ position: "absolute", left: -24, top: 0, width: 68, height: 68, borderRadius: 34, background: i <= active ? NAVY : "#C9CEDA", border: "6px solid white", boxShadow: "0 6px 14px rgba(30,42,74,0.25)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+              <span style={ui(32, 800, "white")}>{i + 1}</span>
+            </div>
+            <div style={{ position: "absolute", left: 0, top: 92, width: THUMB.w, padding: "26px 30px 22px", borderRadius: 22, background: NAVY, boxShadow: "0 20px 44px rgba(30,42,74,0.28)" }}>
+              <div style={{ ...ui(46, 700, "white"), marginBottom: 18 }}>{N(tip.title)}</div>
+              <div style={{ height: 10, width: "70%", borderRadius: 5, background: "rgba(255,255,255,0.16)", marginBottom: 10 }} />
+              <div style={{ height: 10, width: "45%", borderRadius: 5, background: "rgba(255,255,255,0.16)", marginBottom: 22 }} />
+              <div style={{ borderRadius: 14, background: "white", padding: "12px 0", textAlign: "center" }}>
+                <span style={ui(30, 700, NAVY)}>✓ {N(tip.btn)}</span>
+              </div>
+            </div>
+          </div>
+        );
+      })}
+      <div style={{ position: "absolute", left: THUMB.x + 6, top: THUMB.y + THUMB.h + 24, ...ui(32, 600, MUTED) }}>{N(`– ${active + 1}-qadam`)}</div>
+    </AbsoluteFill>
   );
 };
 
-/* Camera = full-screen speaker, or the live card inside the white timeline slate. */
+/* Camera = full-screen speaker, or (inside the slate) the still card at the top. */
 const Camera: React.FC = () => {
   const f = useCurrentFrame();
   const st = slateState(f);
   const amt = st?.amt ?? 0;
-  const idx = SHOTS.findIndex(([a, b]) => f >= a && f < b);
-  const i = idx < 0 ? SHOTS.length - 1 : idx;
-  const [a, , s] = SHOTS[i];
-  const cut = a > 0 && !st ? trans(f - a, i) : { tr: "none", blur: 0 };
   const lerp = (x: number, y: number) => x + (y - x) * amt;
   const box = { x: lerp(0, THUMB.x), y: lerp(0, THUMB.y), w: lerp(1080, THUMB.w), h: lerp(1920, THUMB.h) };
   const sc = box.w / 1080;
   const ty = lerp(0, THUMB.h / 2 - FACE.cy * (THUMB.w / 1080) - 40);
-  const panX = st ? -st.pan * GAP + st.s.idx * GAP : 0; // world offset relative to the active tip
+  const z = zoomAt(f);
+  const tail = f >= DURATION;
   return (
     <AbsoluteFill>
       {st && (
         <AbsoluteFill style={{ background: BG, opacity: Math.min(1, amt * 3) }}>
           <AbsoluteFill style={{ backgroundImage: "radial-gradient(rgba(30,42,74,0.07) 1.5px, transparent 1.5px)", backgroundSize: "36px 36px" }} />
-          <AbsoluteFill style={{ transform: `translateX(${panX - st.s.idx * GAP}px)`, filter: `blur(${st.panBlur}px)` }}>
-            <div style={{ position: "absolute", left: -2000, width: 6000, top: LINE_Y - 3, height: 6, background: NAVY }} />
-            {[0, 1, 2].filter((j) => j <= st.s.idx).map((j) => <Tip key={j} i={j} t={st.t} live={j === st.s.idx} />)}
-          </AbsoluteFill>
+          <Track pan={st.pan} t={st.t} amt={amt} />
         </AbsoluteFill>
       )}
-      <div style={{ position: "absolute", left: box.x, top: box.y, width: box.w, height: box.h, overflow: "hidden", borderRadius: 28 * amt, border: amt > 0.02 ? `${10 * amt}px solid white` : "none", boxShadow: amt > 0.02 ? "0 22px 50px rgba(30,42,74,0.25)" : "none", transform: st ? `translateX(${panX}px)` : "none", filter: st ? `blur(${st.panBlur}px)` : "none" }}>
+      <div style={{ position: "absolute", left: box.x, top: box.y, width: box.w, height: box.h, overflow: "hidden", borderRadius: 28 * amt, border: amt > 0.02 ? `${10 * amt}px solid white` : "none", boxShadow: amt > 0.02 ? "0 22px 50px rgba(30,42,74,0.25)" : "none" }}>
         <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 1920, transformOrigin: "0 0", transform: `translateY(${ty}px) scale(${sc})` }}>
-          <AbsoluteFill style={{ transform: cut.tr, transformOrigin: `540px ${FACE.cy}px`, filter: `contrast(1.04) saturate(1.02) blur(${cut.blur}px)` }}>
-            <SpeakerClips src={s > 1.05 ? RAW_CLOSE : RAW} />
+          <AbsoluteFill style={{ transform: `scale(${z})`, transformOrigin: `540px ${FACE.cy}px`, filter: `contrast(1.04) saturate(1.02) blur(${st ? 0 : softCut(f)}px)` }}>
+            {tail ? <Img src={staticFile("v19/still_end.jpg")} style={{ width: 1080, height: 1920 }} /> : <SpeakerClips src={RAW} />}
           </AbsoluteFill>
         </div>
       </div>
@@ -322,9 +322,9 @@ const A = {
   good: r(27.54, 30.66),
   keep: r(31.02, 37.12),
   pills: r(54.72, 61.77),
-  cta: r(61.77, 64.55),
+  cta: { from: at(61.77), to: TOTAL },
 };
-const CUTS = SHOTS.slice(1).map(([a]) => a).filter((a) => !SLATES.some((s) => a > s.r.from && a < s.r.to));
+const CUTS = SHOTS.slice(1).map(([a]) => a).filter((a) => !(a > SLATE.r.from - 5 && a < SLATE.r.to + 5));
 const WH = ["rm-whoosh", "whoosh", "rm-whip"];
 
 export const Xodim: React.FC = () => (
@@ -340,27 +340,28 @@ export const Xodim: React.FC = () => (
     <S name="Yaxshi xodim ham ketadi" r={A.good}><Label dur={d(A.good)} sub="NATIJA" text="Yaxshi xodim ham ketadi" color={RED} /></S>
     <S name="Saqlab qolish: 3 narsa" r={A.keep}><Label dur={d(A.keep)} sub="XODIMNI SAQLAB QOLISH" text="3 ta narsa  ①  ②  ③" /></S>
     <S name="Maosh emas / qadrlanish / rivojlanish" r={A.pills}><Pills dur={d(A.pills)} at={[rel(55.2, A.pills), rel(57.5, A.pills), rel(59.4, A.pills)]} /></S>
-    <S name="CTA obuna" r={A.cta}><Cta dur={d(A.cta)} tapAt={rel(63.6, A.cta)} /></S>
+    <S name="CTA obuna" r={A.cta}><Cta dur={d(A.cta)} tapAt={rel(63.2, A.cta)} /></S>
 
-    {CUTS.map((c, i) => <Sfx key={`cut${i}`} name={WH[i % 3]} f={c - 3} v={0.18} />)}
-    {SLATES.map((s, i) => <Sfx key={`si${i}`} name="rm-whoosh" f={s.r.from - 2} v={0.3} />)}
-    {SLATES.map((s, i) => <Sfx key={`sp${i}`} name="pop" f={s.r.from + 12} v={0.25} />)}
-    {SLATES.map((s, i) => <Sfx key={`so${i}`} name="rm-whip" f={s.r.to - 12} v={0.22} />)}
+    {CUTS.map((c, i) => <Sfx key={`cut${i}`} name={WH[i % 3]} f={c - 3} v={0.08} />)}
+    <Sfx name="rm-whoosh" f={SLATE.r.from - 2} v={0.3} />
+    {SLATE.tips.map((x, i) => <Sfx key={`sp${i}`} name={i ? "rm-whoosh" : "pop"} f={x + (i ? -6 : 12)} v={0.25} />)}
+    <Sfx name="rm-whip" f={SLATE.r.to - 12} v={0.22} />
     <Sfx name="pop" f={HOOK.from} v={0.25} />
     <Sfx name="rm-mouse-click" f={HOOK.from + 52} v={0.45} />
     {[13.88, 15.64, 19.66, 23.47].map((s, i) => <Sfx key={`b${i}`} name="tick" f={at(s)} v={0.2} />)}
     <Sfx name="pop" f={A.good.from} v={0.22} />
     <Sfx name="pop" f={A.keep.from} v={0.22} />
     {[55.2, 57.5, 59.4].map((s, i) => <Sfx key={`p${i}`} name={i ? "ding" : "buzz"} f={at(s) + 6} v={i ? 0.2 : 0.1} />)}
-    <Sfx name="rm-mouse-click" f={at(63.6)} v={0.45} />
+    <Sfx name="rm-mouse-click" f={at(63.2)} v={0.45} />
+    <Sfx name="ding" f={at(63.2) + 4} v={0.22} />
 
     {CLIPS.map((c, i) => (
       <Sequence key={i} name={`Ovoz ${i + 1} (asl)`} from={c.out} durationInFrames={c.srcEnd - c.srcStart}>
         <Audio src={VOICE} trimBefore={c.srcStart} volume={(fr) => Math.min(1, (fr + 1) / 3, (c.srcEnd - c.srcStart - fr) / 3)} />
       </Sequence>
     ))}
-    <Audio name="Music: YOM - Garden of Eden (past)" src={staticFile("v19/music.wav")} volume={(fr) => 0.45 * Math.min(1, (DURATION - fr) / 45)} />
+    <Audio name="Music: YOM - Garden of Eden (past)" src={staticFile("v19/music.wav")} volume={(fr) => 0.45 * Math.min(1, (TOTAL - fr) / 40)} />
   </AbsoluteFill>
 );
 
-export const XODIM_DURATION = DURATION;
+export const XODIM_DURATION = TOTAL;
