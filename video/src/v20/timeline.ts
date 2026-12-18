@@ -28,7 +28,7 @@ export const at = (sec: number): number => {
 };
 export const r = (a: number, b: number) => ({ from: at(a), to: at(b) });
 
-export const TAIL = 30; // hold after the last word so the CTA finishes
+export const TAIL = 0; // video ends right after the last word (no frozen frame)
 export const TOTAL = DURATION + TAIL;
 
 /* The 5 businesses: badge = "N-chisi, <name>" on the speaker, then hard cut to the B-roll while he explains. */

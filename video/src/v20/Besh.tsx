@@ -1,10 +1,10 @@
 import React from "react";
-import { AbsoluteFill, Easing, Img, interpolate, Sequence, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Easing, interpolate, Sequence, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { Audio, Video } from "@remotion/media";
 import { INTER, Phrase, StyleCaptions } from "../shared/StyleCaptions";
 import { BEBAS, MONT } from "../med/ui";
 import { toNewAlphabet as N } from "../kiut2/alphabet";
-import { at, CLIPS, DURATION, r, STEPS, TOTAL } from "./timeline";
+import { at, CLIPS, r, STEPS, TOTAL } from "./timeline";
 
 /* "Talabi yo'qolmaydigan 5 ta biznes" — forest-green + lime design.
    Camera: one fixed framing, hard cuts only (no zoom, no blur: the face always stays sharp).
@@ -14,7 +14,6 @@ const RAW = staticFile("v20/raw.mp4");
 const VOICE = staticFile("v20/voice.wav");
 const GREEN = "#0E3B2C";
 const LIME = "#C6F24E";
-const PAPER = "#FBFAF5";
 const INK = "#16211C";
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 const EASE = Easing.bezier(0.2, 0.8, 0.2, 1);
@@ -29,9 +28,6 @@ const SpeakerClips: React.FC = () => (
         <Video src={RAW} muted trimBefore={c.srcStart} objectFit="fill" style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 1920 }} />
       </Sequence>
     ))}
-    <Sequence name="Oxirgi kadr (CTA uchun)" from={DURATION} layout="none">
-      <Img src={staticFile("v20/still_end.jpg")} style={{ position: "absolute", width: 1080, height: 1920 }} />
-    </Sequence>
   </>
 );
 
@@ -63,40 +59,24 @@ const BrollTag: React.FC<{ i: number; first: boolean }> = ({ i, first }) => {
   );
 };
 
-/* ---------- 3 s title: a business receipt printing out under the chin ---------- */
-const Receipt: React.FC<{ dur: number }> = ({ dur }) => {
+/* ---------- 3 s title — reference hook-tag format ("COLA VA PEPSI / qanday qilib…"): violet-blue rounded plate,
+   white border, big condensed caps + a smaller second line, slight tilt, pops in under the chin ---------- */
+const PLATE = "#4A3FD6";
+const BigTitle: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const print = interpolate(f, [2, 26], [0, 1], { ...clamp, easing: EASE });
-  const out = interpolate(f, [dur - 8, dur], [1, 0], clamp);
-  const H = 640;
-  const stamp = sp(f, fps, 30, { damping: 11, stiffness: 220 });
-  const line = (k: number) => <div style={{ borderTop: "4px dashed rgba(22,33,28,0.35)", margin: `${k}px 0` }} />;
-  const zig = "polygon(0 0,100% 0,100% calc(100% - 18px)," + Array.from({ length: 25 }, (_, i) => `${100 - (i + 0.5) * 4}% ${i % 2 ? "calc(100% - 18px)" : "100%"}`).join(",") + ",0 calc(100% - 18px))";
+  const k = sp(f, fps, 0, { damping: 12, stiffness: 210 });
+  const k2 = sp(f, fps, 7, { damping: 14, stiffness: 200 });
+  const out = interpolate(f, [dur - 6, dur], [1, 0], clamp);
   return (
     <AbsoluteFill style={{ opacity: out }}>
-      {/* printer slot */}
-      <div style={{ position: "absolute", left: 150, width: 780, top: 950, height: 34, borderRadius: 17, background: "linear-gradient(180deg,#0A1F18,#1C4A3A)", boxShadow: "0 10px 24px rgba(0,0,0,0.45)" }} />
-      <div style={{ position: "absolute", left: 180, width: 720, top: 967, height: H * print, overflow: "hidden" }}>
-        <div style={{ position: "absolute", left: 0, bottom: 0, width: 720, height: H, background: PAPER, clipPath: zig, padding: "34px 46px", boxSizing: "border-box", fontFamily: MONT, color: INK, boxShadow: "0 30px 60px rgba(0,0,0,0.35)" }}>
-          <div style={{ textAlign: "center", fontWeight: 800, fontSize: 28, letterSpacing: 8 }}>★ {N("BIZNES CHEKI")} ★</div>
-          {line(18)}
-          <div style={{ textAlign: "center", fontWeight: 800, fontSize: 44, letterSpacing: 1 }}>{N("TALABI YO‘QOLMAYDIGAN")}</div>
-          <div style={{ textAlign: "center", fontFamily: BEBAS, fontSize: 132, lineHeight: 1, color: GREEN, marginTop: 8, whiteSpace: "nowrap" }}>
-            5 {N("TA BIZNES")}
+      <div style={{ position: "absolute", top: 1130, left: 0, right: 0, display: "flex", justifyContent: "center" }}>
+        <div style={{ position: "relative", transform: `rotate(-2deg) scale(${0.7 + 0.3 * k})`, opacity: Math.min(1, k * 2) }}>
+          <div style={{ background: PLATE, border: "6px solid white", borderRadius: 26, padding: "24px 44px 20px 40px", boxShadow: "0 18px 40px rgba(0,0,0,0.45)" }}>
+            <div style={{ fontFamily: BEBAS, fontSize: 136, lineHeight: 0.92, color: "white", whiteSpace: "nowrap", letterSpacing: 1, textAlign: "center" }}>5 TA ENG ZO‘R</div>
+            <div style={{ fontFamily: BEBAS, fontSize: 136, lineHeight: 0.92, color: "white", whiteSpace: "nowrap", letterSpacing: 1, textAlign: "center", opacity: Math.min(1, k2 * 1.5), transform: `translateY(${(1 - k2) * 16}px)` }}>BIZNES</div>
           </div>
-          {line(14)}
-          {["Oziq-ovqat", "Tozalash", "Go‘zallik", "Ta’mirlash", "Ko‘chmas mulk"].map((t, i) => (
-            <div key={i} style={{ display: "flex", justifyContent: "space-between", fontWeight: 700, fontSize: 25, lineHeight: 1.5, opacity: 0.75 }}>
-              <span>{`0${i + 1} ${N(t)}`}</span>
-              <span>✓</span>
-            </div>
-          ))}
         </div>
-      </div>
-      {/* lime stamp */}
-      <div style={{ position: "absolute", left: 690, top: 1500, transform: `rotate(-10deg) scale(${2 - stamp})`, opacity: Math.min(1, stamp * 1.5) * Math.min(1, print * 2), border: `6px solid ${GREEN}`, borderRadius: 14, padding: "6px 18px", background: LIME, fontFamily: BEBAS, fontSize: 56, color: GREEN, letterSpacing: 2 }}>
-        {N("DOIM TALAB")}
       </div>
     </AbsoluteFill>
   );
@@ -234,15 +214,15 @@ export const Besh: React.FC = () => (
     <Broll />
     <StyleCaptions phrases={PHRASES} top={CAP_TOP} hide={HIDE} />
 
-    <S name="Sarlavha: chek — 5 TA BIZNES" r={TITLE}><Receipt dur={d(TITLE)} /></S>
+    <S name="Sarlavha: 5 TA ENG ZO‘R BIZNES" r={TITLE}><BigTitle dur={d(TITLE)} /></S>
     {BADGES.map((b, i) => (
       <S key={i} name={`Qadam ${i + 1}: ${STEPS[i].name}`} r={b}><StepCard i={i} dur={d(b)} /></S>
     ))}
     <S name="Ijara + qiymat" r={PILLS}><Pills dur={d(PILLS)} t2={at(50.4) - PILLS.from} /></S>
     <S name="CTA obuna" r={CTA}><Cta dur={d(CTA)} tapAt={TAP} /></S>
 
-    <Sfx name="rm-shutter-modern" f={TITLE.from + 2} v={0.18} />
-    <Sfx name="pop" f={TITLE.from + 30} v={0.25} />
+    <Sfx name="rm-whoosh" f={TITLE.from} v={0.2} />
+    <Sfx name="pop" f={TITLE.from + 12} v={0.25} />
     {BADGES.map((b, i) => <Sfx key={`bd${i}`} name="pop" f={b.from} v={0.24} />)}
     {BROLL.map((b, i) => <Sfx key={`br${i}`} name={WH[i % 3]} f={b.from - 3} v={0.1} />)}
     {STEPS.map((s, i) => <Sfx key={`bk${i}`} name="whoosh" f={at(s.broll[s.broll.length - 1].to) - 3} v={0.07} />)}
