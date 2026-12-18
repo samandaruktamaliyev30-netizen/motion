@@ -18,6 +18,7 @@ import { Mijoz, MIJOZ_DURATION } from "./v13/Mijoz";
 import { Xato, XATO_DURATION } from "./v14/Xato";
 import { OtaOna, OTAONA_DURATION } from "./v15/OtaOna";
 import { Biznes as Sabab, BIZNES_DURATION as SABAB_DURATION } from "./v16/Biznes";
+import { Tizimsiz, TIZIMSIZ_DURATION } from "./v17/Tizimsiz";
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -46,6 +47,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="TadbirkorXatolik" component={Xato} durationInFrames={XATO_DURATION} fps={30} width={1080} height={1920} />
       <Composition id="OtaOnalarYangilik" component={OtaOna} durationInFrames={OTAONA_DURATION} fps={30} width={1080} height={1920} />
       <Composition id="BiznesTezRivojlanmaslik" component={Sabab} durationInFrames={SABAB_DURATION} fps={30} width={1080} height={1920} />
+      <Composition id="TizimsizBiznes" component={Tizimsiz} durationInFrames={TIZIMSIZ_DURATION} fps={30} width={1080} height={1920} />
       <Composition id="BiznesEgasimisiz" component={Egasi} durationInFrames={EGASI_DURATION} fps={30} width={1080} height={1920} />
       <Composition id="NegaTezRivojlanmaydi" component={Biz} durationInFrames={BIZ_DURATION} fps={30} width={1080} height={1920} />
       <Composition id="IkkiXilOdam" component={Ikki} durationInFrames={IKKI_DURATION} fps={30} width={1080} height={1920} />
