@@ -1,10 +1,11 @@
 import React from "react";
 import { AbsoluteFill, Easing, interpolate, Sequence, staticFile, useCurrentFrame } from "remotion";
 import { Audio, Video } from "@remotion/media";
-import { at, BROLL, CLIPS, DURATION, FACE, LOW, M, SHOTS, TITLE } from "./timeline";
+import { BROLL, CLIPS, DURATION, FACE, SHOTS } from "./timeline";
 import { PHRASES } from "./captions";
-import { MarkerCaptions } from "../shared/RefCaptions";
-import { Blank, Fear, Kpi, Leak, Payroll, Plan, Save, Split, Title, WinWin } from "./Motion";
+import { STEPS } from "./steps";
+import { Board, LeftCaptions } from "./Board";
+import { Leak } from "./Motion";
 
 const RAW = staticFile("v18/raw.mp4");
 const RAW_CLOSE = staticFile("v18/raw_close.mp4");
@@ -64,14 +65,12 @@ const S: React.FC<{ name: string; r: { from: number; to: number }; children: Rea
   <Sequence name={name} from={r.from} durationInFrames={r.to - r.from}>{children}</Sequence>
 );
 const d = (r: { from: number; to: number }) => r.to - r.from;
-const rel = (sec: number, r: { from: number }) => at(sec) - r.from;
 const Sfx: React.FC<{ name: string; f: number; v?: number }> = ({ name, f, v = 0.5 }) => (
   <Sequence name={`SFX ${name}`} from={Math.max(0, f)} durationInFrames={45}>
     <Audio src={staticFile(`sfx/${name}.wav`)} volume={v} />
   </Sequence>
 );
 
-const HIDE: [number, number][] = [[TITLE.from, TITLE.to], ...Object.values(M).map((r) => [r.from, r.to] as [number, number])];
 const CUTS = [...new Set([...SHOTS.slice(1).map(([a]) => a), ...BROLL.flatMap((b) => [b.r.from, b.r.to])])].sort((x, y) => x - y);
 const WH = ["rm-whoosh", "rm-whip", "whoosh"];
 
@@ -85,36 +84,16 @@ export const Ojiz: React.FC = () => (
       <Sequence key={`lk${i}`} name="Light leak" from={c} durationInFrames={12}><Leak flip={i % 2 === 1} /></Sequence>
     ))}
     <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 40%, transparent 55%, rgba(0,0,0,0.3) 100%)" }} />
-    <AbsoluteFill style={{ background: "linear-gradient(180deg, transparent 50%, rgba(0,0,0,0.28) 60%, rgba(0,0,0,0.28) 80%, transparent 92%)" }} />
+    <AbsoluteFill style={{ background: "linear-gradient(180deg, transparent 52%, rgba(0,0,0,0.22) 62%, rgba(0,0,0,0.1) 85%)" }} />
 
-    <MarkerCaptions phrases={PHRASES} top={LOW + 20} hide={HIDE} />
-
-    <S name="Sarlavha: TADBIRKORLARNING ENG OJIZ TARAFI (poster)" r={TITLE}><Title dur={d(TITLE)} /></S>
-    <S name="Yangi xodim: oylikni qanday beraman?" r={M.fear}><Fear dur={d(M.fear)} askAt={rel(5.14, M.fear)} /></S>
-    <S name="Vazifa / natija belgilanmagan" r={M.blank}><Blank dur={d(M.blank)} rows={[["Vazifa", rel(12.03, M.blank)], ["Kutilgan natija", rel(13.4, M.blank)]]} /></S>
-    <S name="Savdo menejeri: reja? bonus?" r={M.sales}><Blank dur={d(M.sales)} title="Savdo menejeri" rows={[["Savdo rejasi", rel(23.0, M.sales)], ["Natija", rel(24.37, M.sales)], ["Bonus", rel(26.75, M.sales)]]} /></S>
-    <S name="Har oy oylik, foyda ???" r={M.payroll}><Payroll dur={d(M.payroll)} unknownAt={rel(35.48, M.payroll)} /></S>
-    <S name="Aniq vazifa + KPI" r={M.kpi}><Kpi dur={d(M.kpi)} at={[rel(39.59, M.kpi), rel(40.98, M.kpi), rel(42.12, M.kpi)]} /></S>
-    <S name="Oylik: doimiy + bonus" r={M.split}><Split dur={d(M.split)} splitAt={rel(44.6, M.split)} /></S>
-    <S name="Savdo rejasi → bonus" r={M.plan}><Plan dur={d(M.plan)} /></S>
-    <S name="Xodim ↑ biznes ↑" r={M.win}><WinWin dur={d(M.win)} secondAt={30} /></S>
-    <S name="CTA: saqlab qo'ying" r={M.save}><Save dur={d(M.save)} tapAt={rel(64.0, M.save)} /></S>
+    <Board steps={STEPS} leftLabel="XODIM VA OYLIK" rightLabel="BIZNES TIZIMI" />
+    <LeftCaptions phrases={PHRASES} />
 
     {CUTS.map((c, i) => <Sfx key={`cut${i}`} name={WH[i % 3]} f={c - 3} v={0.2} />)}
-    <Sfx name="rm-shutter-modern" f={12} v={0.3} />
-    <Sfx name="rm-page-turn" f={28} v={0.25} />
-    <Sfx name="pop" f={at(5.14)} v={0.3} />
-    <Sfx name="tick" f={at(12.03)} v={0.25} />
-    <Sfx name="tick" f={at(13.4)} v={0.25} />
-    {[23.0, 24.37, 26.75].map((s, i) => <Sfx key={`s${i}`} name="tick" f={at(s)} v={0.25} />)}
-    {[0, 1, 2, 3, 4, 5].map((i) => <Sfx key={`p${i}`} name="pop" f={M.payroll.from + 4 + i * 5} v={0.14} />)}
-    <Sfx name="buzz" f={at(35.48)} v={0.12} />
-    {[39.59, 40.98, 42.12].map((s, i) => <Sfx key={`k${i}`} name="rm-ding" f={at(s) + 10} v={0.18} />)}
-    <Sfx name="rm-switch" f={at(44.6)} v={0.35} />
-    <Sfx name="riser" f={M.plan.from + 10} v={0.15} />
-    <Sfx name="ding" f={M.plan.to - 26} v={0.25} />
-    <Sfx name="rm-mouse-click" f={at(64.0)} v={0.45} />
-    <Sfx name="pop" f={at(64.0) + 6} v={0.25} />
+    {STEPS.slice(1).map((s, i) => <Sfx key={`st${i}`} name={s.big ? "rm-switch" : "tick"} f={s.from} v={s.big ? 0.32 : 0.14} />)}
+    <Sfx name="rm-page-turn" f={4} v={0.22} />
+    <Sfx name="pop" f={20} v={0.2} />
+    <Sfx name="rm-ding" f={STEPS[STEPS.length - 1].from + 20} v={0.2} />
 
     {CLIPS.map((c, i) => (
       <Sequence key={i} name={`Ovoz ${i + 1} (asl)`} from={c.out} durationInFrames={c.srcEnd - c.srcStart}>
