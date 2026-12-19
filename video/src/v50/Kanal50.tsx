@@ -14,9 +14,9 @@ const F = (p: string) => staticFile(`v39/${p}`);
 const FPS = 30;
 const N = toNewAlphabet;
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
-const EASE = Easing.bezier(0.22, 1, 0.36, 1);
-const NAVY = "#0d1530";
-const SLATE = "rgba(150,160,205,0.55)";
+export const EASE = Easing.bezier(0.22, 1, 0.36, 1);
+export const NAVY = "#0d1530";
+export const SLATE = "rgba(150,160,205,0.55)";
 const CAP_TOP = 1200; // chin ≤ ~1055
 
 // ── cuts (same as v44) ────────────────────────────────────────────────────────
@@ -96,7 +96,7 @@ const sceneWin = (t: number) => {
 };
 
 // ── stage ─────────────────────────────────────────────────────────────────────
-const Grid = () => (
+export const Grid = () => (
   <AbsoluteFill style={{ background: NAVY }}>
     <AbsoluteFill
       style={{
@@ -145,7 +145,7 @@ const Speaker: React.FC = () => {
 };
 
 // ── pieces ────────────────────────────────────────────────────────────────────
-const Tile: React.FC<{ n: number; s: number }> = ({ n, s }) => (
+export const Tile: React.FC<{ n: number; s: number }> = ({ n, s }) => (
   <div
     style={{
       position: "relative",
@@ -176,7 +176,7 @@ const Tile: React.FC<{ n: number; s: number }> = ({ n, s }) => (
 );
 
 /** tile that flies in with a 3D turn */
-const FlyTile: React.FC<{ n: number; s: number; t: number; x: number; y: number; from?: [number, number] }> = ({ n, s, t, x, y, from = [260, 40] }) => {
+export const FlyTile: React.FC<{ n: number; s: number; t: number; x: number; y: number; from?: [number, number] }> = ({ n, s, t, x, y, from = [260, 40] }) => {
   if (t < 0) return null;
   const k = spring({ frame: t, fps: FPS, config: { damping: 14, stiffness: 150 } });
   return (
@@ -189,7 +189,7 @@ const FlyTile: React.FC<{ n: number; s: number; t: number; x: number; y: number;
 };
 
 /** slate pill that wipes in from the left */
-const Pill: React.FC<{ t: number; children: React.ReactNode; size?: number; strong?: boolean; maxWidth?: number }> = ({ t, children, size = 40, strong, maxWidth }) => {
+export const Pill: React.FC<{ t: number; children: React.ReactNode; size?: number; strong?: boolean; maxWidth?: number }> = ({ t, children, size = 40, strong, maxWidth }) => {
   if (t < 0) return null;
   const k = interpolate(t, [0, 10], [0, 1], { ...clamp, easing: EASE });
   const txt = interpolate(t, [4, 14], [0, 1], { ...clamp, easing: EASE });
@@ -217,7 +217,7 @@ const Pill: React.FC<{ t: number; children: React.ReactNode; size?: number; stro
   );
 };
 
-const Title: React.FC<{ t: number; text: string; size: number }> = ({ t, text, size }) => {
+export const Title: React.FC<{ t: number; text: string; size: number }> = ({ t, text, size }) => {
   if (t < 0) return null;
   const letters = N(text).split("");
   return (
