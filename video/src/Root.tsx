@@ -16,6 +16,7 @@ import { Mif, DURATION as MIF_DURATION } from "./mif/Mif";
 import { Sem, DURATION as SEM_DURATION } from "./sem/Sem";
 import { Sem2, DURATION as SEM2_DURATION } from "./sem2/Sem2";
 import { M3, DURATION as M3_DURATION } from "./m3/M3";
+import { Wow, DURATION as WOW_DURATION } from "./wow/Wow";
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -138,6 +139,14 @@ export const RemotionRoot: React.FC = () => {
         id="Hook4"
         component={M3}
         durationInFrames={M3_DURATION}
+        fps={30}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="Wow15"
+        component={Wow}
+        durationInFrames={WOW_DURATION}
         fps={30}
         width={1080}
         height={1920}
