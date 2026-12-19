@@ -319,7 +319,7 @@ const SubIcon = () => {
   const subbed = t >= TAP[2] + 2;
   const hp = liked ? spring({ frame: t - TAP[1], fps: FPS, config: { damping: 8, stiffness: 260 } }) : 0;
   return (
-    <div style={{ position: "absolute", top: 1500, left: 0, right: 0, display: "flex", flexDirection: "column", alignItems: "center", transform: `scale(${0.6 + 0.4 * inP})`, opacity: Math.min(1, inP * 1.6), transformOrigin: "50% 100%", fontFamily: INTER }}>
+    <div style={{ position: "absolute", top: 1320, left: 0, right: 0, display: "flex", flexDirection: "column", alignItems: "center", transform: `scale(${0.6 + 0.4 * inP})`, opacity: Math.min(1, inP * 1.6), transformOrigin: "50% 100%", fontFamily: INTER }}>
       <div style={{ width: 150, height: 150, borderRadius: 75, border: "5px solid white", overflow: "hidden", boxShadow: "0 14px 40px rgba(0,0,0,0.45)" }}>
         <Img src={P("avatar.png")} style={{ width: "100%", height: "100%" }} />
       </div>
