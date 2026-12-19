@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill, Easing, interpolate, Sequence, staticFile, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Easing, Img, interpolate, Sequence, staticFile, useCurrentFrame } from "remotion";
 import { Audio, Video } from "@remotion/media";
 import { DURATION, FACE, FULL, LOW, M, MUSIC_VOL, SFX, SHOTS } from "./timeline";
 import { PHRASES } from "./captions";
@@ -30,6 +30,8 @@ const Camera: React.FC<{ children: React.ReactNode }> = ({ children }) => {
 
 /** Motion block below the chin (speaker always visible): soft dissolve in/out; back-to-back blocks overlap by XF and cross-dissolve. */
 const XF = 8;
+/** raw.mp4 frame 857 is the last one before the speaker's eyes drift right. */
+const HOLD = 857;
 const Full: React.FC<{ name: string; r: R; fadeIn?: boolean; fadeOut?: boolean; extend?: boolean; children: React.ReactNode }> = ({ name, r, fadeIn = true, fadeOut = true, extend = false, children }) => {
   const len = d(r) + (extend ? XF : 0);
   return (
@@ -57,7 +59,13 @@ const HIDE: [number, number][] = [...Object.values(FULL), ...Object.values(M)].m
 export const QurilishHamkor: React.FC = () => (
   <AbsoluteFill style={{ backgroundColor: "black" }}>
     <Camera>
-      <Video name="Kadr (30.mp4, yuz tozalangan)" src={F("raw.mp4")} muted style={{ width: "100%", height: "100%" }} />
+      <Sequence name="Kadr (30.mp4, yuz tozalangan)" durationInFrames={HOLD}>
+        <Video src={F("raw.mp4")} muted style={{ width: "100%", height: "100%" }} />
+      </Sequence>
+      {/* hold the last frame before the speaker glances to the side; the camera keeps gliding */}
+      <Sequence name="Oxirgi kadr (to‘xtatilgan)" from={HOLD}>
+        <Img src={F("last.jpg")} style={{ width: "100%", height: "100%" }} />
+      </Sequence>
     </Camera>
     <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 40%, transparent 55%, rgba(0,0,0,0.3) 100%)" }} />
     <AbsoluteFill style={{ background: "linear-gradient(180deg, transparent 48%, rgba(0,0,0,0.3) 68%, rgba(0,0,0,0.12) 100%)" }} />
@@ -73,7 +81,7 @@ export const QurilishHamkor: React.FC = () => (
     <Full name="A.D.C Studio + hamkorlik (jamoa)" r={FULL.adc}><Adc /></Full>
     <Full name="Siz qurasiz / biz loyihalaymiz" r={FULL.split}><Split /></Full>
 
-    <Audio name="Voice (tekislangan)" src={F("voice.wav")} />
+    <Audio name="Voice (tekislangan)" src={F("voice.wav")} volume={(f) => interpolate(f, [DURATION - 3, DURATION], [1, 0], clamp)} />
     {SFX.map(([t, file, vol], i) => (
       <Sequence key={i} name={`sfx ${file}`} from={t} durationInFrames={60}>
         <Audio src={staticFile(`sfx/${file}`)} volume={vol} />

@@ -1,6 +1,6 @@
 // "Qurilish kompaniyalari uchun" edit: kadr/30.mp4 (29.05 s). Full-motion, graphite + gold.
 export const FPS = 30;
-export const DURATION = 872;
+export const DURATION = 866; // ends right after "bog‘laning", before the speaker glances away
 export const at = (sec: number): number => Math.round(sec * FPS);
 export const r = (a: number, b: number) => ({ from: at(a), to: at(b) });
 
@@ -19,7 +19,7 @@ export const FULL = {
 // Motion on the speaker (below the chin).
 export const M = {
   taklif: r(1.34, 3.18),
-  cta: r(27.6, 29.05),
+  cta: { from: at(27.6), to: 866 },
 };
 
 export const SHOTS: [number, number, number, number][] = (
