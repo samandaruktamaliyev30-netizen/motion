@@ -4,7 +4,7 @@ import { Video } from "@remotion/media";
 import { StyleCaptions, INTER } from "../shared/StyleCaptions";
 import { toNewAlphabet } from "../kiut2/alphabet";
 import { Plane, Heart, Hand } from "../v40/Kanal40";
-import { MAP_W, MAP_H, SITE, SHAPES } from "./map54";
+import { MAP_W, MAP_H, SITE, SHAPES, LAKES } from "./map54";
 import { WORLD, KAZ_RINGS } from "./world54";
 
 /**
@@ -217,6 +217,7 @@ const LABELS: [string, number, number, number][] = [
   ["Rossiya", 330, 80, 22],
   ["Xitoy", 900, 650, 22],
 ];
+const PADX = 700, PADY = 500, OY = MAP_H * 0.55;
 const MapScene = () => {
   const f = useCurrentFrame();
   const A = s(2.93), B = s(10.3);
@@ -226,6 +227,8 @@ const MapScene = () => {
   const z = interpolate(t, [r(5.4), r(9.0)], [0, 1], { ...clamp, easing: Easing.inOut(Easing.cubic) });
   const flatO = interpolate(t, [r(4.9), r(5.4)], [0, 1], clamp);
   const sc = 1 + z * 1.9;
+  const tilt = 52 * interpolate(t, [r(5.2), r(8.4)], [0, 1], { ...clamp, easing: Easing.inOut(Easing.cubic) });
+  const lift = interpolate(t, [r(5.3), r(6.3)], [0, 1], { ...clamp, easing: EASE });
   const cx = SITE.x + (540 - SITE.x) * z, cy = SITE.y + (380 - SITE.y) * z;
   const kz = interpolate(t, [r(3.0), r(3.8)], [0, 1], clamp);
   const mk = pop(t, r(5.5));
@@ -238,40 +241,77 @@ const MapScene = () => {
   const out = interpolate(f, [B - 6, B], [1, 0], clamp);
   return (
     <AbsoluteFill style={{ background: BG, opacity: interpolate(t, [0, 6], [0, 1], clamp) * out }}>
-      <div style={{ position: "absolute", left: 0, top: 260, width: MAP_W, height: MAP_H, overflow: "hidden" }}>
+      <div style={{ position: "absolute", left: 0, top: 260, width: MAP_W, height: MAP_H + 200, overflow: "hidden", perspective: 1500, perspectiveOrigin: "50% 20%" }}>
         {flatO < 1 && (
-          <div style={{ position: "absolute", inset: 0, opacity: 1 - flatO }}>
+          <div style={{ position: "absolute", left: 0, top: 0, width: MAP_W, height: MAP_H, opacity: 1 - flatO }}>
             <Globe t={t} end={r(5.3)} />
           </div>
         )}
-        <svg width={MAP_W} height={MAP_H} viewBox={`0 0 ${MAP_W} ${MAP_H}`} style={{ opacity: flatO }}>
-          <g transform={`translate(${cx - SITE.x * sc} ${cy - SITE.y * sc}) scale(${sc})`}>
-            {Object.entries(SHAPES).map(([k, d]) => (
-              <path key={k} d={d} fill={k === "KAZ" ? `rgba(224,65,58,${0.08 + 0.14 * kz})` : "rgba(255,255,255,0.035)"} stroke={k === "KAZ" ? `rgba(255,120,110,${0.35 + 0.6 * kz})` : "rgba(170,180,205,0.35)"} strokeWidth={k === "KAZ" ? 2.2 : 1.2} vectorEffect="non-scaling-stroke" />
-            ))}
-            {LABELS.map(([n, x, y, fs]) => (
-              <text key={n} x={x} y={y} textAnchor="middle" fontFamily={INTER} fontWeight={800} fontSize={fs / sc} letterSpacing={4 / sc} fill={n === "Qozog'iston" ? "rgba(255,255,255,0.9)" : "rgba(200,206,222,0.45)"} opacity={n === "Qozog'iston" ? kz : 1 - z * 0.7}>
-                {N(n).toUpperCase()}
-              </text>
-            ))}
-            {mk > 0 && (
-              <g transform={`translate(${SITE.x} ${SITE.y}) scale(${1 / sc})`}>
-                {[0, 0.5].map((o) => {
-                  const p = (pulse + o) % 1;
-                  return <circle key={o} r={14 + p * 60} fill="none" stroke={RED} strokeWidth={3} opacity={(1 - p) * 0.8 * Math.min(mk, 1)} />;
-                })}
-                <circle r={13 * mk} fill={RED} />
-                <circle r={5 * mk} fill="white" />
-              </g>
-            )}
-          </g>
-        </svg>
-        {/* leader + coordinates */}
-        <div style={{ position: "absolute", left: 590, top: 300, opacity: z, fontFamily: INTER, color: "white" }}>
-          <div style={{ width: 2, height: 60, background: "rgba(255,255,255,0.6)", position: "absolute", left: -26, top: 40, transform: "rotate(40deg)" }} />
-          <div style={{ fontSize: 30, fontWeight: 800, letterSpacing: 1 }}>{N("SEMIPALATINSK")}</div>
-          <div style={{ ...MONO, fontSize: 20, fontWeight: 600, color: GREY }}>{N("yadro sinov poligoni")}</div>
+        <div style={{ position: "absolute", left: -PADX, top: 60 - PADY, width: MAP_W + 2 * PADX, height: MAP_H + 2 * PADY, opacity: flatO, transform: `rotateX(${tilt}deg)`, transformOrigin: `50% ${PADY + OY}px` }}>
+          <svg width={MAP_W + 2 * PADX} height={MAP_H + 2 * PADY} viewBox={`${-PADX} ${-PADY} ${MAP_W + 2 * PADX} ${MAP_H + 2 * PADY}`} style={{ position: "absolute", inset: 0 }}>
+            <defs>
+              <radialGradient id="sea54" cx="50%" cy="45%" r="70%">
+                <stop offset="0%" stopColor="#14202e" />
+                <stop offset="100%" stopColor="#070b12" />
+              </radialGradient>
+              <linearGradient id="kz54" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stopColor="#77724f" />
+                <stop offset="50%" stopColor="#626845" />
+                <stop offset="100%" stopColor="#4e5a3a" />
+              </linearGradient>
+            </defs>
+            <rect x={-PADX} y={-PADY} width={MAP_W + 2 * PADX} height={MAP_H + 2 * PADY} fill="url(#sea54)" />
+            <g transform={`translate(${cx - SITE.x * sc} ${cy - SITE.y * sc}) scale(${sc})`}>
+              {Object.entries(SHAPES).filter(([k]) => k !== "KAZ").map(([k, d]) => (
+                <path key={k} d={d} fill="#2c3125" stroke="rgba(210,200,170,0.3)" strokeWidth={1.1} vectorEffect="non-scaling-stroke" />
+              ))}
+              {/* extruded Kazakhstan */}
+              {Array.from({ length: 9 }, (_, i) => (
+                <path key={`x${i}`} d={SHAPES.KAZ} transform={`translate(0 ${(9 - i) * 1.6 * lift / sc})`} fill={i === 0 ? "rgba(0,0,0,0.45)" : "#3a3322"} />
+              ))}
+              <path d={SHAPES.KAZ} fill="url(#kz54)" stroke={`rgba(255,130,115,${0.4 + 0.6 * kz})`} strokeWidth={2.6} vectorEffect="non-scaling-stroke" />
+              <path d={SHAPES.KAZ} fill={`rgba(224,65,58,${0.07 * kz})`} />
+              <path d={LAKES} fill="#1f3c58" stroke="rgba(140,180,220,0.35)" strokeWidth={1} vectorEffect="non-scaling-stroke" />
+              {LABELS.map(([n, x, y, fs]) => (
+                <text key={n} x={x} y={y} textAnchor="middle" fontFamily={INTER} fontWeight={800} fontSize={fs / sc} letterSpacing={4 / sc} fill={n === "Qozog'iston" ? "rgba(255,255,255,0.92)" : "rgba(220,214,190,0.5)"} opacity={n === "Qozog'iston" ? kz : 1 - z * 0.7}>
+                  {N(n).toUpperCase()}
+                </text>
+              ))}
+              {mk > 0 && (
+                <g transform={`translate(${SITE.x} ${SITE.y}) scale(${1 / sc})`}>
+                  {[0, 0.5].map((o) => {
+                    const p = (pulse + o) % 1;
+                    return <ellipse key={o} rx={14 + p * 70} ry={14 + p * 70} fill="none" stroke={RED} strokeWidth={3} opacity={(1 - p) * 0.8 * Math.min(mk, 1)} />;
+                  })}
+                  <circle r={13 * mk} fill={RED} />
+                  <circle r={5 * mk} fill="white" />
+                </g>
+              )}
+            </g>
+          </svg>
+          <Img src={F("grain1.png")} style={{ position: "absolute", inset: 0, width: MAP_W + 2 * PADX, height: MAP_H + 2 * PADY, opacity: 0.22, mixBlendMode: "overlay" }} />
         </div>
+        {/* horizon haze */}
+        <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: 260 + 220 * (tilt / 52), background: `linear-gradient(180deg, ${BG} 35%, rgba(7,9,15,0))` }} />
+        <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 120, background: `linear-gradient(0deg, ${BG}, rgba(7,9,15,0))` }} />
+        {mk > 0 && (() => {
+          const th = (tilt * Math.PI) / 180, Dp = 1500, HC = MAP_H + 200;
+          const yl = cy - OY;
+          const Y = 60 + OY + yl * Math.cos(th), Zz = yl * Math.sin(th);
+          const k = Dp / (Dp - Zz), px = 540, py = 0.2 * HC;
+          const X = px + (cx - px) * k, Ys = py + (Y - py) * k;
+          const bh = 330 * Math.min(1, interpolate(t, [r(5.8), r(6.6)], [0, 1], { ...clamp, easing: EASE }));
+          return (
+            <>
+              <div style={{ position: "absolute", left: X - 4, top: Ys - bh, width: 8, height: bh, borderRadius: 4, background: `linear-gradient(0deg, ${RED}, rgba(224,65,58,0))`, boxShadow: `0 0 26px rgba(224,65,58,0.8)` }} />
+              <div style={{ position: "absolute", left: X - 70, top: Ys - 22, width: 140, height: 44, borderRadius: "50%", background: "radial-gradient(ellipse, rgba(224,65,58,0.55), rgba(224,65,58,0) 70%)" }} />
+              <div style={{ position: "absolute", left: X + 26, top: Ys - bh - 10, opacity: z, fontFamily: INTER, color: "white", textShadow: "0 3px 12px rgba(0,0,0,0.8)" }}>
+                <div style={{ fontSize: 32, fontWeight: 800, letterSpacing: 1 }}>{N("SEMIPALATINSK")}</div>
+                <div style={{ ...MONO, fontSize: 20, fontWeight: 600, color: GREY }}>{N("yadro sinov poligoni")}</div>
+              </div>
+            </>
+          );
+        })()}
       </div>
       <div style={{ position: "absolute", left: 80, top: 190, ...MONO, fontSize: 22, fontWeight: 700, color: GREY }}>{coord.slice(0, nC)}</div>
       {/* date typography */}
@@ -656,6 +696,9 @@ export const Poligon54: React.FC = () => {
             <Credit text={COMMONS} />
           </>
         )}
+      </Broll>
+      <Broll a={13.84} b={18.6} src="tank.mp4" push={[1.0, 1.04]} mask="wipe">
+        {() => <Credit text="Illyustratsiya · AQSh sinov poligoni, Nevada, 1953 · public domain" />}
       </Broll>
       <PolygonCard />
       <CounterCard />
