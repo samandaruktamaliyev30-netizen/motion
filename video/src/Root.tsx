@@ -49,6 +49,7 @@ import { Kanal50, KANAL50_DURATION } from "./v50/Kanal50";
 import { Sert51, SERT51_DURATION } from "./v51/Sert51";
 import { Daraja52, DARAJA52_DURATION } from "./v52/Daraja52";
 import { Doska53, DOSKA53_DURATION } from "./v53/Doska53";
+import { Poligon54, POLIGON54_DURATION } from "./v54/Poligon54";
 import { Salyut48, SALYUT48_DURATION } from "./v48/Salyut48";
 import { Gaz47, GAZ47_DURATION } from "./v47/Gaz47";
 import { Idish46, IDISH46_DURATION } from "./v46/Idish46";
@@ -130,6 +131,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="Sert51" component={Sert51} durationInFrames={SERT51_DURATION} fps={30} width={1080} height={1920} />
       <Composition id="Daraja52" component={Daraja52} durationInFrames={DARAJA52_DURATION} fps={30} width={1080} height={1920} />
       <Composition id="Doska53" component={Doska53} durationInFrames={DOSKA53_DURATION} fps={30} width={1080} height={1920} />
+      <Composition id="Poligon54" component={Poligon54} durationInFrames={POLIGON54_DURATION} fps={30} width={1080} height={1920} />
     </>
   );
 };
