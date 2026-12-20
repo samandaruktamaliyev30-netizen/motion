@@ -225,3 +225,70 @@ export const WaveFlag: React.FC<{ src: string; w: number; h: number; t: number; 
     </div>
   );
 };
+
+// ── fraction in handwriting: numerator / bar / denominator, each written in turn ──
+export const Frac: React.FC<{
+  t: number;
+  num: React.ReactNode;
+  den: React.ReactNode;
+  atNum: number;
+  atDen: number;
+  size?: number;
+  color?: string;
+  w?: number;
+}> = ({ t, num, den, atNum, atDen, size = 64, color = D.ink, w = 200 }) => {
+  const bar = interpolate(t, [Math.min(atNum, atDen) - 6, Math.min(atNum, atDen) + 4], [0, 1], { ...clamp, easing: EASE });
+  return (
+    <div style={{ display: "inline-flex", flexDirection: "column", alignItems: "center", minWidth: w }}>
+      <div style={{ minHeight: size * 1.08 }}><Ink t={t} at={atNum} size={size} color={color} dur={12}>{num}</Ink></div>
+      <div style={{ width: w * bar, height: 5, borderRadius: 3, background: color, margin: "6px 0" }} />
+      <div style={{ minHeight: size * 1.08 }}><Ink t={t} at={atDen} size={size} color={color} dur={12}>{den}</Ink></div>
+    </div>
+  );
+};
+
+/** symbol with subscript, e.g. C_M */
+export const Sym: React.FC<{ s: string; sub?: string; size?: number; color?: string }> = ({ s, sub, size = 64, color }) => (
+  <span style={{ fontFamily: CAVEAT, fontWeight: 700, fontSize: size, color, lineHeight: 1 }}>
+    {s}
+    {sub && <sub style={{ fontSize: size * 0.5 }}>{sub}</sub>}
+  </span>
+);
+
+// ── HOOK (first ~3 s of every board video): big title sticker below the chin ──
+export const DoskaHook: React.FC<{ kicker: string; title: string; sub?: string; end: number; top?: number }> = ({ kicker, title, sub, end, top = 1080 }) => {
+  const f = useCurrentFrame();
+  if (f > end) return null;
+  const inP = spring({ frame: f - 2, fps: FPS, config: { damping: 13, stiffness: 150 } });
+  const out = interpolate(f, [end - 8, end], [1, 0], clamp);
+  const words = N(title).split(" ");
+  const hl = interpolate(f, [16, 30], [0, 1], { ...clamp, easing: EASE });
+  return (
+    <div style={{ position: "absolute", left: 60, right: 60, top, opacity: out, transform: `translateY(${(1 - Math.min(inP, 1)) * 80}px) rotate(${(1 - Math.min(inP, 1)) * -4 - 1}deg)`, fontFamily: INTER }}>
+      <div style={{ position: "relative", background: D.paper, borderRadius: 30, padding: "34px 40px 38px", boxShadow: "0 26px 60px rgba(8,14,40,0.45)" }}>
+        <svg width="100%" height="100%" style={{ position: "absolute", inset: 0, borderRadius: 30 }}>
+          <defs>
+            <pattern id="hookgrid" width="34" height="34" patternUnits="userSpaceOnUse">
+              <path d="M34 0H0V34" fill="none" stroke={D.grid} strokeWidth="1.5" />
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" rx="30" fill="url(#hookgrid)" />
+        </svg>
+        <div style={{ position: "absolute", left: 34, top: -26, height: 52, padding: "0 24px", borderRadius: 14, background: D.navy, color: "white", display: "flex", alignItems: "center", gap: 12, fontWeight: 800, fontSize: 24, letterSpacing: 2, textTransform: "uppercase" }}>
+          <span style={{ width: 12, height: 12, borderRadius: 6, background: D.sky }} />
+          {N(kicker)}
+        </div>
+        <div style={{ position: "relative", display: "flex", flexWrap: "wrap", gap: "0 18px", fontWeight: 900, fontSize: 74, lineHeight: 1.06, color: D.ink, letterSpacing: -1 }}>
+          {words.map((w, i) => {
+            const p = interpolate(f, [4 + i * 4, 14 + i * 4], [0, 1], { ...clamp, easing: EASE });
+            return <span key={i} style={{ opacity: p, transform: `translateY(${(1 - p) * 30}px)`, display: "inline-block", color: i === words.length - 1 ? D.blue : D.ink }}>{w}</span>;
+          })}
+        </div>
+        <div style={{ position: "relative", width: `${hl * 62}%`, height: 10, borderRadius: 5, background: D.sky, opacity: 0.8, marginTop: 6 }} />
+        {sub && (
+          <div style={{ position: "relative", fontFamily: CAVEAT, fontWeight: 700, fontSize: 50, color: D.blue, marginTop: 10, opacity: interpolate(f, [24, 34], [0, 1], clamp) }}>{N(sub)}</div>
+        )}
+      </div>
+    </div>
+  );
+};
