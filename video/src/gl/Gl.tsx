@@ -385,6 +385,6 @@ export const Gl: React.FC = () => (
     ))}
     <Captions />
     <Audio name="Voice (original, +5 dB only)" src={staticFile("gl/voice2.wav")} />
-    <Audio name="Music: Pharrell – Freedom (instrumental), low bed" src={staticFile("gl/music2.wav")} volume={0.8} />
+    <Audio name="Music: YOM – Garden of Eden, low bed" src={staticFile("gl/music3.wav")} volume={0.8} />
   </AbsoluteFill>
 );
