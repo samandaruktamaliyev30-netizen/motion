@@ -8,7 +8,7 @@ import { s } from "./timeline";
 
 // "Bayram sovg‘asi" — Apple-style liquid-glass overlays on the user's talk.
 // Voice untouched (+5 dB gain only), music bed ~16 dB under the voice.
-export const DURATION = 1190; // 39.67 s
+export const DURATION = 1159; // 38.63 s
 const W = "#FFFFFF";
 const BLUE = "#0A84FF";
 const GOLD = "#FFD60A";
@@ -304,8 +304,8 @@ const Calendar: React.FC<{ dur: number }> = ({ dur }) => {
 /* ---------- 8. share + subscribe ---------- */
 const Outro: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
-  const t0 = 37.4;
-  const tap = at(38.73, t0);
+  const t0 = 36.37;
+  const tap = at(37.7, t0);
   const pressed = f >= tap + 3;
   const sc = interpolate(f, [tap, tap + 4, tap + 10], [1, 0.92, 1], clamp);
   return (
@@ -331,8 +331,8 @@ const OV: [number, number, React.FC<{ dur: number }>][] = [
   [11.42, 17.8, Included],
   [20.3, 26.1, Direct],
   [28.3, 30.78, FilterCard],
-  [32.5, 35.48, Calendar],
-  [37.4, 39.67, Outro],
+  [32.5, 34.77, Calendar],
+  [36.37, 38.63, Outro],
 ];
 
 /* ---------- captions: glass pill, word highlight; hidden while an overlay is up ---------- */
@@ -365,9 +365,18 @@ const Captions: React.FC = () => {
   );
 };
 
+// Hide the jump cut where "va yanvar oyidan" was removed: a small punch-in from that frame on.
+const PunchIn: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const f = useCurrentFrame();
+  const z = f >= 1043 ? 1.07 : 1;
+  return <AbsoluteFill style={{ transform: `scale(${z})`, transformOrigin: "50% 45%" }}>{children}</AbsoluteFill>;
+};
+
 export const Gl: React.FC = () => (
   <AbsoluteFill style={{ background: "black" }}>
-    <Video name="Speaker (cut, cleaned)" src={staticFile("gl/cut_clean.mp4")} muted />
+    <PunchIn>
+      <Video name="Speaker (cut, sharpened)" src={staticFile("gl/cut2.mp4")} muted />
+    </PunchIn>
     <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(0,0,0,0.12) 0%, transparent 30%, transparent 58%, rgba(0,0,0,0.25) 100%)" }} />
     {OV.map(([a, b, El], i) => (
       <Sequence key={i} name={`Glass ${i + 1}`} from={s(a)} durationInFrames={s(b) - s(a)}>
@@ -375,7 +384,7 @@ export const Gl: React.FC = () => (
       </Sequence>
     ))}
     <Captions />
-    <Audio name="Voice (original, +5 dB only)" src={staticFile("gl/voice.wav")} />
-    <Audio name="Music: Doja Cat – Say So (instrumental), low bed" src={staticFile("gl/music.wav")} />
+    <Audio name="Voice (original, +5 dB only)" src={staticFile("gl/voice2.wav")} />
+    <Audio name="Music: Pharrell – Freedom (instrumental), low bed" src={staticFile("gl/music2.wav")} volume={0.8} />
   </AbsoluteFill>
 );

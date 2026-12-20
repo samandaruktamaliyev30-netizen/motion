@@ -47,21 +47,23 @@ const SRC: { words: W[]; end: number }[] = [
   { words: [["xohlasangiz,", 32.3]], end: 32.83 },
   { words: [["siz", 32.83], ["bilan", 33.0], ["*yil", 33.24]], end: 33.41 },
   { words: [["*oxirigacha", 33.41]], end: 33.84 },
-  { words: [["ishni", 33.84], ["*boshlaymiz —", 34.22]], end: 34.65 },
-  { words: [["bir", 34.65], ["oy", 34.81], ["davomida.", 34.92]], end: 35.48 },
-  { words: [["Bu", 35.48], ["videoni", 35.8], ["*biznes", 36.19]], end: 36.54 },
+  { words: [["ishni", 33.84], ["*boshlaymiz.", 34.22]], end: 34.77 },
+  { words: [["Bu", 35.84], ["videoni", 35.98], ["*biznes", 36.19]], end: 36.54 },
   { words: [["*egalariga", 36.54], ["yuborib", 36.88]], end: 37.19 },
   { words: [["qo‘ying,", 37.19]], end: 37.55 },
   { words: [["va", 37.55], ["video", 37.65], ["foydali", 37.87]], end: 38.14 },
   { words: [["bo‘lgan", 38.14], ["bo‘lsa,", 38.36]], end: 38.57 },
   { words: [["menga", 38.57], ["*obuna", 38.73]], end: 38.93 },
-  { words: [["bo‘lishni", 38.93], ["unutmang.", 39.2]], end: 39.67 },
+  { words: [["bo‘lishni", 38.93], ["unutmang.", 39.2]], end: 38.63 + 1.0333 },
 ];
 
 export type Word = { text: string; key: boolean; from: number };
 export type Page = { words: Word[]; from: number; to: number };
+// "va yanvar oyidan" (34.77–35.80) was cut out of the footage; later times shift back.
+const CUT_A = 34.7667, CUT_LEN = 35.8 - 34.7667;
+const sh = (t: number) => (t >= 35.8 ? t - CUT_LEN : Math.min(t, CUT_A));
 export const PAGES: Page[] = SRC.map((p) => ({
-  words: p.words.map(([t, sec]) => ({ text: t.replace(/^[*]/, ""), key: t.startsWith("*"), from: s(sec) })),
-  from: s(p.words[0][1]),
-  to: s(p.end),
+  words: p.words.map(([t, sec]) => ({ text: t.replace(/^[*]/, ""), key: t.startsWith("*"), from: s(sh(sec)) })),
+  from: s(sh(p.words[0][1])),
+  to: s(sh(p.end)),
 }));
