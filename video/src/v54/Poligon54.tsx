@@ -1,10 +1,11 @@
 import React from "react";
-import { AbsoluteFill, Easing, interpolate, Sequence, spring, staticFile, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Easing, Img, interpolate, Sequence, spring, staticFile, useCurrentFrame } from "remotion";
 import { Video } from "@remotion/media";
 import { StyleCaptions, INTER } from "../shared/StyleCaptions";
 import { toNewAlphabet } from "../kiut2/alphabet";
 import { Plane, Heart, Hand } from "../v40/Kanal40";
 import { MAP_W, MAP_H, SITE, SHAPES } from "./map54";
+import { WORLD, KAZ_RINGS } from "./world54";
 
 /**
  * v54 — kadrlar/44 "Semipalatinsk poligoni" — dark documentary style.
@@ -18,7 +19,7 @@ const N = toNewAlphabet;
 const s = (t: number) => Math.round(t * FPS);
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 const EASE = Easing.bezier(0.22, 1, 0.36, 1);
-export const POLIGON54_DURATION = 1680;
+export const POLIGON54_DURATION = 1728;
 const CT = 1040; // card top (chin ≤ ~956)
 const CAP_TOP = 1010;
 const BG = "#07090f";
@@ -63,35 +64,86 @@ const Credit: React.FC<{ text: string }> = ({ text }) => (
 const COMMONS = "Haqiqiy kadr · Semipalatinsk · Wikimedia Commons, CC BY 3.0";
 
 /** full-screen B-roll with slow push and a fade from black */
-const Broll: React.FC<{ a: number; b: number; src: string; off?: number; push?: [number, number]; children?: (t: number) => React.ReactNode }> = ({ a, b, src, off = 0, push = [1.02, 1.1], children }) => (
+type BP = { src: string; off?: number; push?: [number, number]; word?: string; mask?: "iris" | "wipe"; children?: (t: number) => React.ReactNode };
+const Broll: React.FC<BP & { a: number; b: number }> = ({ a, b, ...p }) => (
   <Sequence from={s(a)} durationInFrames={s(b) - s(a)}>
-    <BrollIn len={s(b) - s(a)} src={src} off={off} push={push}>{children}</BrollIn>
+    <BrollIn len={s(b) - s(a)} {...p} />
   </Sequence>
 );
-const BrollIn: React.FC<{ len: number; src: string; off: number; push: [number, number]; children?: (t: number) => React.ReactNode }> = ({ len, src, off, push, children }) => {
+/** archival film grain (pre-generated noise frames) */
+const Grain: React.FC<{ o?: number }> = ({ o = 0.09 }) => {
+  const f = useCurrentFrame();
+  return <Img src={F(`grain${Math.floor(f / 2) % 4}.png`)} style={{ position: "absolute", inset: 0, width: 1080, height: 1920, opacity: o, mixBlendMode: "overlay" }} />;
+};
+/** big outlined kinetic word, letters rise one by one */
+const KWord: React.FC<{ t: number; w: string; top?: number }> = ({ t, w, top = 1480 }) => {
+  const L = N(w).split("");
+  return (
+    <div style={{ position: "absolute", left: 0, right: 0, top, display: "flex", justifyContent: "center", fontFamily: INTER, fontWeight: 900, fontSize: L.length > 8 ? 120 : 150, letterSpacing: 6 }}>
+      {L.map((c, i) => {
+        const p = interpolate(t, [8 + i * 2, 20 + i * 2], [0, 1], { ...clamp, easing: EASE });
+        return (
+          <span key={i} style={{ color: "transparent", WebkitTextStroke: "3px rgba(255,255,255,0.85)", opacity: p, transform: `translateY(${(1 - p) * 70}px)`, display: "inline-block", whiteSpace: "pre" }}>{c}</span>
+        );
+      })}
+    </div>
+  );
+};
+const BrollIn: React.FC<BP & { len: number }> = ({ len, src, off = 0, push = [1.02, 1.1], word, mask = "iris", children }) => {
   const t = useCurrentFrame();
   const z = interpolate(t, [0, len], push, clamp);
-  const o = interpolate(t, [0, 5], [0, 1], clamp);
+  const m = interpolate(t, [0, 11], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) });
+  const clip = m >= 1 ? undefined : mask === "iris" ? `circle(${m * 120}% at 50% 42%)` : `polygon(0 0, ${m * 260}% 0, ${m * 260 - 60}% 100%, 0 100%)`;
   return (
-    <AbsoluteFill style={{ background: BG }}>
-      <AbsoluteFill style={{ transform: `scale(${z})`, opacity: o }}>
-        <Video src={F(src)} muted trimBefore={s(off)} />
+    <AbsoluteFill style={{ clipPath: clip }}>
+      <AbsoluteFill style={{ background: BG }}>
+        <AbsoluteFill style={{ transform: `scale(${z + (1 - m) * 0.12})` }}>
+          <Video src={F(src)} muted trimBefore={s(off)} />
+        </AbsoluteFill>
+        <Grain />
+        <Vignette />
+        <Brackets o={interpolate(t, [4, 12], [0, 1], clamp)} />
+        {word && <KWord t={t} w={word} />}
+        {children?.(t)}
       </AbsoluteFill>
-      <Vignette />
-      <Brackets o={interpolate(t, [2, 10], [0, 1], clamp)} />
-      {children?.(t)}
     </AbsoluteFill>
   );
 };
 
+// ── chapter indicator (top right) ─────────────────────────────────────────────
+const CHAPTERS: [number, string][] = [[2.93, "1949"], [10.3, "Poligon"], [18.68, "Sinovlar"], [24.36, "1991"], [37.16, "Oqibatlar"], [50.72, "Bugun"]];
+const Chapter = () => {
+  const f = useCurrentFrame();
+  if (f < s(2.93) || f > s(56.3)) return null;
+  let i = 0;
+  CHAPTERS.forEach(([t], j) => {
+    if (f >= s(t)) i = j;
+  });
+  const t = f - s(CHAPTERS[i][0]);
+  const k = interpolate(t, [0, 12], [0, 1], { ...clamp, easing: EASE });
+  const next = i + 1 < CHAPTERS.length ? s(CHAPTERS[i + 1][0]) : s(56.3);
+  const prog = interpolate(f, [s(CHAPTERS[i][0]), next], [0, 1], clamp);
+  return (
+    <div style={{ position: "absolute", right: 130, top: 150, textAlign: "right", fontFamily: INTER, color: "white", textShadow: "0 2px 10px rgba(0,0,0,0.6)" }}>
+      <div style={{ ...MONO, fontSize: 20, fontWeight: 700, color: "rgba(255,255,255,0.7)" }}>
+        <span style={{ color: RED }}>{String(i + 1).padStart(2, "0")}</span> / 06
+      </div>
+      <div style={{ fontSize: 30, fontWeight: 800, marginTop: 4, clipPath: `inset(0 0 0 ${(1 - k) * 100}%)` }}>{N(CHAPTERS[i][1])}</div>
+      <div style={{ width: 150, height: 3, background: "rgba(255,255,255,0.25)", marginTop: 8, marginLeft: "auto" }}>
+        <div style={{ width: `${prog * 100}%`, height: 3, background: RED }} />
+      </div>
+    </div>
+  );
+};
+
 /** short film-flash on cuts */
-const FLASHES = [2.93, 10.3, 20.72, 37.16, 42.6, 50.72];
+const FLASHES = [2.93, 10.3, 20.72, 37.16, 42.6, 50.72, 56.3];
 const Flash = () => {
   const f = useCurrentFrame();
   let o = 0;
   for (const c of FLASHES) {
     const d = f - s(c);
-    if (d >= -1 && d < 7) o = Math.max(o, interpolate(d, [-1, 0, 6], [0, 0.55, 0], clamp));
+    if (d >= -1 && d < 7) o = Math.max(o, interpolate(d, [-1, 0, 6], [0, 0.35, 0], clamp));
   }
   return o > 0 ? <AbsoluteFill style={{ background: "linear-gradient(120deg, rgba(255,236,214,1), rgba(255,255,255,1) 50%, rgba(214,226,255,1))", opacity: o }} /> : null;
 };
@@ -119,6 +171,45 @@ const Boom = () => {
   );
 };
 
+// ── 3D globe intro (orthographic projection of Natural Earth 1:110m) ──────────
+const D2R = Math.PI / 180;
+const ringPath = (ring: number[][], l0: number, p0: number, R: number, cx: number, cy: number) => {
+  const sp0 = Math.sin(p0), cp0 = Math.cos(p0);
+  let d = "";
+  let pen = false;
+  for (const [lo, la] of ring) {
+    const l = lo * D2R - l0, ph = la * D2R;
+    const cosc = sp0 * Math.sin(ph) + cp0 * Math.cos(ph) * Math.cos(l);
+    if (cosc < 0) {
+      pen = false;
+      continue;
+    }
+    const x = cx + R * Math.cos(ph) * Math.sin(l);
+    const y = cy - R * (cp0 * Math.sin(ph) - sp0 * Math.cos(ph) * Math.cos(l));
+    d += `${pen ? "L" : "M"}${x.toFixed(1)},${y.toFixed(1)}`;
+    pen = true;
+  }
+  return d;
+};
+const Globe: React.FC<{ t: number; end: number }> = ({ t, end }) => {
+  const k = interpolate(t, [0, end], [0, 1], { ...clamp, easing: Easing.inOut(Easing.cubic) });
+  const l0 = (-50 + k * 128) * D2R, p0 = (8 + k * 40) * D2R;
+  const R = 330 + Math.pow(k, 2.2) * 1250;
+  const cx = 540, cy = 400;
+  const grat: string[] = [];
+  for (let lo = -180; lo < 180; lo += 20) grat.push(ringPath(Array.from({ length: 37 }, (_, i) => [lo, -90 + i * 5]), l0, p0, R, cx, cy));
+  for (let la = -60; la <= 60; la += 20) grat.push(ringPath(Array.from({ length: 73 }, (_, i) => [-180 + i * 5, la]), l0, p0, R, cx, cy));
+  return (
+    <svg width={MAP_W} height={MAP_H} style={{ position: "absolute", inset: 0 }}>
+      <circle cx={cx} cy={cy} r={R + 10} fill="none" stroke="rgba(120,150,255,0.18)" strokeWidth={18} />
+      <circle cx={cx} cy={cy} r={R} fill="#0b1020" stroke="rgba(255,255,255,0.25)" strokeWidth={2} />
+      {grat.map((d, i) => <path key={`g${i}`} d={d} fill="none" stroke="rgba(255,255,255,0.07)" strokeWidth={1} />)}
+      {WORLD.map((ring, i) => <path key={i} d={ringPath(ring, l0, p0, R, cx, cy)} fill="none" stroke="rgba(190,198,220,0.55)" strokeWidth={1.4} strokeLinejoin="round" />)}
+      {KAZ_RINGS.map((ring, i) => <path key={`k${i}`} d={ringPath(ring, l0, p0, R, cx, cy) + "Z"} fill="rgba(224,65,58,0.35)" stroke="#ff7a70" strokeWidth={2.5} strokeLinejoin="round" />)}
+    </svg>
+  );
+};
+
 // ── B. map: Kazakhstan → Semipalatinsk, 29 avgust 1949 ────────────────────────
 const LABELS: [string, number, number, number][] = [
   ["Qozog'iston", 470, 300, 30],
@@ -132,14 +223,15 @@ const MapScene = () => {
   if (f < A || f >= B) return null;
   const t = f - A;
   const r = (x: number) => s(x) - A;
-  const z = interpolate(t, [r(4.2), r(8.6)], [0, 1], { ...clamp, easing: Easing.inOut(Easing.cubic) });
+  const z = interpolate(t, [r(5.4), r(9.0)], [0, 1], { ...clamp, easing: Easing.inOut(Easing.cubic) });
+  const flatO = interpolate(t, [r(4.9), r(5.4)], [0, 1], clamp);
   const sc = 1 + z * 1.9;
   const cx = SITE.x + (540 - SITE.x) * z, cy = SITE.y + (380 - SITE.y) * z;
   const kz = interpolate(t, [r(3.0), r(3.8)], [0, 1], clamp);
-  const mk = pop(t, r(4.6));
+  const mk = pop(t, r(5.5));
   const pulse = (t % 36) / 36;
   const coord = "50°07′ N · 78°43′ E";
-  const nC = Math.floor(interpolate(t, [r(5.0), r(6.2)], [0, coord.length], clamp));
+  const nC = Math.floor(interpolate(t, [r(5.6), r(6.8)], [0, coord.length], clamp));
   const yr = pop(t, r(3.48));
   const dt = interpolate(t, [r(4.86), r(5.4)], [0, 1], { ...clamp, easing: EASE });
   const rds = interpolate(t, [r(6.2), r(6.8)], [0, 1], { ...clamp, easing: EASE });
@@ -147,7 +239,12 @@ const MapScene = () => {
   return (
     <AbsoluteFill style={{ background: BG, opacity: interpolate(t, [0, 6], [0, 1], clamp) * out }}>
       <div style={{ position: "absolute", left: 0, top: 260, width: MAP_W, height: MAP_H, overflow: "hidden" }}>
-        <svg width={MAP_W} height={MAP_H} viewBox={`0 0 ${MAP_W} ${MAP_H}`}>
+        {flatO < 1 && (
+          <div style={{ position: "absolute", inset: 0, opacity: 1 - flatO }}>
+            <Globe t={t} end={r(5.3)} />
+          </div>
+        )}
+        <svg width={MAP_W} height={MAP_H} viewBox={`0 0 ${MAP_W} ${MAP_H}`} style={{ opacity: flatO }}>
           <g transform={`translate(${cx - SITE.x * sc} ${cy - SITE.y * sc}) scale(${sc})`}>
             {Object.entries(SHAPES).map(([k, d]) => (
               <path key={k} d={d} fill={k === "KAZ" ? `rgba(224,65,58,${0.08 + 0.14 * kz})` : "rgba(255,255,255,0.035)"} stroke={k === "KAZ" ? `rgba(255,120,110,${0.35 + 0.6 * kz})` : "rgba(170,180,205,0.35)"} strokeWidth={k === "KAZ" ? 2.2 : 1.2} vectorEffect="non-scaling-stroke" />
@@ -246,7 +343,7 @@ const Digit: React.FC<{ d: number; t: number; at: number; spins: number }> = ({ 
   );
 };
 const CounterCard = () => (
-  <Card a={18.68} b={20.7} h={420}>
+  <Card a={18.68} b={20.7} h={640}>
     {(t) => (
       <div style={{ padding: "36px 54px" }}>
         <div style={{ ...MONO, fontSize: 22, fontWeight: 700, color: RED }}>{N("Rasmiy hisob · 1949–1989")}</div>
@@ -258,8 +355,16 @@ const CounterCard = () => (
             {N("ta yadro")}<br />{N("sinovi")}
           </div>
         </div>
-        <div style={{ fontSize: 24, fontWeight: 500, color: GREY, marginTop: 22, opacity: interpolate(t, [30, 40], [0, 1], clamp) }}>
-          {N("Ko'pincha «500 ga yaqin» deyiladi")}
+        <div style={{ position: "relative", height: 12 * 19, marginTop: 26 }}>
+          {Array.from({ length: 456 }, (_, i) => {
+            const at = 4 + i * 0.085;
+            const p = interpolate(t, [at, at + 4], [0, 1], clamp);
+            const hot = i === 0;
+            return <div key={i} style={{ position: "absolute", left: (i % 38) * 22.8, top: Math.floor(i / 38) * 19, width: 12, height: 12, borderRadius: 6, background: hot ? RED : "rgba(255,255,255,0.85)", opacity: p, transform: `scale(${0.4 + 0.6 * p})`, boxShadow: hot ? `0 0 10px ${RED}` : undefined }} />;
+          })}
+        </div>
+        <div style={{ fontSize: 24, fontWeight: 500, color: GREY, marginTop: 18, opacity: interpolate(t, [30, 40], [0, 1], clamp) }}>
+          {N("Har bir nuqta — bitta sinov · ko'pincha «500 ga yaqin» deyiladi")}
         </div>
       </div>
     )}
@@ -452,6 +557,27 @@ const DecayCard = () => (
   </Card>
 );
 
+// ── end slate ─────────────────────────────────────────────────────────────────
+const EndSlate = () => {
+  const f = useCurrentFrame();
+  const A = s(56.3);
+  if (f < A) return null;
+  const t = f - A;
+  const k = interpolate(t, [2, 16], [0, 1], { ...clamp, easing: EASE });
+  const line = interpolate(t, [8, 26], [0, 1], { ...clamp, easing: EASE });
+  return (
+    <AbsoluteFill style={{ background: BG, fontFamily: INTER, color: "white", alignItems: "center", justifyContent: "center" }}>
+      <Grain o={0.07} />
+      <div style={{ textAlign: "center", marginTop: -260 }}>
+        <div style={{ ...MONO, fontSize: 24, fontWeight: 700, color: RED, opacity: k }}>{N("Yadro sinov poligoni")}</div>
+        <div style={{ fontSize: 92, fontWeight: 900, letterSpacing: 6, marginTop: 10, clipPath: `inset(0 ${(1 - k) * 50}% 0 ${(1 - k) * 50}%)` }}>SEMIPALATINSK</div>
+        <div style={{ width: 520 * line, height: 3, background: RED, margin: "18px auto" }} />
+        <div style={{ fontSize: 56, fontWeight: 800, color: "rgba(255,255,255,0.9)", opacity: line, letterSpacing: 4 }}>1949 — 1991</div>
+      </div>
+    </AbsoluteFill>
+  );
+};
+
 // ── subscribe (last 5 s, clean) ──────────────────────────────────────────────
 const SubIcon = () => {
   const f = useCurrentFrame();
@@ -470,7 +596,7 @@ const SubIcon = () => {
   const subbed = t >= TAP[2] + 2;
   const out = interpolate(f, [POLIGON54_DURATION - 14, POLIGON54_DURATION - 2], [1, 0], clamp);
   return (
-    <div style={{ position: "absolute", top: 1330, left: 0, right: 0, display: "flex", justifyContent: "center", transform: `scale(${0.7 + 0.3 * inP})`, opacity: Math.min(1, inP * 1.6) * out, fontFamily: INTER }}>
+    <div style={{ position: "absolute", top: 1250, left: 0, right: 0, display: "flex", justifyContent: "center", transform: `scale(${0.7 + 0.3 * inP})`, opacity: Math.min(1, inP * 1.6) * out, fontFamily: INTER }}>
       <div style={{ position: "relative", background: "rgba(10,12,20,0.88)", border: "1px solid rgba(255,255,255,0.2)", borderRadius: 22, padding: "12px 14px", display: "flex", alignItems: "center", gap: 14 }}>
         <div style={{ transform: `scale(${press(0)})`, filter: "invert(1)" }}><Plane s={50} /></div>
         <div style={{ transform: `scale(${press(1)})` }}><Heart s={54} col={liked ? "#e8304a" : "rgba(255,255,255,0.7)"} /></div>
@@ -500,9 +626,16 @@ const PHRASES = CH.map(([a, b, text]) => ({ from: s(a), to: s(b), text }));
 
 const Speaker = () => {
   const f = useCurrentFrame();
-  const z = interpolate(f, [0, POLIGON54_DURATION], [1.0, 1.04], clamp);
+  const PUNCH: [number, number][] = [[0, 1.0], [15.76, 1.06], [18.68, 1.0], [24.36, 1.05], [29.12, 1.0], [33.6, 1.06], [48.12, 1.04]];
+  let z = 1;
+  for (let i = 0; i < PUNCH.length; i++) {
+    const [t0, v] = PUNCH[i];
+    const prev = i ? PUNCH[i - 1][1] : 1;
+    if (f >= s(t0)) z = interpolate(f, [s(t0), s(t0) + 7], [prev, v], { ...clamp, easing: EASE });
+  }
+  z += interpolate(f, [0, POLIGON54_DURATION], [0, 0.03], clamp);
   return (
-    <AbsoluteFill style={{ transform: `scale(${z})`, transformOrigin: "540px 650px" }}>
+    <AbsoluteFill style={{ transform: `scale(${z})`, transformOrigin: "540px 600px" }}>
       <Video src={F("plate.mp4")} muted />
     </AbsoluteFill>
   );
@@ -526,7 +659,7 @@ export const Poligon54: React.FC = () => {
       </Broll>
       <PolygonCard />
       <CounterCard />
-      <Broll a={20.72} b={24.36} src="rock.mp4" off={1.5}>
+      <Broll a={20.72} b={24.36} src="rock.mp4" off={1.5} word="1949" mask="wipe">
         {(t) => (
           <>
             <Label t={t} kicker="RDS-1 · «ground zero» · bugun" title="Birinchi bomba portlagan nuqta" sub="Erib, shishaga aylangan tuproq bo'laklari" />
@@ -535,7 +668,7 @@ export const Poligon54: React.FC = () => {
         )}
       </Broll>
       <ClosureCard />
-      <Broll a={37.16} b={42.6} src="lake.mp4" off={2}>
+      <Broll a={37.16} b={42.6} src="lake.mp4" off={2} word="ATOM KO'LI">
         {(t) => (
           <>
             <Label t={t} kicker="Chagan · «atom ko'li»" title="Portlashdan qolgan krater-ko'l" sub="1965-yil 15-yanvar, yer ostidagi portlash" />
@@ -543,7 +676,7 @@ export const Poligon54: React.FC = () => {
           </>
         )}
       </Broll>
-      <Broll a={42.6} b={44.9} src="dosi.mp4" off={1.2} push={[1.04, 1.12]}>
+      <Broll a={42.6} b={44.9} src="dosi.mp4" off={1.2} push={[1.04, 1.12]} word="RADIATSIYA" mask="wipe">
         {(t) => (
           <>
             <Label t={t} kicker="O'lchov · RDS-1 joyi" title="Radiatsiya hali ham bor" />
@@ -554,7 +687,7 @@ export const Poligon54: React.FC = () => {
       </Broll>
       <Soil />
       <DecayCard />
-      <Broll a={50.72} b={56.0} src="wide.mp4" push={[1.0, 1.08]}>
+      <Broll a={50.72} b={56.3} src="wide.mp4" push={[1.0, 1.08]}>
         {(t) => (
           <>
             <Label t={t} kicker="Semipalatinsk · bugun" title="Yopilganiga 30 yildan oshdi" />
@@ -563,6 +696,8 @@ export const Poligon54: React.FC = () => {
         )}
       </Broll>
       <Flash />
+      <EndSlate />
+      <Chapter />
       <SubIcon />
       <StyleCaptions phrases={PHRASES} top={CAP_TOP} size={40} />
       <AbsoluteFill style={{ background: "black", opacity: black }} />
