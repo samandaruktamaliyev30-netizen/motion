@@ -175,7 +175,7 @@ export const count = (t: number, a: number, b: number, to: number) => {
 };
 
 // ── header: series badge + topic + step dots ───────────────────────────────────
-export const DoskaHeader: React.FC<{ topic: string; steps: number[]; end: number; top?: number }> = ({ topic, steps, end, top = 70 }) => {
+export const DoskaHeader: React.FC<{ topic: string; steps: number[]; end: number; top?: number; label?: string }> = ({ topic, steps, end, top = 70, label = "Mavzu" }) => {
   const f = useCurrentFrame();
   const inP = spring({ frame: f - 4, fps: FPS, config: { damping: 15, stiffness: 140 } });
   const out = interpolate(f, [end - 10, end], [1, 0], clamp);
@@ -186,7 +186,7 @@ export const DoskaHeader: React.FC<{ topic: string; steps: number[]; end: number
   return (
     <div style={{ position: "absolute", top, left: 0, right: 0, display: "flex", justifyContent: "center", opacity: inP * out, transform: `translateY(${(1 - inP) * -40}px)`, fontFamily: INTER }}>
       <div style={{ display: "flex", alignItems: "center", gap: 16, background: "rgba(13,21,48,0.88)", borderRadius: 40, padding: "10px 24px 10px 10px", boxShadow: "0 10px 30px rgba(0,0,0,0.3)" }}>
-        <div style={{ background: D.paper, color: D.navy, borderRadius: 30, padding: "6px 16px", fontWeight: 900, fontSize: 22, letterSpacing: 2 }}>DOSKA</div>
+        <div style={{ background: D.paper, color: D.navy, borderRadius: 30, padding: "6px 16px", fontWeight: 900, fontSize: 22, letterSpacing: 2, textTransform: "uppercase" }}>{N(label)}</div>
         <div style={{ color: "white", fontWeight: 700, fontSize: 26 }}>{N(topic)}</div>
         <div style={{ display: "flex", gap: 7, marginLeft: 6 }}>
           {steps.map((s, i) => {

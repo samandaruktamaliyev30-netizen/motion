@@ -367,7 +367,7 @@ export const Doska55: React.FC = () => (
   <AbsoluteFill style={{ background: "black" }}>
     <Plate />
     <DoskaHeader topic="Konsentratsiya" steps={STEPS} end={DOSKA55_DURATION - 5 * FPS} />
-    <DoskaHook kicker="Kimyo · doska" title="Konsentratsiya: 5 turi" sub="— bitta videoda, formulalari bilan" end={sec(3.1)} top={CT} />
+    <DoskaHook kicker="Kimyo" title="Konsentratsiya: 5 turi" sub="— bitta videoda, formulalari bilan" end={sec(3.1)} top={CT} />
     <Eritma />
     <Usullar />
     <Molyar />
