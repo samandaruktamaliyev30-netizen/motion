@@ -3,6 +3,7 @@ import { Easing, Img, interpolate, spring, staticFile, useCurrentFrame } from "r
 import { loadFont } from "@remotion/fonts";
 import { INTER } from "./StyleCaptions";
 import { toNewAlphabet } from "../kiut2/alphabet";
+import { Plane, Heart, Hand } from "../v40/Kanal40";
 
 /**
  * "DOSKA" — reusable style for every whiteboard video.
@@ -102,7 +103,7 @@ export const Ink: React.FC<{
   const p = interpolate(t, [at, at + dur], [0, 1], { ...clamp, easing: Easing.inOut(Easing.quad) });
   if (p <= 0) return null;
   return (
-    <div style={{ fontFamily: hand ? CAVEAT : INTER, fontWeight: weight ?? (hand ? 700 : 800), fontSize: size, color, lineHeight: 1.05, whiteSpace: "nowrap", clipPath: `inset(-20% ${(1 - p) * 100}% -20% -2%)`, ...style }}>
+    <div style={{ fontFamily: hand ? CAVEAT : INTER, fontWeight: weight ?? (hand ? 700 : 800), fontSize: size, color, lineHeight: 1.05, whiteSpace: "nowrap", clipPath: p >= 1 ? "none" : `inset(-20% ${(1 - p) * 100}% -20% -2%)`, paddingRight: 6, ...style }}>
       {children}
     </div>
   );
@@ -292,3 +293,52 @@ export const DoskaHook: React.FC<{ kicker: string; title: string; sub?: string; 
     </div>
   );
 };
+
+// ── small shared bits (from v55) ─────────────────────────────────────────────
+export const Chip: React.FC<{ t: number; at: number; children: React.ReactNode; dark?: boolean; size?: number }> = ({ t, at, children, dark, size = 30 }) => {
+  const p = pop(t, at);
+  return (
+    <div style={{ display: "inline-flex", alignItems: "center", gap: 10, padding: "10px 20px", borderRadius: 14, background: dark ? D.navy : D.pale, color: dark ? "white" : D.ink, border: `2px solid ${dark ? D.navy : "rgba(63,91,216,0.35)"}`, fontFamily: INTER, fontWeight: 800, fontSize: size, transform: `scale(${p})`, opacity: Math.min(1, p * 2) }}>
+      {children}
+    </div>
+  );
+};
+export const Note: React.FC<{ t: number; at: number; children: React.ReactNode; size?: number; color?: string }> = ({ t, at, children, size = 34, color = D.ink }) => {
+  const p = interpolate(t, [at, at + 10], [0, 1], { ...clamp, easing: EASE });
+  return <div style={{ fontFamily: INTER, fontWeight: 600, fontSize: size, color, opacity: p, transform: `translateX(${(1 - p) * 20}px)`, lineHeight: 1.25 }}>{children}</div>;
+};
+
+export const DoskaSub: React.FC<{ dur: number; top?: number }> = ({ dur, top = 1380 }) => {
+  const f = useCurrentFrame();
+  const A = dur - 5 * FPS + 6;
+  if (f < A) return null;
+  const t = f - A;
+  const inP = spring({ frame: t, fps: FPS, config: { damping: 14, stiffness: 170 } });
+  const PX = [-110, 0, 140], TAP = [14, 24, 36];
+  const cx = interpolate(t, [1, TAP[0], TAP[0] + 2, TAP[1], TAP[1] + 2, TAP[2]], [260, PX[0], PX[0], PX[1], PX[1], PX[2] + 40], { ...clamp, easing: EASE });
+  const cy = interpolate(t, [1, TAP[0]], [220, 30], { ...clamp, easing: EASE });
+  const press = (i: number) => {
+    const d = t - TAP[i];
+    return d >= 0 && d < 6 ? 1 - Math.sin((d / 6) * Math.PI) * 0.18 : 1;
+  };
+  const liked = t >= TAP[1];
+  const subbed = t >= TAP[2] + 2;
+  const hp = liked ? spring({ frame: t - TAP[1], fps: FPS, config: { damping: 8, stiffness: 260 } }) : 0;
+  return (
+    <div style={{ position: "absolute", top, left: 0, right: 0, display: "flex", justifyContent: "center", transform: `scale(${0.6 + 0.4 * inP})`, opacity: Math.min(1, inP * 1.6), fontFamily: INTER }}>
+      <div style={{ position: "relative", background: "white", borderRadius: 22, padding: "12px 14px", display: "flex", alignItems: "center", gap: 14, boxShadow: "0 14px 40px rgba(0,0,0,0.35)" }}>
+        <div style={{ transform: `scale(${press(0)})` }}><Plane s={52} /></div>
+        <div style={{ transform: `scale(${press(1) * (liked ? 1 + Math.sin(Math.min(1, hp) * Math.PI) * 0.25 : 1)})` }}>
+          <Heart s={56} col={liked ? "#e8304a" : "#f07ba0"} />
+        </div>
+        <div style={{ fontWeight: 700, fontSize: 30, color: "white", padding: "13px 24px", borderRadius: 14, minWidth: 240, textAlign: "center", background: subbed ? "#a9a9a9" : "#2731d6", transform: `scale(${press(2)})` }}>
+          {subbed ? N("Obuna bo'lingan") : N("Obuna bo'lish")}
+        </div>
+        <div style={{ position: "absolute", left: `calc(50% + ${cx}px)`, top: 40 + cy, opacity: interpolate(t, [1, 3, TAP[2] + 6, TAP[2] + 10], [0, 1, 1, 0], clamp) }}>
+          <Hand />
+        </div>
+      </div>
+    </div>
+  );
+};
+
