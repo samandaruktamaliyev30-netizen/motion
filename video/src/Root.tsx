@@ -1,3 +1,4 @@
+import { Gl2, DURATION as GL2_D } from "./gl2/Gl2";
 import { Gl, DURATION as GL_D } from "./gl/Gl";
 import { Composition } from "remotion";
 import { Reel } from "./reel/Reel";
@@ -153,6 +154,7 @@ export const RemotionRoot: React.FC = () => {
         height={1920}
       />
       <Composition id="Bayram" component={Gl} durationInFrames={GL_D} fps={30} width={1080} height={1920} />
+      <Composition id="Bayram2" component={Gl2} durationInFrames={GL2_D} fps={30} width={1080} height={1920} />
     </>
   );
 };
