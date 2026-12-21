@@ -69,7 +69,7 @@ const Scene: React.FC<{ a: number; b: number; children: (t: number) => React.Rea
   const f = useCurrentFrame();
   if (f < s(a) || f >= s(b)) return null;
   const t = f - s(a);
-  const o = interpolate(f, [s(a), s(a) + fade, s(b) - 3, s(b)], [0, 1, 1, 0.0], clamp);
+  const o = a === 0 ? interpolate(f, [0, fade], [0, 1], clamp) : 1;
   return <AbsoluteFill style={{ background: bg, opacity: Math.max(o, 0.001) }}>{children(t)}</AbsoluteFill>;
 };
 /** clip that starts with the scene; push-in, slam on entry */
