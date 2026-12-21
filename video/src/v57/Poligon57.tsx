@@ -100,8 +100,9 @@ const BrollIn: React.FC<BP & { len: number }> = ({ len, src, off = 0, push = [1.
     <AbsoluteFill style={{ clipPath: clip }}>
       <AbsoluteFill style={{ background: BG }}>
         <AbsoluteFill style={{ transform: `scale(${z + (1 - m) * 0.22}) rotate(${(1 - m) * -1.5}deg)` }}>
-          <Video src={F(src)} muted trimBefore={s(off)} />
+          <Video src={src.startsWith("v57/") ? staticFile(src) : F(src)} muted trimBefore={s(off)} />
         </AbsoluteFill>
+        <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(0,0,0,0.55), rgba(0,0,0,0) 28%)" }} />
         <Grain />
         <Vignette />
         <Brackets o={interpolate(t, [4, 12], [0, 1], clamp)} />
@@ -180,6 +181,7 @@ const Boom = () => {
 };
 
 const V = (p: string) => staticFile(`v57/${p}`);
+const NBL: [string, boolean][] = [["O'ZBEKISTON", true], ["QIRG'IZISTON", false], ["TURKMANISTON", false], ["TOJIKISTON", false], ["ROSSIYA", false], ["XITOY", false], ["MONG'OLIYA", false]];
 const GLOBE_A = 3.151, GLOBE_B = 10.349;
 const MapScene = () => {
   const f = useCurrentFrame();
@@ -196,6 +198,7 @@ const MapScene = () => {
   const yr = pop(t, r(3.48));
   const dt = interpolate(t, [r(4.86), r(5.4)], [0, 1], { ...clamp, easing: EASE });
   const rds = interpolate(t, [r(6.2), r(6.8)], [0, 1], { ...clamp, easing: EASE });
+  const nbO = interpolate(t, [r(5.0), r(5.6), r(7.0), r(7.5)], [0, 1, 1, 0], clamp);
   const kzO = interpolate(t, [r(4.3), r(4.9), r(6.0), r(6.6)], [0, 1, 1, 0], clamp);
   const bh = 300 * interpolate(t, [r(5.8), r(6.6)], [0, 1], { ...clamp, easing: EASE });
   const lab = interpolate(t, [r(6.4), r(7.0)], [0, 1], { ...clamp, easing: EASE });
@@ -206,6 +209,11 @@ const MapScene = () => {
         <Video src={V("globe.mp4")} muted />
       </Sequence>
       <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(0,0,0,0.35), rgba(0,0,0,0) 22%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.75))" }} />
+      {NBL.map(([name, big], j) => {
+        const lx = tr[6 + j * 3], ly = tr[7 + j * 3], lc = tr[8 + j * 3];
+        if (lc < 0.15 || lx < 40 || lx > 1040 || ly < 120 || ly > 1250) return null;
+        return <div key={name} style={{ position: "absolute", left: lx, top: ly, transform: "translate(-50%,-50%)", opacity: nbO, fontFamily: INTER, fontWeight: big ? 800 : 700, fontSize: big ? 26 : 21, letterSpacing: 6, color: big ? "white" : "rgba(255,255,255,0.82)", textShadow: "0 2px 10px rgba(0,0,0,0.9)", whiteSpace: "nowrap" }}>{N(name)}</div>;
+      })}
       <div style={{ position: "absolute", left: kx, top: ky, transform: "translate(-50%,-50%)", opacity: kzO, fontFamily: INTER, fontWeight: 800, fontSize: 34, letterSpacing: 10, color: "white", textShadow: "0 2px 14px rgba(0,0,0,0.8)" }}>{N("QOZOG'ISTON")}</div>
       {mk > 0 && (
         <>
@@ -632,7 +640,7 @@ export const Poligon57: React.FC = () => {
       <Speaker />
       <Boom />
       <MapScene />
-      <Broll a={10.349} b={13.948} src="steppe.mp4">
+      <Broll a={10.349} b={13.948} src="v57/steppe.mp4">
         {(t) => (
           <>
             <Label t={t} kicker="50°07′ N · 78°43′ E" title="Semipalatinsk poligoni" sub="Qozog'iston · ≈ 18 500 km²" />
@@ -645,7 +653,7 @@ export const Poligon57: React.FC = () => {
       </Broll>
       <PolygonCard />
       <CounterCard />
-      <Broll a={20.542} b={24.141} src="rock.mp4" off={1.5} word="1949" mask="wipe">
+      <Broll a={20.542} b={24.141} src="v57/rock.mp4" off={0.3} word="1949" mask="wipe">
         {(t) => (
           <>
             <Label t={t} kicker="RDS-1 · «ground zero» · bugun" title="Birinchi bomba portlagan nuqta" sub="Erib, shishaga aylangan tuproq bo'laklari" />
@@ -654,7 +662,7 @@ export const Poligon57: React.FC = () => {
         )}
       </Broll>
       <ClosureCard />
-      <Broll a={37.33} b={42.741} src="lake.mp4" off={2} word="ATOM KO'LI">
+      <Broll a={37.33} b={42.741} src="v57/lake.mp4" word="ATOM KO'LI">
         {(t) => (
           <>
             <Label t={t} kicker="Chagan · «atom ko'li»" title="Portlashdan qolgan krater-ko'l" sub="1965-yil 15-yanvar, yer ostidagi portlash" />
@@ -662,7 +670,7 @@ export const Poligon57: React.FC = () => {
           </>
         )}
       </Broll>
-      <Broll a={42.741} b={45.132} src="dosi.mp4" off={1.2} push={[1.04, 1.12]} word="RADIATSIYA" mask="wipe">
+      <Broll a={42.741} b={45.132} src="v57/dosi.mp4" push={[1.04, 1.12]} word="RADIATSIYA" mask="wipe">
         {(t) => (
           <>
             <Label t={t} kicker="O'lchov · RDS-1 joyi" title="Radiatsiya hali ham bor" />
@@ -673,7 +681,7 @@ export const Poligon57: React.FC = () => {
       </Broll>
       <Soil />
       <DecayCard />
-      <Broll a={50.543} b={56.557} src="wide.mp4" push={[1.0, 1.08]}>
+      <Broll a={50.543} b={56.557} src="v57/wide.mp4" push={[1.0, 1.08]}>
         {(t) => (
           <>
             <Label t={t} kicker="Semipalatinsk · bugun" title="Yopilganiga 30 yildan oshdi" />
