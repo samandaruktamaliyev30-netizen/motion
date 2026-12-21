@@ -574,10 +574,6 @@ const Speaker = () => {
     const prev = i % 2 ? 1.0 : 1.1;
     if (f >= s(d)) z = interpolate(f, [s(d), s(d) + 4], [i ? prev : 1, v], { ...clamp, easing: EASE });
   });
-  // half-phrase micro punch (beat 4 of every phrase)
-  BEATS.forEach((b, i) => {
-    if (i % 8 === 4 && f >= s(b) && f < s(b) + 8) z += interpolate(f - s(b), [0, 2, 8], [0, 0.025, 0], clamp);
-  });
   return (
     <AbsoluteFill style={{ transform: `scale(${z})`, transformOrigin: "540px 560px" }}>
       <Video src={F("plate.mp4")} muted />
@@ -585,34 +581,7 @@ const Speaker = () => {
   );
 };
 
-/** beat engine: pump on every beat, slam + shake + cold flash on phrase downbeats */
-const beatAmt = (f: number) => {
-  let pump = 0, slam = 0;
-  BEATS.forEach((b, i) => {
-    const d = f - s(b);
-    if (d < 0 || d > 10) return;
-    if (i % 8 === 0) slam = Math.max(slam, interpolate(d, [0, 1, 10], [0.6, 1, 0], clamp));
-    else pump = Math.max(pump, interpolate(d, [0, 1, 6], [0.5, 1, 0], clamp));
-  });
-  return { pump, slam };
-};
-const BeatFX: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const f = useCurrentFrame();
-  const { pump, slam } = beatAmt(f);
-  const sh = slam * 9;
-  const k = 1 + pump * 0.012 + slam * 0.04;
-  return (
-    <AbsoluteFill style={{ transform: `translate(${Math.sin(f * 3.1) * sh}px, ${Math.cos(f * 2.3) * sh}px) scale(${k})` }}>
-      {children}
-      {slam > 0 && (
-        <>
-          <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(170,215,255,1), rgba(255,255,255,1))", opacity: slam * 0.18, mixBlendMode: "screen" }} />
-          <div style={{ position: "absolute", left: 0, right: 0, top: `${(1 - slam) * 100}%`, height: 6, background: "rgba(160,215,255,0.8)", boxShadow: "0 0 30px rgba(120,190,255,0.9)", opacity: slam }} />
-        </>
-      )}
-    </AbsoluteFill>
-  );
-};
+const BeatFX: React.FC<{ children: React.ReactNode }> = ({ children }) => <AbsoluteFill>{children}</AbsoluteFill>;
 /** 8-step beat ticker under the chapter HUD */
 const BeatTicker = () => {
   const f = useCurrentFrame();
