@@ -56,6 +56,7 @@ import { Poligon57, POLIGON57_DURATION } from "./v57/Poligon57";
 import { Simob58, SIMOB58_DURATION } from "./v58/Simob58";
 import { Atir59, ATIR59_DURATION } from "./v59/Atir59";
 import { Doc60, DOC60_DURATION } from "./v60/Doc60";
+import { Doska61, DOSKA61_DURATION } from "./v61/Doska61";
 import { Salyut48, SALYUT48_DURATION } from "./v48/Salyut48";
 import { Gaz47, GAZ47_DURATION } from "./v47/Gaz47";
 import { Idish46, IDISH46_DURATION } from "./v46/Idish46";
@@ -144,6 +145,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="Simob58" component={Simob58} durationInFrames={SIMOB58_DURATION} fps={30} width={1080} height={1920} />
       <Composition id="Atir59" component={Atir59} durationInFrames={ATIR59_DURATION} fps={30} width={1080} height={1920} />
       <Composition id="Doc60" component={Doc60} durationInFrames={DOC60_DURATION} fps={30} width={1080} height={1920} />
+      <Composition id="Doska61" component={Doska61} durationInFrames={DOSKA61_DURATION} fps={30} width={1080} height={1920} />
     </>
   );
 };
