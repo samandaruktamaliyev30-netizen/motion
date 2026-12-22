@@ -29,14 +29,18 @@ const MONO: React.CSSProperties = { fontFamily: INTER, letterSpacing: 3, textTra
 const pop = (t: number, at: number) => (t < at ? 0 : spring({ frame: t - at, fps: FPS, config: { damping: 12, stiffness: 190 } }));
 
 // ── glass card ──────────────────────────────────────────────────────────────
+const Compact = React.createContext(false);
 const Card: React.FC<{ a: number; b: number; h: number; tag: string; children: (t: number) => React.ReactNode }> = ({ a, b, h, tag, children }) => {
   const f = useCurrentFrame();
   if (f < s(a) || f >= s(b)) return null;
   const t = f - s(a);
   const inP = spring({ frame: t, fps: FPS, config: { damping: 16, stiffness: 150 } });
   const out = interpolate(f, [s(b) - 8, s(b)], [1, 0], clamp);
+  const compact = React.useContext(Compact);
+  const SC = compact ? 0.76 : 1;
+  const shift = compact ? 1830 - (CT + h) : 0; // pin the card's bottom near the lower edge
   return (
-    <div style={{ position: "absolute", left: 50, right: 50, top: CT, height: h, borderRadius: 32, background: "linear-gradient(160deg, rgba(36,58,104,0.9), rgba(9,16,34,0.94) 65%)", border: "1.5px solid rgba(190,215,255,0.35)", boxShadow: "0 30px 70px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.25)", overflow: "hidden", opacity: Math.min(1, inP * 1.4) * out, transform: `translateY(${(1 - inP) * 70}px) scale(${0.96 + 0.04 * Math.min(1, inP)})`, fontFamily: INTER, color: "white" }}>
+    <div style={{ position: "absolute", left: 50, right: 50, top: CT + shift, height: h, borderRadius: 32, transformOrigin: "50% 100%", background: "linear-gradient(160deg, rgba(36,58,104,0.9), rgba(9,16,34,0.94) 65%)", border: "1.5px solid rgba(190,215,255,0.35)", boxShadow: "0 30px 70px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.25)", overflow: "hidden", opacity: Math.min(1, inP * 1.4) * out, transform: `translateY(${(1 - inP) * 70}px) scale(${SC * (0.96 + 0.04 * Math.min(1, inP))})`, fontFamily: INTER, color: "white" }}>
       <div style={{ position: "absolute", left: 44, top: 30, ...MONO, fontSize: 22, fontWeight: 800, color: SKY, display: "flex", alignItems: "center", gap: 10 }}>
         <span style={{ width: 10, height: 10, borderRadius: 5, background: SKY, boxShadow: `0 0 10px ${SKY}` }} />
         {N(tag)}
@@ -316,11 +320,77 @@ const StepsCard = () => (
   </Card>
 );
 
-// ── plate: B&W hook → colour ─────────────────────────────────────────────────
-const Plate = () => {
+const PUNCH: [number, number][] = [[3.12, 1.0], [4.86, 1.1], [11.04, 1.0], [12.74, 1.14], [13.6, 1.05], [14.54, 1.0], [20.64, 1.1], [25.92, 1.03], [29.22, 1.0], [34.5, 1.09], [38.36, 1.0], [43.76, 1.08], [50.12, 1.0], [55.16, 1.12]];
+const SECTIONS: [number, string][] = [[3.12, "Simob"], [14.54, "Mumkin emas"], [20.64, "Nega?"], [29.22, "Nima qilish kerak"]];
+/** soft light-wipe between sections */
+const SectionFx = () => {
   const f = useCurrentFrame();
-  const bw = interpolate(f, [s(HOOK) - 3, s(HOOK) + 3], [1, 0], clamp);
-  const z = f < s(HOOK) ? interpolate(f, [0, s(HOOK)], [1.08, 1.02], clamp) : interpolate(f, [s(HOOK), SIMOB58_DURATION], [1.0, 1.04], clamp);
+  let o = 0, x = 0;
+  SECTIONS.slice(1).forEach(([t0]) => {
+    const d = f - s(t0);
+    if (d >= -2 && d < 10) {
+      o = Math.max(o, interpolate(d, [-2, 1, 10], [0, 0.45, 0], clamp));
+      x = interpolate(d, [-2, 10], [-40, 140], clamp);
+    }
+  });
+  if (o <= 0) return null;
+  return <AbsoluteFill style={{ background: `linear-gradient(105deg, rgba(255,255,255,0) ${x - 40}%, rgba(200,225,255,0.95) ${x}%, rgba(255,255,255,0) ${x + 40}%)`, opacity: o, mixBlendMode: "screen" }} />;
+};
+/** top bar: topic + section progress */
+const TopBar = () => {
+  const f = useCurrentFrame();
+  const inP = interpolate(f, [s(3.2), s(3.7)], [0, 1], { ...clamp, easing: EASE });
+  const out = interpolate(f, [SIMOB58_DURATION - 160, SIMOB58_DURATION - 150], [1, 0], clamp);
+  let cur = 0;
+  SECTIONS.forEach(([t0], i) => {
+    if (f >= s(t0)) cur = i;
+  });
+  return (
+    <div style={{ position: "absolute", top: 70, left: 0, right: 0, display: "flex", justifyContent: "center", opacity: inP * out, transform: `translateY(${(1 - inP) * -30}px)`, fontFamily: INTER }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 14, background: "rgba(11,21,48,0.88)", borderRadius: 40, padding: "10px 22px 10px 10px", boxShadow: "0 10px 30px rgba(0,0,0,0.3)" }}>
+        <div style={{ background: NO, color: "white", borderRadius: 30, padding: "6px 14px", fontWeight: 900, fontSize: 20, letterSpacing: 2 }}>{N("XAVFSIZLIK")}</div>
+        <div style={{ color: "white", fontWeight: 700, fontSize: 24 }}>{N(SECTIONS[cur][1])}</div>
+        <div style={{ display: "flex", gap: 6, marginLeft: 4 }}>
+          {SECTIONS.map((_, i) => <div key={i} style={{ width: i === cur ? 24 : 10, height: 10, borderRadius: 5, background: i <= cur ? SKY : "rgba(255,255,255,0.25)" }} />)}
+        </div>
+      </div>
+    </div>
+  );
+};
+/** "Xavotir yo'q" reassurance chip + question */
+const Calm = () => {
+  const f = useCurrentFrame();
+  const a = s(12.74), b = s(14.45);
+  if (f < a || f >= b) return null;
+  const t = f - a;
+  const p = pop(t, 0);
+  const q = interpolate(t, [s(13.6) - a, s(13.6) - a + 8], [0, 1], { ...clamp, easing: EASE });
+  const out = interpolate(f, [b - 6, b], [1, 0], clamp);
+  return (
+    <div style={{ position: "absolute", left: 0, right: 0, top: 1300, display: "flex", flexDirection: "column", alignItems: "center", gap: 20, opacity: out, fontFamily: INTER }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 14, background: OK, color: "white", borderRadius: 20, padding: "14px 30px", fontWeight: 900, fontSize: 48, transform: `scale(${p})`, boxShadow: "0 16px 40px rgba(63,207,142,0.35)" }}>
+        <svg width={46} height={46} viewBox="0 0 24 24"><path d="M5 12 l5 5 L20 7" fill="none" stroke="white" strokeWidth={3.4} strokeLinecap="round" strokeLinejoin="round" /></svg>
+        {N("Xavotir yo'q")}
+      </div>
+      <div style={{ fontSize: 56, fontWeight: 900, color: "white", textShadow: "0 4px 20px rgba(0,0,0,0.7)", opacity: q, transform: `translateY(${(1 - q) * 20}px)` }}>{N("Unda nima qilish kerak?")}</div>
+    </div>
+  );
+};
+
+// ── plate: B&W hook → colour ─────────────────────────────────────────────────
+const Plate: React.FC<{ noHook?: boolean }> = ({ noHook }) => {
+  const f = useCurrentFrame();
+  const bw = noHook ? 0 : interpolate(f, [s(HOOK) - 3, s(HOOK) + 3], [1, 0], clamp);
+  let z = f < s(HOOK) && !noHook ? interpolate(f, [0, s(HOOK)], [1.08, 1.02], clamp) : interpolate(f, [s(HOOK), SIMOB58_DURATION], [1.0, 1.04], clamp);
+  if (noHook) {
+    // punch-ins on phrase starts (alternating framing, quick ease)
+    let k = 1;
+    PUNCH.forEach(([t0, v], i) => {
+      const prev = i ? PUNCH[i - 1][1] : 1;
+      if (f >= s(t0)) k = interpolate(f, [s(t0), s(t0) + 5], [prev, v], { ...clamp, easing: EASE });
+    });
+    z *= k;
+  }
   return (
     <AbsoluteFill style={{ transform: `scale(${z})`, transformOrigin: "540px 520px", filter: bw > 0 ? `grayscale(${bw}) contrast(${1 + 0.15 * bw})` : undefined }}>
       <Video src={F("plate.mp4")} muted />
@@ -350,16 +420,21 @@ const CH: [number, number, string][] = [
 ];
 const PHRASES = CH.map(([a, b, text]) => ({ from: s(a), to: s(b), text }));
 
-export const Simob58: React.FC = () => (
+export const Simob58: React.FC<{ noHook?: boolean }> = ({ noHook }) => (
+  <Compact.Provider value={!!noHook}>
   <AbsoluteFill style={{ background: "black" }}>
-    <Plate />
-    <HookFx />
-    <Hook />
+    <Plate noHook={noHook} />
+    {!noHook && <HookFx />}
+    {!noHook && <Hook />}
+    {noHook && <SectionFx />}
     <HgCard />
     <NoCard />
     <VaporCard />
     <StepsCard />
     <DoskaSub dur={SIMOB58_DURATION} top={1330} />
-    <StyleCaptions phrases={PHRASES} top={CAP_TOP} size={42} />
+    {noHook && <Calm />}
+    {noHook && <TopBar />}
+    <StyleCaptions phrases={noHook ? PHRASES.filter((p) => p.from < s(12.7) || p.from > s(15)) : PHRASES} top={CAP_TOP} size={42} />
   </AbsoluteFill>
+  </Compact.Provider>
 );
