@@ -7,7 +7,7 @@ import { BEBAS, MONT } from "../med/ui";
 const N = (s: string) => s;
 import { at, BROLL, CLIPS, DURATION, END, r, TOTAL } from "./timeline";
 
-/* "Boboqulov innovatsion maktabi" — education palette: deep navy, school-bus yellow, sky blue, notebook paper.
+/* "Boboqulov variativ maktabi" — education palette: deep navy, school-bus yellow, sky blue, notebook paper.
    Camera: one fixed framing, hard cuts only (no zoom, no blur — the face always stays sharp).
    All graphics sit under the chin; captions are the single white house style. */
 const RAW = staticFile("v21/raw.mp4");
@@ -141,7 +141,7 @@ const Stats: React.FC<{ dur: number; at: number[] }> = ({ dur, at: ts }) => {
   );
 };
 
-/* ---------- brand lockup: cap emblem + BOBOQULOV / INNOVATSION MAKTABI, light sweep, drawn underline ---------- */
+/* ---------- brand lockup: cap emblem + BOBOQULOV / VARIATIV MAKTABI, light sweep, drawn underline ---------- */
 const Brand: React.FC<{ dur: number; tagAt?: number }> = ({ dur, tagAt }) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -165,7 +165,7 @@ const Brand: React.FC<{ dur: number; tagAt?: number }> = ({ dur, tagAt }) => {
           <div>
             <div style={{ fontFamily: MONT, fontWeight: 900, fontSize: 84, color: "white", lineHeight: 1, letterSpacing: -1, clipPath: `inset(0 ${(1 - name) * 100}% 0 0)` }}>{N("BOBOQULOV")}</div>
             <div style={{ height: 6, borderRadius: 3, background: YELLOW, width: `${line * 100}%`, margin: "14px 0 12px" }} />
-            <div style={{ fontFamily: INTER, fontWeight: 700, fontSize: 36, color: YELLOW, letterSpacing: 5 + (1 - sub) * 10, opacity: sub }}>{N("INNOVATSION MAKTABI")}</div>
+            <div style={{ fontFamily: INTER, fontWeight: 700, fontSize: 36, color: YELLOW, letterSpacing: 5 + (1 - sub) * 10, opacity: sub }}>{N("VARIATIV MAKTABI")}</div>
           </div>
         </div>
         {tagAt !== undefined && (
@@ -399,7 +399,7 @@ const EndCard: React.FC = () => {
         <div style={{ width: 110, height: 110, borderRadius: 28, background: YELLOW, display: "flex", alignItems: "center", justifyContent: "center" }}><Cap s={78} /></div>
         <div>
           <div style={{ fontFamily: MONT, fontWeight: 900, fontSize: 54, color: "white", lineHeight: 1 }}>{N("BOBOQULOV")}</div>
-          <div style={{ fontFamily: INTER, fontWeight: 700, fontSize: 28, color: YELLOW, letterSpacing: 5, marginTop: 8 }}>{N("INNOVATSION MAKTABI")}</div>
+          <div style={{ fontFamily: INTER, fontWeight: 700, fontSize: 28, color: YELLOW, letterSpacing: 5, marginTop: 8 }}>{N("VARIATIV MAKTABI")}</div>
         </div>
       </div>
     </AbsoluteFill>
@@ -456,7 +456,7 @@ export const Maktab: React.FC = () => (
 
     <S name="Sarlavha: SIZ KUTGAN YANGILIK" r={A.title}><PlateTitle dur={d(A.title)} /></S>
     <S name="Tajriba: 15+ / o'nlab / yuzlab" r={A.stats}><Stats dur={d(A.stats)} at={[rel(4.69, A.stats), rel(6.64, A.stats), rel(8.08, A.stats)]} /></S>
-    <S name="Brend: Boboqulov innovatsion maktabi" r={A.brand}><Brand dur={d(A.brand)} /></S>
+    <S name="Brend: Boboqulov variativ maktabi" r={A.brand}><Brand dur={d(A.brand)} /></S>
     <S name="Savollar → javob bor" r={A.qs}><Questions dur={d(A.qs)} q2={rel(26.1, A.qs)} ans={rel(29.62, A.qs)} /></S>
     <S name="Sifatli / Zamonaviy / Tizimli / Hamyonbop" r={A.values}><Values dur={d(A.values)} ts={[rel(31.57, A.values), rel(32.29, A.values), rel(33.17, A.values), rel(34.53, A.values)]} /></S>
     <S name="Kuchli boshqaruv + aniq maqsadlar" r={A.pillars}><Pillars dur={d(A.pillars)} t2={rel(43.13, A.pillars)} /></S>
@@ -496,7 +496,7 @@ export const Maktab: React.FC = () => (
       </Sequence>
     ))}
     {/* music sits under the voice, then lifts for the end card */}
-    <Audio name="Music: Pixeln - Freedom (instrumental)" src={staticFile("v21/music.wav")} volume={(fr) => (fr < DURATION ? 0.42 : interpolate(fr, [DURATION, DURATION + 15, TOTAL - 25, TOTAL], [0.42, 0.85, 0.85, 0], clamp))} />
+    <Audio name="Music: Gabrielis - Princeps Caeli" src={staticFile("v21/music.wav")} volume={(fr) => (fr < DURATION ? 0.42 : interpolate(fr, [DURATION, DURATION + 15, TOTAL - 25, TOTAL], [0.42, 0.85, 0.85, 0], clamp))} />
   </AbsoluteFill>
 );
 

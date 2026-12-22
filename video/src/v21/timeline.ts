@@ -1,4 +1,4 @@
-// "Boboqulov innovatsion maktabi" e'loni — source footage/v21/kadr/main.mp4 (Bobodost "53.mp4", 69.5 s, 4K, white-wall set).
+// "Boboqulov variativ maktabi" e'loni — source footage/v21/kadr/main.mp4 (Bobodost "53.mp4", 69.5 s, 4K, white-wall set).
 // Source joins at 4.53, 17.73, 22.67, 31.33, 36.93, 57.90, 61.13, 65.13 s; pauses >= 0.35 s cut (0.08 s kept each side).
 export const FPS = 30;
 
