@@ -22,6 +22,7 @@ import { Tizimsiz, TIZIMSIZ_DURATION } from "./v17/Tizimsiz";
 import { Ojiz, OJIZ_DURATION } from "./v18/Ojiz";
 import { Xodim, XODIM_DURATION } from "./v19/Xodim";
 import { Besh, BESH_DURATION } from "./v20/Besh";
+import { Maktab, MAKTAB_DURATION } from "./v21/Maktab";
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -54,6 +55,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="EngOjizTaraf" component={Ojiz} durationInFrames={OJIZ_DURATION} fps={30} width={1080} height={1920} />
       <Composition id="XodimlarKetadi" component={Xodim} durationInFrames={XODIM_DURATION} fps={30} width={1080} height={1920} />
       <Composition id="BeshBiznes" component={Besh} durationInFrames={BESH_DURATION} fps={30} width={1080} height={1920} />
+      <Composition id="BoboqulovMaktabi" component={Maktab} durationInFrames={MAKTAB_DURATION} fps={30} width={1080} height={1920} />
       <Composition id="BiznesEgasimisiz" component={Egasi} durationInFrames={EGASI_DURATION} fps={30} width={1080} height={1920} />
       <Composition id="NegaTezRivojlanmaydi" component={Biz} durationInFrames={BIZ_DURATION} fps={30} width={1080} height={1920} />
       <Composition id="IkkiXilOdam" component={Ikki} durationInFrames={IKKI_DURATION} fps={30} width={1080} height={1920} />
