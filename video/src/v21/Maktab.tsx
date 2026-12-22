@@ -444,6 +444,20 @@ const A = {
 };
 const HIDE: [number, number][] = Object.values(A).map((x) => [x.from, x.to]);
 const CUTS = BR.flatMap((b) => [b.from, b.to]);
+// speaker-to-speaker cuts left by removed pauses (not hidden by B-roll): soft light flash + swoosh so the jump reads as a transition
+const JUMPS = CLIPS.slice(1).map((c) => c.out).filter((c) => !BR.some((b) => c > b.from && c < b.to) && !BR.some((b) => Math.abs(c - b.from) < 2 || Math.abs(c - b.to) < 2));
+const CutFlash: React.FC = () => {
+  const f = useCurrentFrame();
+  const j = JUMPS.find((c) => f >= c - 2 && f < c + 5);
+  if (j === undefined) return null;
+  const k = interpolate(f - j, [-2, 0, 5], [0, 1, 0], clamp);
+  return (
+    <AbsoluteFill style={{ pointerEvents: "none" }}>
+      <AbsoluteFill style={{ background: "radial-gradient(ellipse at 85% 15%, rgba(255,240,210,0.9), rgba(255,255,255,0.35) 45%, transparent 75%)", opacity: 0.55 * k, mixBlendMode: "screen" }} />
+      <AbsoluteFill style={{ background: "white", opacity: 0.12 * k }} />
+    </AbsoluteFill>
+  );
+};
 const WH = ["rm-whoosh", "whoosh", "rm-whip"];
 
 export const Maktab: React.FC = () => (
@@ -452,6 +466,7 @@ export const Maktab: React.FC = () => (
       <SpeakerClips />
     </AbsoluteFill>
     <Broll />
+    <CutFlash />
     <StyleCaptions phrases={PHRASES} top={CAP_TOP} hide={HIDE} />
 
     <S name="Sarlavha: SIZ KUTGAN YANGILIK" r={A.title}><PlateTitle dur={d(A.title)} /></S>
@@ -488,7 +503,8 @@ export const Maktab: React.FC = () => (
     <Sfx name="riser" f={A.brand2.from - 20} v={0.12} />
     <Sfx name="ding" f={A.brand2.from + 4} v={0.2} />
     <Sfx name="rm-whoosh" f={A.end.from - 4} v={0.3} />
-    {CUTS.map((c, i) => <Sfx key={`c${i}`} name={WH[i % 3]} f={c - 3} v={0.09} />)}
+    {CUTS.map((c, i) => <Sfx key={`c${i}`} name={WH[i % 3]} f={c - 3} v={0.12} />)}
+    {JUMPS.map((c, i) => <Sfx key={`j${i}`} name={i % 2 ? "whoosh" : "rm-whoosh"} f={c - 4} v={0.16} />)}
 
     {CLIPS.map((c, i) => (
       <Sequence key={i} name={`Ovoz ${i + 1} (asl)`} from={c.out} durationInFrames={c.srcEnd - c.srcStart}>
@@ -496,7 +512,7 @@ export const Maktab: React.FC = () => (
       </Sequence>
     ))}
     {/* music sits under the voice, then lifts for the end card */}
-    <Audio name="Music: Gabrielis - Princeps Caeli" src={staticFile("v21/music.wav")} volume={(fr) => (fr < DURATION ? 0.42 : interpolate(fr, [DURATION, DURATION + 15, TOTAL - 25, TOTAL], [0.42, 0.85, 0.85, 0], clamp))} />
+    <Audio name="Music: Gabrielis - Princeps Caeli (from 3:05, beat-aligned to the cuts)" src={staticFile("v21/music.wav")} volume={(fr) => (fr < DURATION ? 0.42 : interpolate(fr, [DURATION, DURATION + 15, TOTAL - 25, TOTAL], [0.42, 0.85, 0.85, 0], clamp))} />
   </AbsoluteFill>
 );
 
