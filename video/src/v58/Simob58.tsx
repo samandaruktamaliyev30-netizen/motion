@@ -30,11 +30,14 @@ const pop = (t: number, at: number) => (t < at ? 0 : spring({ frame: t - at, fps
 
 // ── glass card ──────────────────────────────────────────────────────────────
 const Compact = React.createContext(false);
+/** first visible frame when the composition is shown cut (cards that are already on screen re-enter from here) */
+const CutStart = React.createContext(0);
 const Card: React.FC<{ a: number; b: number; h: number; tag: string; children: (t: number) => React.ReactNode }> = ({ a, b, h, tag, children }) => {
   const f = useCurrentFrame();
   if (f < s(a) || f >= s(b)) return null;
   const t = f - s(a);
-  const inP = spring({ frame: t, fps: FPS, config: { damping: 16, stiffness: 150 } });
+  const cut = React.useContext(CutStart);
+  const inP = spring({ frame: f - Math.max(s(a), cut), fps: FPS, config: { damping: 16, stiffness: 150 } });
   const out = interpolate(f, [s(b) - 8, s(b)], [1, 0], clamp);
   const compact = React.useContext(Compact);
   const SC = compact ? 0.76 : 1;
@@ -339,7 +342,8 @@ const SectionFx = () => {
 /** top bar: topic + section progress */
 const TopBar = () => {
   const f = useCurrentFrame();
-  const inP = interpolate(f, [s(3.2), s(3.7)], [0, 1], { ...clamp, easing: EASE });
+  const cut = React.useContext(CutStart);
+  const inP = interpolate(f, [Math.max(s(3.2), cut), Math.max(s(3.7), cut + 15)], [0, 1], { ...clamp, easing: EASE });
   const out = interpolate(f, [SIMOB58_DURATION - 160, SIMOB58_DURATION - 150], [1, 0], clamp);
   let cur = 0;
   SECTIONS.forEach(([t0], i) => {
@@ -420,7 +424,8 @@ const CH: [number, number, string][] = [
 ];
 const PHRASES = CH.map(([a, b, text]) => ({ from: s(a), to: s(b), text }));
 
-export const Simob58: React.FC<{ noHook?: boolean }> = ({ noHook }) => (
+export const Simob58: React.FC<{ noHook?: boolean; cut?: number }> = ({ noHook, cut = 0 }) => (
+  <CutStart.Provider value={cut}>
   <Compact.Provider value={!!noHook}>
   <AbsoluteFill style={{ background: "black" }}>
     <Plate noHook={noHook} />
@@ -437,4 +442,5 @@ export const Simob58: React.FC<{ noHook?: boolean }> = ({ noHook }) => (
     <StyleCaptions phrases={noHook ? PHRASES.filter((p) => p.from < s(12.7) || p.from > s(15)) : PHRASES} top={CAP_TOP} size={42} />
   </AbsoluteFill>
   </Compact.Provider>
+  </CutStart.Provider>
 );
