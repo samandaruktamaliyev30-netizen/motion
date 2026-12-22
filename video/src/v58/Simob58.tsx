@@ -54,14 +54,14 @@ const Card: React.FC<{ a: number; b: number; h: number; tag: string; children: (
 };
 
 /** liquid-metal droplet */
-const Drop: React.FC<{ x: number; y: number; r: number; o?: number }> = ({ x, y, r, o = 1 }) => (
+export const Drop: React.FC<{ x: number; y: number; r: number; o?: number }> = ({ x, y, r, o = 1 }) => (
   <g opacity={o}>
     <ellipse cx={x} cy={y + r * 0.55} rx={r * 1.05} ry={r * 0.3} fill="rgba(0,0,0,0.35)" />
     <circle cx={x} cy={y} r={r} fill="url(#hgG)" />
     <ellipse cx={x - r * 0.35} cy={y - r * 0.4} rx={r * 0.32} ry={r * 0.2} fill="rgba(255,255,255,0.9)" />
   </g>
 );
-const HgDefs = () => (
+export const HgDefs = () => (
   <defs>
     <radialGradient id="hgG" cx="35%" cy="30%" r="75%">
       <stop offset="0%" stopColor="#ffffff" />
@@ -265,7 +265,7 @@ const VaporCard = () => (
 );
 
 // ── 4. what to do: 5 steps ───────────────────────────────────────────────────
-const Ico: React.FC<{ k: number }> = ({ k }) => {
+export const Ico: React.FC<{ k: number }> = ({ k }) => {
   const st = { fill: "none", stroke: "white", strokeWidth: 4, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
   return (
     <svg width={64} height={64} viewBox="0 0 64 64">
@@ -277,7 +277,7 @@ const Ico: React.FC<{ k: number }> = ({ k }) => {
     </svg>
   );
 };
-const STEPS: [number, string, string][] = [
+export const STEPS: [number, string, string][] = [
   [29.7, "Bolalarni xonadan chiqaring", "hammani singan joydan uzoqlashtiring"],
   [34.5, "Derazalarni oching", "bug' tashqariga chiqib ketsin"],
   [38.4, "Donachalarni karton bilan yig'ing", "qo'lqop kiyib, qog'oz yoki karton yordamida"],
