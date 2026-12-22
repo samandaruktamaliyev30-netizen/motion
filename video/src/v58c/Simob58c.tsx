@@ -249,6 +249,8 @@ const Plate = () => {
     <>
       <AbsoluteFill style={{ transform: `scale(${k})`, transformOrigin: "540px 520px" }}>
         <Video src={P("plate.mp4")} muted />
+        {/* hide the leftover previous shot before the source jump-cut at frame 154 */}
+        {f < 154 && <Img src={P("first154.png")} style={{ position: "absolute", inset: 0, width: 1080, height: 1920 }} />}
       </AbsoluteFill>
       {flash > 0 && <AbsoluteFill style={{ background: "white", opacity: flash }} />}
     </>
