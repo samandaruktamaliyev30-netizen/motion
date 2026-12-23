@@ -77,7 +77,7 @@ export const RemontXarajat: React.FC = () => (
         <Audio src={staticFile(`sfx/${file}`)} volume={vol} />
       </Sequence>
     ))}
-    <Audio name="Music: Pharrell – instrumental" src={F("music.wav")} volume={(f) => MUSIC_VOL(f)} />
+    <Audio name="Music: LoVibe" src={F("music.wav")} volume={(f) => MUSIC_VOL(f)} />
   </AbsoluteFill>
 );
 

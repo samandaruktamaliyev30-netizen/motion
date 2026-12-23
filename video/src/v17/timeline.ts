@@ -65,7 +65,7 @@ export const SFX: [number, string, number][] = [
   [at(41.6), "rm-mouse-click.wav", 0.18],
 ];
 
-// Pharrell – instrumental (from 8 s; the build lands on "Natijada").
+// LoVibe (from 6.4 s; the beat drops with the search scene at 3.6 s).
 export const MUSIC_VOL = (f: number): number => {
   let v = 0.1;
   if (f > DURATION - 25) v *= Math.max(0, (DURATION - f) / 25);
