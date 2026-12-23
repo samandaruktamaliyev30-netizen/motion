@@ -76,7 +76,6 @@ export const Arzon: React.FC = () => {
   const a = sp(f, relF(t56(4.4), R), 14);
   const b = sp(f, relF(t56(5.85), R), 14);
   const draw = k(f, relF(t56(4.5), R), relF(t56(5.6), R));
-  const pix = interpolate(f, [relF(t56(5.9), R), relF(t56(6.4), R)], [1, 14], cl);
   return (
     <AbsoluteFill>
       <LightBg f={f} />
@@ -93,7 +92,7 @@ export const Arzon: React.FC = () => {
         </div>
         <div style={{ ...card, padding: 22, display: "flex", gap: 24, alignItems: "center", opacity: Math.min(1, b * 1.4), transform: `translateX(${(1 - b) * 120}px)` }}>
           <div style={{ position: "relative", width: 340, height: 250, borderRadius: 20, overflow: "hidden" }}>
-            <Img src={F("r_kitchen.jpg")} style={{ width: "100%", height: "100%", objectFit: "cover", filter: `blur(${(pix - 1) * 0.5}px) saturate(${1 - (pix - 1) * 0.04})`, imageRendering: "pixelated" }} />
+            <Img src={F("r_kitchen.jpg")} style={{ width: "100%", height: "100%", objectFit: "cover", transform: `scale(${1.08 - 0.08 * k(f, relF(t56(5.85), R), relF(t56(7.2), R))})` }} />
           </div>
           <div style={{ flex: 1 }}>
             <Pill style={{ background: "#FFF4E0", boxShadow: "none", padding: "6px 16px" }}><Warn size={26} /><T s={24} w={800} c={AMBER}>{N("sifatsiz")}</T></Pill>

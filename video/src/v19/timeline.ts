@@ -1,23 +1,28 @@
 // "Ekspertga javob" edit: hook = another studio's claim (face hidden) → kadr/56.mp4 (30.28 s).
 export const FPS = 30;
 export const HOOK = 152; // 0–5.07 s of the other video ("Lyuboy … men bu gapimga javob beraman.")
-/** output frame for a time in 56.mp4 */
-export const t56 = (sec: number): number => HOOK + Math.round(sec * FPS);
-export const DURATION = HOOK + 908;
+/** 56.mp4 frames 763–780 (25.43–26.03 s, the repeated word "professional") were cut out of raw.mp4 / voice.wav. */
+const CUT = { at: 763, len: 18 };
+/** output frame for a time in the original 56.mp4 */
+export const t56 = (sec: number): number => {
+  const fr = Math.round(sec * FPS);
+  return HOOK + (fr >= CUT.at + CUT.len ? fr - CUT.len : Math.min(fr, CUT.at));
+};
+export const DURATION = HOOK + 890;
 export const FACE = { cx: 520, cy: 660 };
 export const LOW = 1000;
 
-// Jump cuts inside 56.mp4 (output frames): 244, 365, 484, 594, 651, 781, 986 — each sits inside a full-screen scene.
+// Jump cuts (output frames): 244, 365, 484, 594, 651, 781, 915 (our cut of the repeated word), 968 — each sits inside a full-screen scene.
 export const FULL = {
   hook: { from: 0, to: HOOK + 10 },
   arzon: { from: 236, to: 374 }, // covers 244, 365
   chek: { from: 474, to: 604 }, // covers 484, 594
   maqsad: { from: 643, to: 790 }, // covers 651, 781
-  cta: { from: 978, to: DURATION }, // covers 986
+  cta: { from: 905, to: DURATION }, // covers 915 and 968
 };
 export const M = {
   savol: { from: t56(8.4), to: t56(10.73) },
-  obyekt: { from: 790, to: 915 },
+  obyekt: { from: 790, to: 909 },
 };
 
 export const SHOTS: [number, number, number, number][] = [
@@ -50,7 +55,7 @@ export const SFX: [number, string, number][] = [
   [t56(22.06), "pop.wav", 0.06],
   [t56(23.04), "pop.wav", 0.06],
   [t56(24.36), "rm-ding.wav", 0.05],
-  [978, "rm-whoosh.wav", 0.07],
+  [905, "rm-whoosh.wav", 0.07],
   [t56(28.4), "rm-mouse-click.wav", 0.18],
 ];
 

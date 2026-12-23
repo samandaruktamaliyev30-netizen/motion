@@ -26,7 +26,7 @@ const SRC: [number, string][] = [
   [19.68, "to‘liq loyihani tayyorlash."],
   [20.88, "Siz ham kvartira, ofis hamda noturar obyektlaringiz uchun"],
   [24.36, "professional jamoadan"],
-  [25.58, "professional interyer dizayn xizmatini xohlasangiz,"],
+  [26.04, "interyer dizayn xizmatini xohlasangiz,"],
   [27.62, "pastdagi tugmani bosing va bepul konsultatsiyadan o‘ting."],
 ];
 export const PHRASES: Phrase[] = SRC.map(([s, text], i) => ({
