@@ -19,6 +19,7 @@ import { Obyekt, OBYEKT_DURATION } from "./v14/Obyekt";
 import { UyQurish, UYQURISH_DURATION } from "./v15/UyQurish";
 import { QurilishHamkor, QURILISHHAMKOR_DURATION } from "./v16/QurilishHamkor";
 import { RemontXarajat, REMONTXARAJAT_DURATION } from "./v17/RemontXarajat";
+import { ArzonDizayn, ARZONDIZAYN_DURATION } from "./v18/ArzonDizayn";
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -55,6 +56,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="UyQurish" component={UyQurish} durationInFrames={UYQURISH_DURATION} fps={30} width={1080} height={1920} />
       <Composition id="QurilishHamkor" component={QurilishHamkor} durationInFrames={QURILISHHAMKOR_DURATION} fps={30} width={1080} height={1920} />
       <Composition id="RemontXarajat" component={RemontXarajat} durationInFrames={REMONTXARAJAT_DURATION} fps={30} width={1080} height={1920} />
+      <Composition id="ArzonDizayn" component={ArzonDizayn} durationInFrames={ARZONDIZAYN_DURATION} fps={30} width={1080} height={1920} />
     </>
   );
 };
