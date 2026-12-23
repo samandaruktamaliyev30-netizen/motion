@@ -68,7 +68,7 @@ export const EkspertJavob: React.FC = () => (
       <StyleCaptions phrases={HOOK_PHRASES} top={1380} scale={0.85} />
     </Full>
     <Full name="Arzon dizayn: faqat planirovka / sifatsiz 3D" r={FULL.arzon}><Arzon /></Full>
-    <Full name="Hisob: chizmalar va smeta alohida" r={FULL.chek}><Chek /></Full>
+    <Full name="Hisob: chizmalar va smeta alohida" r={FULL.chek} fadeOut={false}><Chek /></Full>
     <Full name="Maqsadimiz: to‘liq loyiha (jamoa)" r={FULL.maqsad}><Maqsad /></Full>
     <Full name="CTA: bepul konsultatsiya" r={FULL.cta} fadeOut={false}><Cta /></Full>
 
