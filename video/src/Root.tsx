@@ -18,6 +18,7 @@ import { Ofis, OFIS_DURATION } from "./v13/Ofis";
 import { Obyekt, OBYEKT_DURATION } from "./v14/Obyekt";
 import { UyQurish, UYQURISH_DURATION } from "./v15/UyQurish";
 import { QurilishHamkor, QURILISHHAMKOR_DURATION } from "./v16/QurilishHamkor";
+import { RemontXarajat, REMONTXARAJAT_DURATION } from "./v17/RemontXarajat";
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -53,6 +54,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="KattaObyekt" component={Obyekt} durationInFrames={OBYEKT_DURATION} fps={30} width={1080} height={1920} />
       <Composition id="UyQurish" component={UyQurish} durationInFrames={UYQURISH_DURATION} fps={30} width={1080} height={1920} />
       <Composition id="QurilishHamkor" component={QurilishHamkor} durationInFrames={QURILISHHAMKOR_DURATION} fps={30} width={1080} height={1920} />
+      <Composition id="RemontXarajat" component={RemontXarajat} durationInFrames={REMONTXARAJAT_DURATION} fps={30} width={1080} height={1920} />
     </>
   );
 };
