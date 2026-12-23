@@ -79,7 +79,7 @@ export const ArzonDizayn: React.FC = () => (
         <Audio src={staticFile(`sfx/${file}`)} volume={vol} />
       </Sequence>
     ))}
-    <Audio name="Music: The xx – Intro (sokin qismi)" src={F("music.wav")} volume={(f) => MUSIC_VOL(f)} />
+    <Audio name="Music: The xx – Intro (avj qismi)" src={F("music.wav")} volume={(f) => MUSIC_VOL(f)} />
   </AbsoluteFill>
 );
 

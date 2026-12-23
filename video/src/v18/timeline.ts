@@ -70,7 +70,7 @@ export const SFX: [number, string, number][] = [
   [at(56.2), "rm-mouse-click.wav", 0.18],
 ];
 
-// The xx – Intro (long version, from 1:42 — the calm part; not a cheerful track).
+// The xx – Intro (long version, 3:03–4:02 — the peak of the track).
 export const MUSIC_VOL = (f: number): number => {
   let v = 0.11;
   if (f > DURATION - 25) v *= Math.max(0, (DURATION - f) / 25);
