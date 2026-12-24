@@ -63,6 +63,7 @@ import { Simob58b, SIMOB58B_DURATION } from "./v58b/Simob58b";
 import { Simob58c, SIMOB58C_DURATION } from "./v58c/Simob58c";
 import { Manba64, MANBA64_DURATION } from "./v64/Manba64";
 import { Doska65, DOSKA65_DURATION } from "./v65/Doska65";
+import { Doska66, DOSKA66_DURATION } from "./v66/Doska66";
 import { Salyut48, SALYUT48_DURATION } from "./v48/Salyut48";
 import { Gaz47, GAZ47_DURATION } from "./v47/Gaz47";
 import { Idish46, IDISH46_DURATION } from "./v46/Idish46";
@@ -158,6 +159,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="Simob58c" component={Simob58c} durationInFrames={SIMOB58C_DURATION} fps={30} width={1080} height={1920} />
       <Composition id="Manba64" component={Manba64} durationInFrames={MANBA64_DURATION} fps={30} width={1080} height={1920} />
       <Composition id="Doska65" component={Doska65} durationInFrames={DOSKA65_DURATION} fps={30} width={1080} height={1920} />
+      <Composition id="Doska66" component={Doska66} durationInFrames={DOSKA66_DURATION} fps={30} width={1080} height={1920} />
     </>
   );
 };
