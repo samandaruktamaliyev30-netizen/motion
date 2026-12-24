@@ -5,19 +5,20 @@ import { Audio } from "@remotion/media";
 /**
  * Two matching house videos in the style of the "Econom plus" reference: one frame per room brought to life with a
  * slow 2.5D camera dolly (depth map → parallax, mf_/me_*.mp4), soft dissolves between rooms, about 2 s per room. "Mebelli" uses the real frames; "Mebelsiz" uses the same frames with the
- * furniture removed (segmentation + LaMa + Stable Diffusion inpainting). Colours are the camera's own (HLG → SDR only).
+ * furniture removed (segmentation + SDXL inpainting, small leftovers cleaned with LaMa). Colours are the camera's own (HLG → SDR only).
  * Sound: each room keeps the natural sound recorded in that room (levelled), crossfading with the picture.
  */
 const cl = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 const SHOT = 60; // 2 s per room
 const XF = 16; // soft dissolve into the next room
 
-// yard → front door → stairs → living room → kitchen → doorway → kids' room → bedroom → arched-window room
+// yard → front door → stairs → living room → table room → kitchen → doorway → kids' room → bedroom → arched-window room
 const ROOMS: { k: string; furn: boolean; move: [number, number, number, number] }[] = [
   { k: "A", furn: false, move: [1.0, 1.06, -20, 20] },
   { k: "C", furn: false, move: [1.06, 1.0, 0, 0] },
   { k: "D", furn: false, move: [1.0, 1.06, 20, -20] },
   { k: "E", furn: true, move: [1.0, 1.06, -16, 16] },
+  { k: "F", furn: true, move: [1.06, 1.0, 0, 0] },
   { k: "G", furn: false, move: [1.0, 1.06, 18, -18] }, // built-in kitchen: kept in both versions
   { k: "H", furn: false, move: [1.0, 1.06, 0, 0] },
   { k: "J", furn: true, move: [1.06, 1.0, -16, 16] },
