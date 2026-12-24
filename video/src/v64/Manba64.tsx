@@ -246,7 +246,7 @@ const Plate = () => {
       <AbsoluteFill style={{ transform: `scale(${k})`, transformOrigin: "540px 520px" }}>
         <Video src={F("plate.mp4")} muted />
       </AbsoluteFill>
-      <AbsoluteFill style={{ background: "linear-gradient(0deg, rgba(0,0,0,0.55), rgba(0,0,0,0) 40%)" }} />
+      <AbsoluteFill style={{ background: "linear-gradient(0deg, rgba(0,0,0,0.25), rgba(0,0,0,0) 35%)" }} />
       {flash > 0 && <AbsoluteFill style={{ background: "white", opacity: flash }} />}
     </>
   );
