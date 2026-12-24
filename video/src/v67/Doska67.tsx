@@ -271,19 +271,48 @@ const CH: [number, number, string][] = [
 const PHRASES = CH.map(([a, b, text]) => ({ from: sec(a), to: sec(b), text }));
 const STEPS = [5.96, 14.56, 25.2, 51.84, 65.0, 87.32].map(sec);
 
+// punch-ins on section starts and key moments (alternating framing)
+const PUNCH: [number, number][] = [[0, 1.0], [5.96, 1.1], [14.56, 1.0], [25.2, 1.1], [34.58, 1.0], [42.26, 1.08], [51.84, 1.0], [59.4, 1.1], [65.0, 1.0], [76.12, 1.1], [80.26, 1.0], [87.32, 1.1], [94.96, 1.0]];
+const SECTIONS = [5.96, 14.56, 25.2, 51.84, 65.0, 87.32];
 const Plate = () => {
   const f = useCurrentFrame();
-  const z = interpolate(f, [0, DOSKA67_DURATION], [1.0, 1.035], clamp);
+  let k = 1;
+  PUNCH.forEach(([t0, v], i) => {
+    const prev = i ? PUNCH[i - 1][1] : 1;
+    if (f >= sec(t0)) k = interpolate(f, [sec(t0), sec(t0) + 5], [prev, v], { ...clamp, easing: EASE });
+  });
+  const z = k * interpolate(f, [0, DOSKA67_DURATION], [1.0, 1.03], clamp);
   return (
-    <AbsoluteFill style={{ transform: `scale(${z})`, transformOrigin: "540px 560px" }}>
+    <AbsoluteFill style={{ transform: `scale(${z})`, transformOrigin: "540px 520px" }}>
       <Video src={F("plate.mp4")} muted />
     </AbsoluteFill>
   );
+};
+/** soft light sweep on section changes */
+const Sweep = () => {
+  const f = useCurrentFrame();
+  let o = 0, x = 0;
+  SECTIONS.forEach((t0) => {
+    const d = f - sec(t0);
+    if (d >= -2 && d < 12) {
+      o = Math.max(o, interpolate(d, [-2, 1, 12], [0, 0.5, 0], clamp));
+      x = interpolate(d, [-2, 12], [-40, 140], clamp);
+    }
+  });
+  if (o <= 0) return null;
+  return <AbsoluteFill style={{ background: `linear-gradient(105deg, rgba(255,255,255,0) ${x - 40}%, rgba(210,228,255,0.95) ${x}%, rgba(255,255,255,0) ${x + 40}%)`, opacity: o, mixBlendMode: "screen" }} />;
+};
+/** progress line at the very bottom */
+const Progress = () => {
+  const f = useCurrentFrame();
+  const p = f / DOSKA67_DURATION;
+  return <div style={{ position: "absolute", left: 0, bottom: 0, height: 8, width: `${p * 100}%`, background: `linear-gradient(90deg, ${D.blue}, ${D.sky})` }} />;
 };
 
 export const Doska67: React.FC = () => (
   <AbsoluteFill style={{ background: "black" }}>
     <Plate />
+    <Sweep />
     <DoskaHeader topic="Ekvivalent" steps={STEPS} end={DOSKA67_DURATION - 5 * FPS} />
     <DoskaHook kicker="Kimyo" title="Ekvivalent nima?" sub="— tuxum misolida tushunamiz" end={sec(5.9)} top={CT} />
     <Tarif />
@@ -294,5 +323,6 @@ export const Doska67: React.FC = () => (
     <Qonun />
     <DoskaSub dur={DOSKA67_DURATION} top={1380} />
     <StyleCaptions phrases={PHRASES} top={CAP_TOP} size={42} />
+    <Progress />
   </AbsoluteFill>
 );
