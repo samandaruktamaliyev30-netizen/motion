@@ -20,7 +20,7 @@ const Def: React.FC<{ t: number; at: number; children: React.ReactNode; size?: n
 };
 
 /** egg tray (cols × rows); `hi` eggs highlighted (taken), appearing from `hiAt` */
-const Tray: React.FC<{ t: number; at: number; cols?: number; rows?: number; hi?: number; hiAt?: number; w?: number; col?: string }> = ({ t, at, cols = 6, rows = 5, hi = 0, hiAt = 0, w = 360, col = D.blue }) => {
+export const Tray: React.FC<{ t: number; at: number; cols?: number; rows?: number; hi?: number; hiAt?: number; w?: number; col?: string }> = ({ t, at, cols = 6, rows = 5, hi = 0, hiAt = 0, w = 360, col = D.blue }) => {
   const p = pop(t, at);
   const cw = w / cols, H = cw * rows;
   return (
@@ -39,7 +39,7 @@ const Tray: React.FC<{ t: number; at: number; cols?: number; rows?: number; hi?:
     </svg>
   );
 };
-const Grapes: React.FC<{ t: number; at: number }> = ({ t, at }) => {
+export const Grapes: React.FC<{ t: number; at: number }> = ({ t, at }) => {
   const p = pop(t, at);
   const pts: [number, number][] = [];
   [5, 4, 4, 3, 2, 1].forEach((n, r) => {
