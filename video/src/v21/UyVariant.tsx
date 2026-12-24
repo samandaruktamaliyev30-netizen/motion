@@ -1,13 +1,14 @@
 import React from "react";
-import { AbsoluteFill, Img, interpolate, Sequence, staticFile, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Easing, Img, interpolate, Sequence, staticFile, useCurrentFrame } from "remotion";
 
 /**
  * Two matching house videos in the style of the "Econom plus" reference: one still per room, a very slow camera
- * drift, plain cuts, about 2 s per room. "Mebelli" uses the real frames; "Mebelsiz" uses the same frames with the
+ * drift, soft dissolves between rooms, about 2 s per room. "Mebelli" uses the real frames; "Mebelsiz" uses the same frames with the
  * furniture removed (segmentation + LaMa + Stable Diffusion inpainting). Colours are the camera's own (HLG → SDR only).
  */
 const cl = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 const SHOT = 60; // 2 s per room
+const XF = 16; // soft dissolve into the next room
 
 // yard → front door → stairs → living room → table room → kitchen → doorway → kids' room → bedroom → arched-window room
 const ROOMS: { k: string; furn: boolean; move: [number, number, number, number] }[] = [
@@ -22,16 +23,17 @@ const ROOMS: { k: string; furn: boolean; move: [number, number, number, number] 
   { k: "K", furn: true, move: [1.0, 1.06, 16, -16] },
   { k: "M", furn: false, move: [1.0, 1.07, 0, 0] },
 ];
-export const UYVARIANT_DURATION = ROOMS.length * SHOT;
+export const UYVARIANT_DURATION = ROOMS.length * SHOT + XF;
 
-const Still: React.FC<{ src: string; move: [number, number, number, number] }> = ({ src, move }) => {
+const Still: React.FC<{ src: string; move: [number, number, number, number]; first: boolean }> = ({ src, move, first }) => {
   const f = useCurrentFrame();
   const [s0, s1, x0, x1] = move;
-  const t = f / SHOT;
+  const t = f / (SHOT + XF);
+  const o = first ? 1 : interpolate(f, [0, XF], [0, 1], { ...cl, easing: Easing.inOut(Easing.sin) });
   const s = interpolate(t, [0, 1], [s0, s1], cl) * 1.04; // 1.04 keeps the edges covered while drifting
   const x = interpolate(t, [0, 1], [x0, x1], cl);
   return (
-    <AbsoluteFill style={{ transform: `translateX(${x}px) scale(${s})` }}>
+    <AbsoluteFill style={{ opacity: o, transform: `translateX(${x}px) scale(${s})` }}>
       <Img src={staticFile(`v21/${src}`)} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
     </AbsoluteFill>
   );
@@ -40,8 +42,8 @@ const Still: React.FC<{ src: string; move: [number, number, number, number] }> =
 const Video: React.FC<{ empty: boolean }> = ({ empty }) => (
   <AbsoluteFill style={{ backgroundColor: "black" }}>
     {ROOMS.map((r, i) => (
-      <Sequence key={r.k} name={`Xona ${i + 1} (${r.k})`} from={i * SHOT} durationInFrames={SHOT}>
-        <Still src={empty && r.furn ? `e_${r.k}.jpg` : `f_${r.k}.jpg`} move={r.move} />
+      <Sequence key={r.k} name={`Xona ${i + 1} (${r.k})`} from={i * SHOT} durationInFrames={SHOT + XF}>
+        <Still src={empty && r.furn ? `e_${r.k}.jpg` : `f_${r.k}.jpg`} move={r.move} first={i === 0} />
       </Sequence>
     ))}
   </AbsoluteFill>
