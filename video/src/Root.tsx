@@ -66,6 +66,7 @@ import { Doska65, DOSKA65_DURATION } from "./v65/Doska65";
 import { Doska66, DOSKA66_DURATION } from "./v66/Doska66";
 import { Doska67, DOSKA67_DURATION } from "./v67/Doska67";
 import { Doska68, DOSKA68_DURATION } from "./v68/Doska68";
+import { Doska69, DOSKA69_DURATION } from "./v69/Doska69";
 import { Salyut48, SALYUT48_DURATION } from "./v48/Salyut48";
 import { Gaz47, GAZ47_DURATION } from "./v47/Gaz47";
 import { Idish46, IDISH46_DURATION } from "./v46/Idish46";
@@ -164,6 +165,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="Doska66" component={Doska66} durationInFrames={DOSKA66_DURATION} fps={30} width={1080} height={1920} />
       <Composition id="Doska67" component={Doska67} durationInFrames={DOSKA67_DURATION} fps={30} width={1080} height={1920} />
       <Composition id="Doska68" component={Doska68} durationInFrames={DOSKA68_DURATION} fps={30} width={1080} height={1920} />
+      <Composition id="Doska69" component={Doska69} durationInFrames={DOSKA69_DURATION} fps={30} width={1080} height={1920} />
     </>
   );
 };
