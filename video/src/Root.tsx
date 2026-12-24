@@ -22,6 +22,7 @@ import { RemontXarajat, REMONTXARAJAT_DURATION } from "./v17/RemontXarajat";
 import { ArzonDizayn, ARZONDIZAYN_DURATION } from "./v18/ArzonDizayn";
 import { EkspertJavob, EKSPERTJAVOB_DURATION } from "./v19/EkspertJavob";
 import { UyAtmosfera, UY_DURATION } from "./v20/UyAtmosfera";
+import { UyMebelli, UyMebelsiz, UYVARIANT_DURATION } from "./v21/UyVariant";
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -61,6 +62,8 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="ArzonDizayn" component={ArzonDizayn} durationInFrames={ARZONDIZAYN_DURATION} fps={30} width={1080} height={1920} />
       <Composition id="EkspertJavob" component={EkspertJavob} durationInFrames={EKSPERTJAVOB_DURATION} fps={30} width={1080} height={1920} />
       <Composition id="UyAtmosfera" component={UyAtmosfera} durationInFrames={UY_DURATION} fps={30} width={1080} height={1920} />
+      <Composition id="UyMebelli" component={UyMebelli} durationInFrames={UYVARIANT_DURATION} fps={30} width={1080} height={1920} />
+      <Composition id="UyMebelsiz" component={UyMebelsiz} durationInFrames={UYVARIANT_DURATION} fps={30} width={1080} height={1920} />
     </>
   );
 };
