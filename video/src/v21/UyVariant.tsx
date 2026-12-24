@@ -1,10 +1,10 @@
 import React from "react";
-import { AbsoluteFill, Easing, Img, interpolate, Sequence, staticFile, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Easing, interpolate, OffthreadVideo, Sequence, staticFile, useCurrentFrame } from "remotion";
 import { Audio } from "@remotion/media";
 
 /**
- * Two matching house videos in the style of the "Econom plus" reference: one still per room, a very slow camera
- * drift, soft dissolves between rooms, about 2 s per room. "Mebelli" uses the real frames; "Mebelsiz" uses the same frames with the
+ * Two matching house videos in the style of the "Econom plus" reference: one frame per room brought to life with a
+ * slow 2.5D camera dolly (depth map → parallax, mf_/me_*.mp4), soft dissolves between rooms, about 2 s per room. "Mebelli" uses the real frames; "Mebelsiz" uses the same frames with the
  * furniture removed (segmentation + LaMa + Stable Diffusion inpainting). Colours are the camera's own (HLG → SDR only).
  * Sound: each room keeps the natural sound recorded in that room (levelled), crossfading with the picture.
  */
@@ -27,16 +27,12 @@ const ROOMS: { k: string; furn: boolean; move: [number, number, number, number] 
 ];
 export const UYVARIANT_DURATION = ROOMS.length * SHOT + XF;
 
-const Still: React.FC<{ src: string; move: [number, number, number, number]; first: boolean }> = ({ src, move, first }) => {
+const Room: React.FC<{ src: string; first: boolean }> = ({ src, first }) => {
   const f = useCurrentFrame();
-  const [s0, s1, x0, x1] = move;
-  const t = f / (SHOT + XF);
   const o = first ? 1 : interpolate(f, [0, XF], [0, 1], { ...cl, easing: Easing.inOut(Easing.sin) });
-  const s = interpolate(t, [0, 1], [s0, s1], cl) * 1.04; // 1.04 keeps the edges covered while drifting
-  const x = interpolate(t, [0, 1], [x0, x1], cl);
   return (
-    <AbsoluteFill style={{ opacity: o, transform: `translateX(${x}px) scale(${s})` }}>
-      <Img src={staticFile(`v21/${src}`)} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+    <AbsoluteFill style={{ opacity: o }}>
+      <OffthreadVideo src={staticFile(`v21/${src}`)} muted style={{ width: "100%", height: "100%", objectFit: "cover" }} />
     </AbsoluteFill>
   );
 };
@@ -45,7 +41,7 @@ const Video: React.FC<{ empty: boolean }> = ({ empty }) => (
   <AbsoluteFill style={{ backgroundColor: "black" }}>
     {ROOMS.map((r, i) => (
       <Sequence key={r.k} name={`Xona ${i + 1} (${r.k})`} from={i * SHOT} durationInFrames={SHOT + XF}>
-        <Still src={empty && r.furn ? `e_${r.k}.jpg` : `f_${r.k}.jpg`} move={r.move} first={i === 0} />
+        <Room src={empty && r.furn ? `me_${r.k}.mp4` : `mf_${r.k}.mp4`} first={i === 0} />
         <Audio
           src={staticFile(`v21/a_${r.k}.wav`)}
           volume={(t) => Math.min(i === 0 ? 1 : interpolate(t, [0, XF], [0, 1], cl), i === ROOMS.length - 1 ? interpolate(t, [SHOT - 10, SHOT + XF], [1, 0], cl) : interpolate(t, [SHOT, SHOT + XF], [1, 0], cl))}
