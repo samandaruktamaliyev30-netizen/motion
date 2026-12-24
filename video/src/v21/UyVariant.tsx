@@ -1,10 +1,12 @@
 import React from "react";
 import { AbsoluteFill, Easing, Img, interpolate, Sequence, staticFile, useCurrentFrame } from "remotion";
+import { Audio } from "@remotion/media";
 
 /**
  * Two matching house videos in the style of the "Econom plus" reference: one still per room, a very slow camera
  * drift, soft dissolves between rooms, about 2 s per room. "Mebelli" uses the real frames; "Mebelsiz" uses the same frames with the
  * furniture removed (segmentation + LaMa + Stable Diffusion inpainting). Colours are the camera's own (HLG → SDR only).
+ * Sound: each room keeps the natural sound recorded in that room (levelled), crossfading with the picture.
  */
 const cl = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 const SHOT = 60; // 2 s per room
@@ -44,6 +46,10 @@ const Video: React.FC<{ empty: boolean }> = ({ empty }) => (
     {ROOMS.map((r, i) => (
       <Sequence key={r.k} name={`Xona ${i + 1} (${r.k})`} from={i * SHOT} durationInFrames={SHOT + XF}>
         <Still src={empty && r.furn ? `e_${r.k}.jpg` : `f_${r.k}.jpg`} move={r.move} first={i === 0} />
+        <Audio
+          src={staticFile(`v21/a_${r.k}.wav`)}
+          volume={(t) => Math.min(i === 0 ? 1 : interpolate(t, [0, XF], [0, 1], cl), i === ROOMS.length - 1 ? interpolate(t, [SHOT - 10, SHOT + XF], [1, 0], cl) : interpolate(t, [SHOT, SHOT + XF], [1, 0], cl))}
+        />
       </Sequence>
     ))}
   </AbsoluteFill>
