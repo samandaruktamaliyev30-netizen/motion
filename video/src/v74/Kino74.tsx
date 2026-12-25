@@ -9,6 +9,7 @@ import { toNewAlphabet as N } from "../kiut2/alphabet";
  * v74 — kadrlar/67 "Uyda yolg'iz: 5 ta kimyoviy yolg'on".
  * Split format: speaker on top, matching film shots below (pre-cut in footage/v74/film.mp4).
  * No motion graphics, no punch-ins — only kinetic subtitles after the user's Pinterest reference:
+ * (on a clean black band between the videos, for legibility)
  * tight heavy grotesque in mixed sizes + a red script accent, word by word with the voice.
  * This is a per-video exception to the house caption style, requested by the user. Footage colour untouched.
  */
@@ -17,14 +18,14 @@ loadFont({ family: SCRIPT, url: staticFile("fonts/great-vibes-latin-400-normal.w
 loadFont({ family: SCRIPT, url: staticFile("fonts/great-vibes-latin-ext-400-normal.woff2"), unicodeRange: "U+0100-02BA" });
 
 export const KINO74_DURATION = 3536;
-const FPS = 30, SEAM = 940, CROP = 400, TEXT_TOP = 752;
+const FPS = 30, TOP_H = 740, BAND = 290, SEAM = TOP_H + BAND, CROP = 420;
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 const EASE = Easing.bezier(0.22, 1, 0.36, 1);
 
 type Kind = "s" | "b" | "r"; // small, BIG, red script
 /** [end, ...lines]; a line is [kind, "word@seconds word@seconds"] ("_" = space inside one word) */
 type Block = [number, ...[Kind, string][]];
-const B: Block[] = [
+const RAW: Block[] = [
   [1.32, ["s", "Hammamiz@0 biladigan@.3"], ["b", "Uyda@.7"], ["r", "Yolg'iz@1.0"]],
   [3.4, ["s", "filmining@1.6"], ["b", "5_ta@2.1"], ["r", "kimyoviy@2.5"], ["s", "yolg'oni@2.95"]],
   [5.6, ["b", "5-chisini@3.44"], ["s", "aytsam,@3.9 o'zingiz_ham@4.3"], ["r", "hayron@4.9"], ["s", "qolasiz@5.2"]],
@@ -84,21 +85,39 @@ const parse = (line: string) => line.split(" ").map((w) => {
   const k = w.lastIndexOf("@");
   return { txt: N(w.slice(0, k).replace(/_/g, " ")), t: parseFloat(w.slice(k + 1)) };
 });
+const startOf = (line: string) => parse(line)[0].t;
+// 4–5 line blocks become two screens (when each stays readable), so the words are never small
+const B: Block[] = RAW.flatMap((b): Block[] => {
+  const [end, ...ls] = b as [number, ...[Kind, string][]];
+  if (ls.length < 4) return [b];
+  const from = startOf(ls[0][1]);
+  const best = [2, 3, 1].filter((k) => k < ls.length).find((k) => {
+    const t = startOf(ls[k][1]);
+    const last = parse(ls[k - 1][1]).slice(-1)[0].t;
+    return t - from >= 0.75 && t - last >= 0.24 && end - t >= 0.5 && ls.length - k <= 3;
+  });
+  if (!best) return [b];
+  return [[startOf(ls[best][1]) - 0.03, ...ls.slice(0, best)], [end, ...ls.slice(best)]];
+});
 const SH = "0 2px 3px rgba(0,0,0,.8), 0 4px 12px rgba(0,0,0,.75), 0 8px 30px rgba(0,0,0,.65)";
+
+// big words fill the width; long ones shrink so nothing leaves the frame
+const sizeOf = (kind: Kind, len: number) => (kind === "b" ? Math.min(132, 900 / (len * 0.56)) : kind === "r" ? Math.min(156, 860 / (len * 0.42)) : Math.min(62, 900 / (len * 0.54)));
+const lenOf = (line: string) => parse(line).map((w) => w.txt).join(" ").length;
+const heightOf = (kind: Kind, len: number) => sizeOf(kind, len) * (kind === "s" ? 1.06 : kind === "b" ? 0.95 : 0.98);
 
 const Line: React.FC<{ kind: Kind; line: string; i: number; f: number }> = ({ kind, line, i, f }) => {
   const words = parse(line);
   const len = words.map((w) => w.txt).join(" ").length;
-  // big words fill the width; long ones shrink so nothing leaves the frame
-  const size = kind === "b" ? Math.min(124, 860 / (len * 0.56)) : kind === "r" ? Math.min(156, 860 / (len * 0.42)) : Math.min(56, 860 / (len * 0.54));
+  const size = sizeOf(kind, len);
   const shift = kind === "b" ? 0 : (i % 2 ? 1 : -1) * Math.min(110, Math.max(0, (820 - len * size * 0.5) / 2));
   return (
-    <div style={{ display: "flex", justifyContent: "center", gap: size * 0.24, transform: `translateX(${shift}px)`, marginTop: i ? (kind === "r" ? -size * 0.12 : -4) : 0, marginBottom: kind === "r" ? -size * 0.2 : 0, position: "relative", zIndex: kind === "r" ? 3 : 1, whiteSpace: "nowrap", lineHeight: kind === "s" ? 1.06 : kind === "b" ? 0.95 : 1.1, fontSize: size }}>
+    <div style={{ display: "flex", justifyContent: "center", gap: size * 0.24, transform: `translateX(${shift}px)`, marginTop: i ? (kind === "r" ? -size * 0.04 : 0) : 0, marginBottom: kind === "r" ? -size * 0.08 : 0, position: "relative", zIndex: kind === "r" ? 3 : 1, whiteSpace: "nowrap", lineHeight: kind === "s" ? 1.06 : kind === "b" ? 0.95 : 1.1, fontSize: size }}>
       {words.map((w, j) => {
         const p = interpolate(f, [w.t * FPS - 2, w.t * FPS + 7], [0, 1], { ...clamp, easing: EASE });
         if (kind === "r")
-          return <span key={j} style={{ fontFamily: SCRIPT, color: "#ff2338", WebkitTextStroke: "3.5px #ff2338", paintOrder: "stroke fill", filter: "drop-shadow(0 0 1.5px rgba(255,255,255,.95)) drop-shadow(0 0 1px rgba(255,255,255,.8)) drop-shadow(0 4px 7px rgba(0,0,0,.75))", padding: "0 .22em", margin: "0 -.22em", clipPath: `inset(-30% ${(1 - p) * 100}% -40% 0)`, transform: `translateY(${(1 - p) * 10}px)`, opacity: p > 0 ? 1 : 0 }}>{w.txt}</span>;
-        const c = Math.round(interpolate(f, [w.t * FPS, w.t * FPS + 9], [165, 255], clamp));
+          return <span key={j} style={{ fontFamily: SCRIPT, color: "#ff2338", WebkitTextStroke: "3.5px #ff2338", paintOrder: "stroke fill", filter: "drop-shadow(0 3px 5px rgba(0,0,0,.8))", padding: "0 .22em", margin: "0 -.22em", clipPath: `inset(-30% ${(1 - p) * 100}% -40% 0)`, transform: `translateY(${(1 - p) * 10}px)`, opacity: p > 0 ? 1 : 0 }}>{w.txt}</span>;
+        const c = Math.round(interpolate(f, [w.t * FPS, w.t * FPS + 9], [190, 255], clamp));
         return <span key={j} style={{ fontFamily: INTER, fontWeight: kind === "b" ? 850 : 750, letterSpacing: "-0.055em", color: `rgb(${c},${c},${c})`, textShadow: SH, opacity: p, filter: p < 1 ? `blur(${(1 - p) * 9}px)` : undefined, transform: `translateY(${(1 - p) * (kind === "b" ? 34 : 18)}px) scale(${kind === "b" ? 1.14 - 0.14 * p : 1})` }}>{w.txt}</span>;
       })}
     </div>
@@ -110,9 +129,12 @@ const Kinetic = () => {
   const n = B.findIndex((b) => f < Math.round(b[0] * FPS));
   if (n < 0) return null;
   const [end, ...lines] = B[n];
+  // text lives only inside the black band between the two videos, so it never blends with footage
+  const h = (lines as [Kind, string][]).reduce((acc, [k, l]) => acc + heightOf(k, lenOf(l)), 0);
+  const fit = Math.min(1, (BAND - 26) / h);
   const out = interpolate(f, [end * FPS - 4, end * FPS], [1, 0], clamp);
   return (
-    <div style={{ position: "absolute", left: 60, right: 60, top: TEXT_TOP, opacity: out, transform: `translateY(${(1 - out) * -10}px)` }}>
+    <div style={{ position: "absolute", left: 40, right: 40, top: TOP_H, height: BAND, display: "flex", flexDirection: "column", justifyContent: "center", opacity: out, transform: `scale(${fit})` }}>
       {(lines as [Kind, string][]).map(([k, l], i) => <Line key={i} kind={k} line={l} i={i} f={f} />)}
     </div>
   );
@@ -120,7 +142,7 @@ const Kinetic = () => {
 
 export const Kino74: React.FC = () => (
   <AbsoluteFill style={{ background: "black" }}>
-    <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: SEAM, overflow: "hidden" }}>
+    <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: TOP_H, overflow: "hidden" }}>
       <Video src={staticFile("v74/plate.mp4")} muted style={{ position: "absolute", left: 0, top: -CROP, width: 1080, height: 1920 }} />
     </div>
     <Video src={staticFile("v74/film.mp4")} muted style={{ position: "absolute", left: 0, top: SEAM, width: 1080, height: 980 }} />
