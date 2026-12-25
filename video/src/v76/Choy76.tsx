@@ -1,269 +1,284 @@
 import React from "react";
-import { AbsoluteFill, Easing, interpolate, staticFile, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Easing, Img, Sequence, interpolate, spring, staticFile, useCurrentFrame } from "remotion";
 import { Video } from "@remotion/media";
-import { StyleCaptions } from "../shared/StyleCaptions";
+import { INTER } from "../shared/StyleCaptions";
 import { toNewAlphabet as N } from "../kiut2/alphabet";
 import { DoskaSub } from "../shared/Doska";
-import { Card, T, ez, sp, txt } from "../v75/Moy75";
 
 /**
- * v76 — kadrlar/69 "Limonli choy: ko'kmi, qorami?": motion on the key ideas, house captions in between.
- * Solid navy cards under the chin (y 1080–1450); the lemon and tea bags in the speaker's hands stay visible.
- * Footage colour untouched. Bars are relative, no measured values.
+ * v76 — kadrlar/69 "Limonli choy: ko'kmi, qorami?" in the style of the user's Pinterest reference (pin.it/i1bJm6hco):
+ * big title behind the speaker's head, full-bleed photos, photo stickers by the shoulders, white + glowing green keywords.
+ * The kinetic captions replace StyleCaptions here because the reference asks for them. Footage colour untouched.
  */
-const FPS = 30, TOP = 1080;
+const FPS = 30;
 const s = (t: number) => Math.round(t * FPS);
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
-const EASE = Easing.bezier(0.22, 1, 0.36, 1);
+const OUT = Easing.bezier(0.16, 1, 0.3, 1);
 export const CHOY76_DURATION = 2701;
-const SKY = "#62b0ff", RED = "#ff4a5c", GREEN = "#2fd08a", INK = "#0b1736";
-const TEA_G = "#9ccf5a", TEA_B = "#a5431f";
+const G = "#4dfa90";
+const img = (n: string) => staticFile(`v76/img/${n}`);
+const DARK = "0 2px 3px rgba(0,0,0,.95), 0 0 12px rgba(0,0,0,.85), 0 0 30px rgba(0,0,0,.75), 0 0 60px rgba(0,0,0,.55)";
+const GLOW = `${DARK}, 0 0 26px rgba(77,250,144,.5)`;
+const base: React.CSSProperties = { fontFamily: INTER, fontWeight: 800, letterSpacing: "-0.035em", lineHeight: 1.04, whiteSpace: "nowrap" };
 
-const Lemon: React.FC<{ x: number; y: number; k: number; rot?: number }> = ({ x, y, k, rot = 0 }) => (
-  <g transform={`translate(${x} ${y}) rotate(${rot}) scale(${k})`}>
-    <circle r={40} fill="#f4c81e" /><circle r={34} fill="#fff6cf" />
-    {Array.from({ length: 8 }, (_, i) => <path key={i} d="M0 -4 L-9 -28 Q0 -34 9 -28 Z" transform={`rotate(${i * 45})`} fill="#fbdc4f" />)}
-  </g>
-);
-/** glass cup, 180 wide around its centre */
-const Cup: React.FC<{ x: number; y: number; k: number; tea: string; t: number; lemon?: number; dim?: number }> = ({ x, y, k, tea, t, lemon = 1, dim = 0 }) => (
-  <g transform={`translate(${x} ${y}) scale(${k})`} opacity={1 - dim * 0.65}>
-    {[-26, 6, 38].map((d, i) => (
-      <path key={i} d={`M${d} -62 q${10 * Math.sin(t / 9 + i)} -16 0 -30 t0 -28`} stroke="white" strokeWidth={6} strokeLinecap="round" fill="none" opacity={0.32 + 0.2 * Math.sin(t / 8 + i * 1.7)} />
-    ))}
-    <path d="M70 -22 h20 a26 26 0 0 1 0 54 h-28" fill="none" stroke="white" strokeWidth={12} />
-    <path d="M-78 -46 H78 L66 46 Q62 66 40 66 H-40 Q-62 66 -66 46 Z" fill="white" />
-    <path d="M-66 -28 H66 L57 40 Q54 54 38 54 H-38 Q-54 54 -57 40 Z" fill={tea} />
-    {lemon > 0 && <Lemon x={-34} y={-46 - (1 - Math.min(1, lemon)) * 60} k={0.82 * Math.min(1, lemon * 1.4)} rot={(1 - lemon) * 120 - 14} />}
-    <ellipse cx={0} cy={76} rx={92} ry={9} fill="rgba(255,255,255,.35)" />
-  </g>
-);
-const Pill: React.FC<{ x: number; y: number; w: number; k: number; fill: string; ink?: string; size?: number; children: string }> = ({ x, y, w, k, fill, ink = INK, size = 40, children }) => (
-  <g transform={`translate(${x} ${y}) scale(${k})`}>
-    <rect x={-w / 2} y={-34} width={w} height={68} rx={22} fill={fill} />
-    <text y={size * 0.36} textAnchor="middle" style={txt} fontSize={size} fill={ink}>{N(children)}</text>
-  </g>
-);
-const HEART = "M0 34 C-52 0 -44 -42 -16 -42 C-6 -42 0 -34 0 -26 C0 -34 6 -42 16 -42 C44 -42 52 0 0 34 Z";
-
-// ── 1. hook ──────────────────────────────────────────────────────────────────
-const Hook = () => (
-  <Card a={0} b={8.45} top={TOP}>
-    {(t, r) => {
-      const g = sp(t, r(3.65)), b = sp(t, r(4.25)), vs = sp(t, 8);
-      const q = ez(t, r(5.5), r(6.0));
-      return (
-        <>
-          <text x={445} y={72} textAnchor="middle" style={txt} fontSize={58} fill="white" letterSpacing={-1}>{N("LIMONLI CHOY")}</text>
-          <Cup x={176} y={206} k={0.86 + 0.14 * g} tea={TEA_G} t={t} lemon={sp(t, r(2.35), 12, 120)} />
-          <Cup x={700} y={206} k={0.86 + 0.14 * b} tea={TEA_B} t={t + 20} lemon={sp(t, r(2.55), 12, 120)} />
-          <Pill x={176} y={318} w={190} k={g} fill={GREEN}>Ko'k</Pill>
-          <Pill x={700} y={318} w={190} k={b} fill="white">Qora</Pill>
-          <g transform={`translate(443 200) scale(${vs * (1 + Math.sin(t / 6) * 0.04)})`}>
-            <circle r={58} fill={RED} /><text y={24} textAnchor="middle" style={txt} fontSize={72} fill="white">?</text>
-          </g>
-          <T x={438} y={330} size={32} fill={SKY} anchor="middle" o={q}>qaysi biri ma'qul?</T>
-        </>
-      );
-    }}
-  </Card>
-);
-
-// ── 2. morning + caffeine ────────────────────────────────────────────────────
-const Kofein = () => (
-  <Card a={10.95} b={23.0} top={TOP}>
-    {(t, r) => {
-      const c = ez(t, r(18.0), r(18.5));
-      const pick = sp(t, r(15.9));
-      const row = (y: number, l: string, tea: string, k: number, note: string, o: number) => (
-        <g transform={`translate(0 ${y})`} opacity={ez(o, 0, 1)}>
-          <Cup x={92} y={-4} k={0.56} tea={tea} t={t} lemon={0} />
-          <T x={176} y={-14} size={38}>{l}</T>
-          <T x={852} y={-14} size={34} fill={SKY} anchor="end">{note}</T>
-          <rect x={176} y={6} width={676} height={30} rx={15} fill="rgba(255,255,255,.13)" /><rect x={176} y={6} width={676 * k} height={30} rx={15} fill={tea === TEA_B ? RED : GREEN} />
-        </g>
-      );
-      return (
-        <>
-          <g opacity={1 - c} transform={`translate(${-c * 80} 0)`}>
-            <g transform={`translate(150 190) scale(${sp(t, 3)})`}>
-              {Array.from({ length: 8 }, (_, i) => <rect key={i} x={-6} y={-106} width={12} height={26} rx={6} fill="white" transform={`rotate(${i * 45 + t * 0.8})`} />)}
-              <circle r={62} fill="white" />
-            </g>
-            <T x={290} y={82} size={56}>Ertalab</T>
-            <T x={290} y={146} size={40} fill={SKY} o={ez(t, r(12.8), r(13.2))}>uyg'onish uchun</T>
-            <T x={290} y={196} size={40} fill={SKY} o={ez(t, r(14.2), r(14.6))}>tetiklik uchun</T>
-            <Pill x={450} y={284} w={330} k={pick} fill="white">Limonli qora ✓</Pill>
-            <Cup x={758} y={190} k={1.05 * pick} tea={TEA_B} t={t} />
-          </g>
-          <g opacity={c} transform={`translate(${(1 - c) * 80} 0)`}>
-            <T x={36} y={66} size={44}>Kofein miqdori</T>
-            {row(168, "Qora choy", TEA_B, ez(t, r(19.2), r(20.4)) * 0.92, t > r(20.2) ? "ko'proq" : "", 1)}
-            {row(290, "Ko'k choy", TEA_G, ez(t, r(21.5), r(22.4)) * 0.45, t > r(22.3) ? "kamroq" : "", 1)}
-          </g>
-        </>
-      );
-    }}
-  </Card>
-);
-
-// ── 3. work: calm vs energy ──────────────────────────────────────────────────
-const Ish = () => (
-  <Card a={29.0} b={41.3} top={TOP}>
-    {(t, r) => {
-      const row = (y: number, at: [number, number, number], a: string, b: string, tea: string, name: string, col: string) => {
-        const p = sp(t, r(at[0])), q = ez(t, r(at[1]), r(at[1]) + 10), c = sp(t, r(at[2]));
-        return (
-          <g transform={`translate(0 ${y})`}>
-            <g opacity={Math.min(1, p)} transform={`translate(${(1 - Math.min(1, p)) * -50} 0)`}>
-              <T x={36} y={-12} size={42}>{a}</T><T x={36} y={36} size={36} fill={SKY} o={q}>{b}</T>
-            </g>
-            <path d="M432 4 H486 M468 -14 L488 4 L468 22" stroke="white" strokeWidth={8} strokeLinecap="round" strokeLinejoin="round" fill="none" opacity={Math.min(1, c)} />
-            <Cup x={572} y={6} k={0.7 * c} tea={tea} t={t} />
-            <Pill x={768} y={2} w={160} k={c} fill={col} size={42}>{name}</Pill>
-          </g>
-        );
-      };
-      return (
-        <>
-          {row(98, [29.4, 31.9, 33.8], "Uzoq muddatli ish", "xotirjamlik kerak", TEA_G, "Ko'k", GREEN)}
-          <line x1={36} x2={36 + 816 * ez(t, r(34.5), r(35.2))} y1={184} y2={184} stroke="rgba(98,176,255,.4)" strokeWidth={3} />
-          {row(272, [35.5, 36.6, 39.6], "Tetiklik kerak ish", "yuqori energiya", TEA_B, "Qora", "white")}
-        </>
-      );
-    }}
-  </Card>
-);
-
-// ── 4. stomach warning ───────────────────────────────────────────────────────
-const Oshqozon = () => (
-  <Card a={47.85} b={62.75} top={TOP}>
-    {(t, r) => {
-      const no = ez(t, r(52.3), r(52.8));
-      const irr = ez(t, r(59.0), r(60.0));
-      const sh = irr * Math.sin(t * 1.3) * 3;
-      const L = sp(t, r(51.5), 12, 120);
-      return (
-        <>
-          <g transform={`translate(${165 + sh} 186) scale(${sp(t, 3) * (1 + Math.sin(t / 9) * 0.02)})`}>
-            <circle r={126 + Math.sin(t / 5) * 6 * irr} fill={RED} opacity={0.12 + irr * 0.22} />
-            <path d="M-36 -104 V-54 C-36 -36 -78 -22 -78 26 C-78 76 -34 98 12 92 C66 84 84 44 82 -6 C80 -50 40 -66 8 -46 C-2 -40 -6 -50 -6 -60 V-104 Z" fill="#ff9aa5" stroke="white" strokeWidth={7} strokeLinejoin="round" />
-            {[[-28, 30], [18, 48], [36, 6]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r={(10 + 4 * Math.sin(t / 4 + i)) * ez(t, r(54.0) + i * 6, r(54.6) + i * 6)} fill={RED} />)}
-          </g>
-          <T x={320} y={70} size={42}>Oshqozon kasalligi bo'lsa</T>
-          <g>
-            <Cup x={396} y={196} k={0.7 * sp(t, r(50.3))} tea={TEA_G} t={t} lemon={0} />
-            <Cup x={556} y={196} k={0.7 * sp(t, r(50.6))} tea={TEA_B} t={t} lemon={0} />
-            <T x={650} y={212} size={56} o={ez(t, r(51.4), r(51.7))}>+</T>
-            <Lemon x={762} y={192} k={1.35 * L} rot={t * 0.6} />
-            <path d="M706 136 L818 248" stroke={RED} strokeWidth={16} strokeLinecap="round" pathLength={1} strokeDasharray="1" strokeDashoffset={1 - no} opacity={no > 0 ? 1 : 0} />
-          </g>
-          <T x={320} y={318} size={38} fill={RED} o={no * (1 - ez(t, r(57.2), r(57.6)))}>limon qo'shmagan ma'qul</T>
-          <T x={320} y={318} size={36} fill={RED} o={ez(t, r(57.7), r(58.1))}>limon muammoni qo'zg'aydi</T>
-        </>
-      );
-    }}
-  </Card>
-);
-
-// ── 5. caffeine at night: pulse speeds up ────────────────────────────────────
-const Yurak = () => (
-  <Card a={71.35} b={81.05} top={TOP}>
-    {(t, r) => {
-      const fast = interpolate(t, [r(76.9), r(78.0)], [0, 1], clamp);
-      const beat = 34 - 18 * fast;
-      const ph = t < r(76.9) ? (t % 34) / 34 : ((t - r(76.9)) % beat) / beat;
-      const pulse = Math.exp(-ph * 7) * 0.16;
-      const slp = sp(t, r(78.5));
-      const shift = t * (5 + fast * 5);
-      const pts = Array.from({ length: 132 }, (_, i) => {
-        const x = i * 4.2, per = 190 - 90 * fast, u = ((x + shift) % per) / per;
-        const y = u < 0.1 ? Math.sin((u / 0.1) * Math.PI) * -12 : u < 0.2 ? 0 : u < 0.26 ? ((u - 0.2) / 0.06) * -78 : u < 0.34 ? -78 + ((u - 0.26) / 0.08) * 118 : u < 0.4 ? 40 - ((u - 0.34) / 0.06) * 40 : 0;
-        return `${i ? "L" : "M"}${300 + x} ${206 + y}`;
-      }).join(" ");
-      return (
-        <>
-          <T x={36} y={68} size={44} o={1 - ez(t, r(76.1), r(76.4))}>Ikkalasida ham kofein bor</T>
-          <T x={36} y={68} size={44} o={ez(t, r(76.4), r(76.8))}>Kofein yurak urishini tezlashtiradi</T>
-          <g opacity={1 - ez(t, r(76.0), r(76.4))}>
-            {[[230, TEA_G, 72.4], [640, TEA_B, 72.7]].map(([x, c, at], i) => <g key={i}><Cup x={x as number} y={216} k={1.05 * sp(t, r(at as number))} tea={c as string} t={t} lemon={0} />
-              <Pill x={(x as number)} y={216} w={150} k={sp(t, r(73.3) + i * 6)} fill="white" size={32}>kofein</Pill></g>)}
-          </g>
-          <g opacity={ez(t, r(76.2), r(76.7))}>
-            <path d={HEART} transform={`translate(156 204) scale(${2 * (1 + pulse)})`} fill={RED} />
-            <path d={pts} fill="none" stroke={SKY} strokeWidth={7} strokeLinejoin="round" strokeLinecap="round" />
-          </g>
-          <Pill x={575} y={308} w={360} k={slp} fill={RED} ink="white" size={42}>→ uyqusizlik</Pill>
-        </>
-      );
-    }}
-  </Card>
-);
-
-// ── 6. evening choice ────────────────────────────────────────────────────────
-const Kech = () => (
-  <Card a={81.1} b={85.05} top={TOP} h={330}>
-    {(t, r) => (
-      <>
-        <g transform={`translate(806 66) scale(${sp(t, 4)})`}><path d="M10 -36 A38 38 0 1 0 34 20 A31 31 0 0 1 10 -36 Z" fill="white" /></g>
-        <T x={36} y={74} size={46}>Kechqurun — tinchlanish uchun</T>
-        {[[232, "Moychechak", 83.2], [642, "Yalpiz", 83.85]].map(([x, l, at], i) => {
-          const p = sp(t, r(at as number) - 4);
-          return (
-            <g key={i} transform={`translate(${x} 176) scale(${p})`}>
-              {i === 0 ? (
-                <>{Array.from({ length: 10 }, (_, j) => <ellipse key={j} cx={0} cy={-36} rx={11} ry={24} fill="white" transform={`rotate(${j * 36 + t * 0.7})`} />)}<circle r={19} fill="#f4c81e" /></>
-              ) : (
-                <g transform={`rotate(${Math.sin(t / 10) * 5})`}>{[-42, 42].map((a) => <g key={a} transform={`rotate(${a})`}><path d="M0 40 C-40 14 -32 -40 0 -62 C32 -40 40 14 0 40 Z" fill={GREEN} /><path d="M0 34 V-44 M0 10 L-16 -6 M0 10 L16 -6 M0 -14 L-13 -28 M0 -14 L13 -28" stroke="#11623d" strokeWidth={5} strokeLinecap="round" fill="none" /></g>)}</g>
-              )}
-              <text y={116} textAnchor="middle" style={txt} fontSize={44} fill="white">{N(l as string)}</text>
-            </g>
-          );
-        })}
-      </>
-    )}
-  </Card>
-);
-
-const CH: [number, number, string][] = [
-  [8.5, 10.85, "Bu yerda hamma gap — maqsadga qarash kerak."],
-  [23.14, 25.45, "Demak, agar abetdan keyin bo'lsa,"],
-  [25.5, 28.95, "limonli ko'k choy bilan aralashtirib ichganingiz ma'qul."],
-  [41.4, 43.55, "Salomatlik uchun, yurak sog'lig'i uchun"],
-  [43.6, 45.85, "ko'k, qora — farqi yo'q,"],
-  [45.9, 47.8, "limon bilan ichishingiz foydali."],
-  [62.82, 64.95, "Agar kechki mahal choy ichadigan bo'lsangiz,"],
-  [65.0, 68.5, "unda ko'k choyni ham, qora choyni ham limon bilan ichish tavsiya etilmaydi."],
-  [68.6, 71.3, "Uning o'rniga moychechak yoki yalpiz choyini ichgan ma'qul."],
-  [85.1, 87.9, "Shunga o'xshagan qiziqarli ma'lumotlardan xabardor bo'lishni istasangiz,"],
-  [87.94, 89.95, "menga obuna bo'lib qo'ying, tez-tez eslatib turamiz."],
-];
-const PHRASES = CH.map(([a, b, text]) => ({ from: s(a), to: s(b), text }));
-
-const PUNCH: [number, number][] = [[0, 1], [3.66, 1.05], [8.5, 1], [15.6, 1.06], [23.1, 1], [29.0, 1.06], [35.0, 1], [41.4, 1.06], [47.85, 1], [53.5, 1.06], [62.8, 1], [71.35, 1.06], [76.2, 1], [81.1, 1.06], [85.1, 1]];
-const Plate = () => {
+// ── speaker ──────────────────────────────────────────────────────────────────
+// hard punch-ins on sentence starts, a slow push inside every shot
+const SHOTS: [number, number][] = [[0, 1], [3.66, 1], [5.4, 1.1], [8.46, 1], [10.88, 1.1], [14.2, 1], [17.7, 1.02], [20.6, 1.1], [23.14, 1], [27.4, 1.1], [31.7, 1.04], [34.4, 1.12], [38.2, 1], [41.38, 1.1], [45.85, 1], [47.8, 1.1], [50.2, 1], [53.5, 1.02], [56.7, 1], [59, 1.1], [61.2, 1], [64.6, 1.1], [68.55, 1], [71.34, 1.1], [73.3, 1], [81.1, 1.08], [85.1, 1], [87.94, 1.08]];
+const Speaker: React.FC<{ children?: React.ReactNode }> = ({ children }) => {
   const f = useCurrentFrame();
-  let k = 1;
-  PUNCH.forEach(([t0, v], i) => {
-    if (f >= s(t0)) k = interpolate(f, [s(t0), s(t0) + 7], [i ? PUNCH[i - 1][1] : 1, v], { ...clamp, easing: EASE });
-  });
+  let i = 0;
+  SHOTS.forEach(([t], j) => { if (f >= s(t)) i = j; });
+  const a = s(SHOTS[i][0]), b = i + 1 < SHOTS.length ? s(SHOTS[i + 1][0]) : CHOY76_DURATION;
+  const k = SHOTS[i][1] + 0.035 * ((f - a) / (b - a));
+  return <AbsoluteFill style={{ transform: `scale(${k})`, transformOrigin: "540px 1040px" }}>{children}</AbsoluteFill>;
+};
+
+/** big title between the wall and the speaker: text, then the speaker's own pixels on top */
+const Behind: React.FC<{ from: number; len: number; m: string; lines: string[]; size: number; top: number; at?: number }> = ({ from, len, m, lines, size, top, at = 4 }) => {
+  const f = useCurrentFrame() - from;
+  if (f < 0 || f >= len) return null;
+  let n = 0;
   return (
-    <AbsoluteFill style={{ transform: `scale(${k})`, transformOrigin: `540px ${TOP - 20}px` }}>
-      <Video src={staticFile("v76/plate.mp4")} muted />
+    <>
+      <div style={{ position: "absolute", left: 0, right: 0, top, textAlign: "center" }}>
+        {lines.map((l, li) => (
+          <div key={li} style={{ ...base, fontWeight: 900, fontSize: size, lineHeight: 0.93, color: "white", textShadow: "0 6px 30px rgba(0,0,0,.55), 0 0 40px rgba(255,255,255,.35)" }}>
+            {[...N(l)].map((c0, i) => {
+              const c = c0 === " " ? "\u00a0" : c0;
+              const d = at + n++ * 1.6;
+              const p = interpolate(f, [d, d + 9], [0, 1], { ...clamp, easing: OUT });
+              return <span key={i} style={{ display: "inline-block", opacity: p > 0.02 ? 1 : 0, clipPath: `inset(${(1 - p) * 100}% -20% -20% -20%)`, transform: `translateY(${(1 - p) * 70}px)` }}>{c}</span>;
+            })}
+          </div>
+        ))}
+      </div>
+      <Img src={staticFile(`v76/fg/${m}_${String(f + 1).padStart(3, "0")}.webp`)} style={{ position: "absolute", width: 1080, height: 1920 }} />
+    </>
+  );
+};
+
+// ── full-bleed photos ────────────────────────────────────────────────────────
+type Ph = { a: number; b: number; n: string; dir?: 1 | -1 };
+const PHOTOS: Ph[] = [
+  { a: 12.2, b: 14.2, n: "sunrise" },
+  { a: 15.6, b: 17.7, n: "blacklemon", dir: -1 },
+  { a: 25.5, b: 27.4, n: "green" },
+  { a: 29.95, b: 31.7, n: "laptop", dir: -1 },
+  { a: 36.55, b: 38.2, n: "gym" },
+  { a: 38.95, b: 41.38, n: "blackglass", dir: -1 },
+  { a: 48.6, b: 50.2, n: "sto2" },
+  { a: 57.3, b: 59.0, n: "lemons", dir: -1 },
+  { a: 63.05, b: 64.6, n: "moon1" },
+  { a: 69.2, b: 69.86, n: "cham1", dir: -1 },
+  { a: 69.86, b: 71.34, n: "mint" },
+  { a: 78.25, b: 81.1, n: "ins3", dir: -1 },
+  { a: 83.3, b: 83.95, n: "cham3" },
+  { a: 83.95, b: 85.1, n: "herbal", dir: -1 },
+];
+const Photo: React.FC<Ph> = ({ a, b, n, dir = 1 }) => {
+  const f = useCurrentFrame(), d = s(b) - s(a);
+  const p = interpolate(f, [0, 9], [0, 1], { ...clamp, easing: OUT });
+  const k = 1.06 + 0.2 * (1 - p) + (dir > 0 ? 0.07 * (f / d) : 0.07 * (1 - f / d));
+  const one = (dx: number, style: React.CSSProperties = {}) => (
+    <Img src={img(`${n}.jpg`)} style={{ position: "absolute", width: 1080, height: 1920, objectFit: "cover", transform: `translateX(${dx}px) scale(${k})`, ...style }} />
+  );
+  const g = 1 - interpolate(f, [0, 6], [0, 1], clamp);
+  return (
+    <AbsoluteFill style={{ overflow: "hidden", clipPath: dir > 0 ? `inset(0 ${(1 - interpolate(f, [0, 4], [0.45, 1], clamp)) * 100}% 0 0)` : `inset(0 0 0 ${(1 - interpolate(f, [0, 4], [0.45, 1], clamp)) * 100}%)` }}>
+      {one(0, { filter: g > 0.02 ? `blur(${g * 14}px)` : undefined })}
+      {g > 0.02 && [180, 620, 1010, 1420].map((y, i) => (
+        <div key={y} style={{ position: "absolute", inset: 0, clipPath: `inset(${y}px 0 ${1920 - y - 90 - i * 22}px 0)` }}>{one((i % 2 ? -1 : 1) * 110 * g)}</div>
+      ))}
     </AbsoluteFill>
   );
 };
 
+/** two teas, one above the other */
+const Split: React.FC<{ a: number; b: number; t1: number; t2: number }> = ({ a, b, t1, t2 }) => {
+  const f = useCurrentFrame() + s(a);
+  const half = (n: string, top: number, at: number, label: string, y: number, dir: number) => {
+    const p = interpolate(f, [s(at), s(at) + 9], [0, 1], { ...clamp, easing: OUT });
+    const w = interpolate(f, [s(at) + 2, s(at) + 12], [0, 1], { ...clamp, easing: OUT });
+    return (
+      <div style={{ position: "absolute", left: 0, top, width: 1080, height: 960, overflow: "hidden", transform: `translateX(${(1 - p) * 1080 * dir}px)` }}>
+        <Img src={img(`${n}.jpg`)} style={{ position: "absolute", width: 1080, height: 1800, top: y, objectFit: "cover", transform: `scale(${1.04 + 0.06 * ((f - s(a)) / (s(b) - s(a)))})` }} />
+        <div style={{ ...base, position: "absolute", left: 60, bottom: top ? 330 : 56, fontSize: 170, fontWeight: 900, color: top ? "white" : G, textShadow: DARK, clipPath: `inset(-20% ${(1 - w) * 100}% -20% -10%)` }}>{N(label)}</div>
+      </div>
+    );
+  };
+  return (
+    <AbsoluteFill>
+      {half("green", 0, t1, "KO'K", -400, -1)}
+      {half("blackglass", 960, t2, "QORA", -330, 1)}
+      <div style={{ position: "absolute", top: 956, left: 0, height: 8, width: 1080 * interpolate(f, [s(t2), s(t2) + 10], [0, 1], clamp), background: "white" }} />
+    </AbsoluteFill>
+  );
+};
+
+// ── stickers beside the head ─────────────────────────────────────────────────
+type St = { a: number; b: number; n: string; x: number; y: number; w: number; r: number; cross?: number };
+const STICK: St[] = [
+  { a: 6.2, b: 8.4, n: "green", x: 172, y: 850, w: 300, r: -7 },
+  { a: 7.68, b: 8.4, n: "blackcup", x: 905, y: 850, w: 280, r: 7 },
+  { a: 33.8, b: 35.2, n: "green", x: 176, y: 850, w: 310, r: -7 },
+  { a: 50.4, b: 53.45, n: "green", x: 168, y: 640, w: 270, r: -6 },
+  { a: 50.75, b: 53.45, n: "blackcup", x: 168, y: 880, w: 250, r: 5 },
+  { a: 51.55, b: 53.45, n: "lemoncut", x: 905, y: 800, w: 300, r: 6, cross: 52.35 },
+  { a: 46.0, b: 47.75, n: "lemoncut", x: 172, y: 850, w: 290, r: -6 },
+  { a: 65.7, b: 68.5, n: "green", x: 170, y: 850, w: 290, r: -7, cross: 67.65 },
+  { a: 66.25, b: 68.5, n: "blackcup", x: 905, y: 850, w: 275, r: 7, cross: 67.75 },
+  { a: 72.4, b: 73.25, n: "green", x: 170, y: 850, w: 290, r: -7 },
+  { a: 72.7, b: 73.25, n: "blackcup", x: 905, y: 850, w: 275, r: 7 },
+];
+const Sticker: React.FC<St> = ({ a, b, n, x, y, w, r, cross }) => {
+  const f = useCurrentFrame();
+  const p = spring({ frame: f, fps: FPS, config: { damping: 13, stiffness: 190 } });
+  const o = interpolate(f, [s(b) - s(a) - 4, s(b) - s(a)], [1, 0], clamp);
+  const c = cross ? interpolate(f, [s(cross) - s(a), s(cross) - s(a) + 7], [0, 1], { ...clamp, easing: OUT }) : 0;
+  return (
+    <div style={{ position: "absolute", left: x, top: y, transform: `translate(-50%,-50%) translateX(${(1 - p) * (x < 540 ? -320 : 320)}px) rotate(${r * (1 + (1 - p) * 3) + Math.sin(f / 16) * 1.6}deg) scale(${o})`, filter: "drop-shadow(0 14px 22px rgba(0,0,0,.45))" }}>
+      <Img src={img(`cut_${n}.png`)} style={{ width: w, display: "block" }} />
+      {c > 0 && <svg viewBox="0 0 100 100" preserveAspectRatio="none" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", overflow: "visible" }}><path d="M12 12 L88 88" stroke="white" strokeWidth={13} strokeLinecap="round" pathLength={1} strokeDasharray="1 2" strokeDashoffset={1 - c} /><path d="M12 12 L88 88" stroke="#ff3b4e" strokeWidth={8} strokeLinecap="round" pathLength={1} strokeDasharray="1 2" strokeDashoffset={1 - c} /></svg>}
+    </div>
+  );
+};
+
+// ── full-screen scenes ───────────────────────────────────────────────────────
+const Paper: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const f = useCurrentFrame();
+  const p = interpolate(f, [0, 8], [0, 1], { ...clamp, easing: OUT });
+  return (
+    <AbsoluteFill style={{ clipPath: `inset(${(1 - p) * 100}% 0 0 0)`, background: "radial-gradient(circle at 50% 38%, #0f5a37 0%, #07331f 58%, #041d12 100%)", overflow: "hidden" }}>
+      <div style={{ position: "absolute", inset: -40, backgroundImage: "radial-gradient(rgba(255,255,255,.12) 1.8px, transparent 2.4px)", backgroundSize: "22px 22px", transform: `translateY(${-f * 0.35}px)` }} />
+      {children}
+    </AbsoluteFill>
+  );
+};
+const KOF_A = 19.8, KOF_B = 23.14;
+const Kofein = () => {
+  const f = useCurrentFrame() + s(KOF_A);
+  const col = (x: number, n: string, name: string, note: string, h: number, at: number, noteAt: number, c: string, w: number) => {
+    const p = interpolate(f, [s(at), s(at) + 20], [0, 1], { ...clamp, easing: OUT });
+    const q = spring({ frame: f - s(noteAt), fps: FPS, config: { damping: 14, stiffness: 200 } });
+    return (
+      <div style={{ position: "absolute", left: x, bottom: 520, width: 330 }}>
+        <div style={{ height: h * p, borderRadius: 34, background: c, boxShadow: `0 0 60px ${c}66`, position: "relative" }}>
+          <Img src={img(`cut_${n}.png`)} style={{ position: "absolute", left: 165 - w / 2, bottom: `calc(100% - 54px)`, width: w, opacity: Math.min(1, p * 4), filter: "drop-shadow(0 14px 22px rgba(0,0,0,.45))" }} />
+          <div style={{ ...base, position: "absolute", bottom: 26, width: "100%", textAlign: "center", fontSize: 58, color: "white", transform: `scale(${q})` }}>{N(note)}</div>
+        </div>
+        <div style={{ ...base, textAlign: "center", fontSize: 56, color: "white", marginTop: 22, opacity: Math.min(1, p * 3) }}>{N(name)}</div>
+      </div>
+    );
+  };
+  const t = interpolate(f, [s(KOF_A) + 3, s(KOF_A) + 14], [0, 1], { ...clamp, easing: OUT });
+  return (
+    <Paper>
+      <div style={{ ...base, position: "absolute", top: 250, width: "100%", textAlign: "center", fontSize: 128, fontWeight: 900, color: "white", clipPath: `inset(-10% ${(1 - t) * 100}% -20% 0)` }}>KOFEIN</div>
+      <div style={{ ...base, position: "absolute", top: 384, width: "100%", textAlign: "center", fontSize: 60, fontStyle: "italic", fontWeight: 600, color: G, opacity: t }}>miqdori</div>
+      {col(150, "blackcup", "Qora choy", "ko'proq", 560, 19.95, 20.2, "#c8323c", 300)}
+      {col(570, "green", "Ko'k choy", "kamroq", 270, 21.0, 22.5, "#1fa862", 320)}
+      <div style={{ position: "absolute", left: 110, width: 830, bottom: 598, height: 6, borderRadius: 3, background: "white" }} />
+    </Paper>
+  );
+};
+const YUR_A = 76.2, YUR_B = 78.25;
+const HEART = "M0 34 C-52 0 -44 -42 -16 -42 C-6 -42 0 -34 0 -26 C0 -34 6 -42 16 -42 C44 -42 52 0 0 34 Z";
+const Yurak = () => {
+  const f = useCurrentFrame(), len = s(YUR_B) - s(YUR_A);
+  const fast = interpolate(f, [18, 38], [0, 1], clamp);
+  const beat = 0.045 * f + 0.0011 * f * f, ph = beat % 1, pulse = Math.exp(-ph * 6) * 0.2;
+  const pts = Array.from({ length: 220 }, (_, i) => {
+    const x = i * 5, per = 340 - 170 * fast, u = ((x + beat * 300) % per) / per;
+    const y = u < 0.1 ? Math.sin((u / 0.1) * Math.PI) * -18 : u < 0.2 ? 0 : u < 0.26 ? ((u - 0.2) / 0.06) * -190 : u < 0.34 ? -190 + ((u - 0.26) / 0.08) * 280 : u < 0.4 ? 90 - ((u - 0.34) / 0.06) * 90 : 0;
+    return `${i ? "L" : "M"}${x} ${y}`;
+  }).join(" ");
+  const w = (at: number) => interpolate(f, [at, at + 8], [0, 1], { ...clamp, easing: OUT });
+  return (
+    <Paper>
+      <svg width={1080} height={1920} style={{ position: "absolute" }}>
+        <path d={pts} transform="translate(0 860)" fill="none" stroke={G} strokeWidth={10} strokeLinejoin="round" strokeLinecap="round" pathLength={1} strokeDasharray="1 2" strokeDashoffset={1 - interpolate(f, [2, 22], [0, 1], clamp)} style={{ filter: `drop-shadow(0 0 16px ${G})` }} />
+        <path d={HEART} transform={`translate(540 580) scale(${4 * w(2) * (1 + pulse)})`} fill="#ff3b4e" />
+      </svg>
+      <div style={{ position: "absolute", top: 1130, width: "100%", textAlign: "center", opacity: interpolate(f, [len - 3, len], [1, 0.6], clamp) }}>
+        <div style={{ ...base, fontSize: 70, fontStyle: "italic", fontWeight: 600, color: "white", opacity: w(12) }}>{N("yurak urishini")}</div>
+        <div style={{ ...base, fontSize: 112, fontWeight: 900, color: G, textShadow: `0 0 30px ${G}66`, clipPath: `inset(-20% ${(1 - w(36)) * 100}% -20% 0)` }}>{N("TEZLASHTIRADI")}</div>
+      </div>
+    </Paper>
+  );
+};
+
+// ── kinetic captions: `|` = new line, *word* = big green keyword ─────────────
+type Cap = [number, number, string];
+const CAPS: Cap[] = [
+  [0.3, 2.3, "Choy ichgim keldi"], [2.36, 2.88, "*Limon* choy"], [2.9, 3.64, "damlab beraymi?"],
+  [5.45, 6.72, "Limonli *ko'k* choy"], [6.74, 7.44, "ichgan *ma'qulmi?*"], [7.46, 8.42, "yoki *qora* choy bilan?"],
+  [8.46, 9.6, "Bu yerda gap"], [9.62, 10.86, "*maqsadga*|qarash kerak"],
+  [10.88, 12.18, "Agar sizga"], [12.2, 14.2, "ertalab|*uyg'onish* uchun"], [14.24, 15.56, "*tetiklik* uchun bo'lsa"], [15.62, 17.7, "limonli *qora choy*|ma'qul"],
+  [17.72, 18.62, "Sababi qora choy"], [18.64, 19.78, "tarkibida *kofein*"],
+  [23.14, 24.06, "Demak, agar"], [24.08, 25.48, "*abetdan keyin*|bo'lsa"], [25.54, 27.4, "limonli *ko'k choy*"], [27.44, 28.92, "ichganingiz *ma'qul*"],
+  [28.96, 29.93, "Ish agar"], [29.98, 31.7, "*uzoq* davom etadigan"], [31.74, 33.14, "*xotirjamlik*|talab qilsa"], [33.16, 34.4, "demak, *ko'k* bilan"],
+  [34.46, 35.26, "Agar sizga"], [35.28, 36.54, "*tetiklik*"], [36.58, 38.2, "yuqori *energiya*|kerak bo'lsa"], [38.98, 41.36, "*qora* bilan|aralashtiramiz"],
+  [41.4, 42.46, "*Salomatlik* uchun"], [42.48, 43.58, "*yurak* sog'lig'i uchun"], [45.88, 47.76, "limon bilan ichish|*foydali*"],
+  [47.8, 48.58, "Lekin agar"], [48.64, 50.2, "*oshqozon*|kasalligi bo'lsa"], [50.4, 51.5, "har ikkalasini ham"], [51.55, 53.46, "limon bilan|*aralashtirmang*"],
+  [54.4, 55.9, "*yarasi* bor yoki"], [55.95, 57.28, "*muammosi* bo'lganlarda"], [57.34, 59.0, "*limon* oshqozon"], [59.02, 61.18, "muammosini|*qo'zg'ab* qo'yishi mumkin"], [61.22, 62.78, "yomon oqibatga|olib *kelishi mumkin*"],
+  [62.82, 64.6, "Agar *kechki mahal*|choy ichsangiz"], [64.98, 66.98, "na *ko'k*, na *qora*"], [67.0, 68.52, "limon bilan|*tavsiya etilmaydi*"],
+  [68.6, 69.18, "Uning o'rniga"], [69.24, 69.86, "*moychechak*"], [69.88, 71.32, "yoki *yalpizli* choy"],
+  [71.36, 73.28, "Chunki ikkala choyda"], [73.32, 74.9, "*kofein* miqdori"], [74.92, 76.18, "ozmi-ko'pmi,|baribir *bor*"],
+  [78.3, 79.3, "va sizni"], [79.32, 81.08, "*uyqusizlikka*|olib kelishi mumkin"],
+  [81.12, 82.14, "Yaxshisi *kechqurun*"], [82.16, 83.28, "*tinchlanish* uchun"], [83.34, 83.95, "*moychechak*"], [83.97, 85.08, "yoki *yalpizli* choy"],
+  [85.12, 86.66, "Shunga o'xshagan|*qiziqarli* ma'lumotlardan"], [86.68, 87.92, "*xabardor* bo'lishni|istasangiz"], [87.94, 88.86, "menga *obuna* bo'ling"], [88.9, 89.95, "tez-tez *eslatib* turamiz"],
+];
+const Caption: React.FC<{ c: Cap }> = ({ c: [a, b, text] }) => {
+  const f = useCurrentFrame(), d = s(b) - s(a);
+  const total = text.replace(/[*|]/g, "").length, win = Math.min(d * 0.55, total * 1.1);
+  const o = interpolate(f, [d - 3, d], [1, 0], clamp);
+  // keep the widest line inside 900 px
+  const wide = Math.max(...text.split("|").map((l) => l.split(/(\*[^*]+\*)/).reduce((n, x) => n + (x.startsWith("*") ? x.length * 58 : x.length * 38), 0)));
+  const fit = Math.min(1, 900 / wide);
+  let seen = 0, key = false;
+  return (
+    <div style={{ position: "absolute", top: 1180, left: 40, right: 40, transform: `translateY(-50%) scale(${1 + 0.025 * (f / d)})`, textAlign: "center", opacity: o }}>
+      {text.split("|").map((line, li) => (
+        <div key={li} style={{ ...base, display: "flex", justifyContent: "center", alignItems: "baseline", gap: 20 }}>
+          {line.split(" ").map((w0, i) => {
+            if (w0.startsWith("*")) key = true;
+            const k = key, w = w0.replace(/\*/g, "");
+            if (w0.replace(/[?,.]$/, "").endsWith("*") || (w0.length > 1 && w0.slice(1).includes("*"))) key = false;
+            const at = (seen / total) * win;
+            seen += w.length + 1;
+            const p = interpolate(f, [at, at + 7], [0, 1], { ...clamp, easing: OUT });
+            return (
+              <span key={i} style={{ fontSize: (k ? 100 : 72) * fit, fontWeight: k ? 900 : 700, fontStyle: k ? "normal" : "italic", color: k ? G : "white", textShadow: k ? GLOW : DARK, opacity: Math.min(1, p * 2), transform: `translateY(${(1 - p) * 34}px)`, clipPath: p < 1 ? `inset(-60% ${(1 - p) * 100}% -60% -60%)` : undefined }}>{N(w)}</span>
+            );
+          })}
+        </div>
+      ))}
+    </div>
+  );
+};
+
+const At: React.FC<{ a: number; b: number; children: React.ReactNode }> = ({ a, b, children }) => <Sequence from={s(a)} durationInFrames={s(b) - s(a)}>{children}</Sequence>;
+
 export const Choy76: React.FC = () => (
   <AbsoluteFill style={{ background: "black" }}>
-    <Plate />
-    <Hook />
-    <Kofein />
-    <Ish />
-    <Oshqozon />
-    <Yurak />
-    <Kech />
-    <DoskaSub dur={CHOY76_DURATION} top={1350} />
-    <StyleCaptions phrases={PHRASES} top={1110} size={44} />
+    <Speaker>
+      <Video src={staticFile("v76/plate.mp4")} muted />
+      <Behind from={0} len={88} m="mA" lines={["LIMONLI CHOY"]} size={146} top={226} at={1} />
+      <Behind from={540} len={54} m="mC" lines={["KOFEIN"]} size={250} top={240} at={18} />
+      <Behind from={1605} len={95} m="mB" lines={["OSHQOZON"]} size={196} top={250} at={3} />
+    </Speaker>
+    {STICK.map((x, i) => <At key={i} a={x.a} b={x.b}><Sticker {...x} /></At>)}
+    {PHOTOS.map((x) => <At key={x.a} a={x.a} b={x.b}><Photo {...x} /></At>)}
+    <At a={3.66} b={5.4}><Split a={3.66} b={5.4} t1={3.66} t2={4.28} /></At>
+    <At a={43.62} b={45.86}><Split a={43.62} b={45.86} t1={43.62} t2={44.2} /><Farqi /></At>
+    <At a={KOF_A} b={KOF_B}><Kofein /></At>
+    <At a={YUR_A} b={YUR_B}><Yurak /></At>
+    {CAPS.map((c) => <At key={c[0]} a={c[0]} b={c[1]}><Caption c={c} /></At>)}
+    <DoskaSub dur={CHOY76_DURATION} top={1385} />
   </AbsoluteFill>
 );
+const Farqi = () => {
+  const f = useCurrentFrame() - s(45.14 - 43.62);
+  const p = spring({ frame: f, fps: FPS, config: { damping: 13, stiffness: 200 } });
+  return <div style={{ position: "absolute", top: 960, left: 540, transform: `translate(-50%,-50%) scale(${p})`, ...base, fontSize: 92, fontWeight: 900, color: "#06351f", background: G, borderRadius: 40, padding: "18px 48px" }}>{N("farqi yo'q")}</div>;
+};
