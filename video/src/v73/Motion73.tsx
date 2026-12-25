@@ -321,8 +321,9 @@ const Plate = () => {
 };
 
 const PHRASES = ([
-  [48.1, 50.2, "Shunga o'xshash ma'lumotlardan tez xabardor bo'lishni istasangiz,"],
-  [50.25, 52.4, "obuna bo'lib qo'ying."],
+  [48.1, 50.2, "Shunga o'xshash ma'lumotlardan tez xabardor bo'lishni xohlasangiz,"],
+  [50.25, 51.15, "menga obuna bo'lib qo'ying,"],
+  [51.18, 52.4, "tez xabardor qilib turaman."],
 ] as [number, number, string][]).map(([a, b, text]) => ({ from: s(a), to: s(b), text }));
 
 export const Motion73: React.FC = () => {
