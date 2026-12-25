@@ -16,24 +16,24 @@ const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 const EASE = Easing.bezier(0.22, 1, 0.36, 1);
 export const MOY75_DURATION = 2195;
 const SKY = "#62b0ff", BLUE = "#2f6dff", ICE = "#eaf2ff", RED = "#ff4a5c", GREEN = "#2fd08a", INK = "#0b1736";
-const sp = (t: number, at: number, d = 13, st = 180) => (t < at ? 0 : spring({ frame: t - at, fps: FPS, config: { damping: d, stiffness: st } }));
-const ez = (t: number, a: number, b: number) => interpolate(t, [a, b], [0, 1], { ...clamp, easing: EASE });
-const txt = { fontFamily: INTER, fontWeight: 900 } as const;
+export const sp = (t: number, at: number, d = 13, st = 180) => (t < at ? 0 : spring({ frame: t - at, fps: FPS, config: { damping: d, stiffness: st } }));
+export const ez = (t: number, a: number, b: number) => interpolate(t, [a, b], [0, 1], { ...clamp, easing: EASE });
+export const txt = { fontFamily: INTER, fontWeight: 900 } as const;
 
 type R = (x: number) => number;
-const Card: React.FC<{ a: number; b: number; h?: number; w?: number; children: (t: number, r: R) => React.ReactNode }> = ({ a, b, h = 360, w = 890, children }) => {
+export const Card: React.FC<{ a: number; b: number; h?: number; w?: number; top?: number; children: (t: number, r: R) => React.ReactNode }> = ({ a, b, h = 360, w = 890, top = 1120, children }) => {
   const f = useCurrentFrame();
   if (f < s(a) || f >= s(b)) return null;
   const t = f - s(a);
   const p = a === 0 ? 1 : sp(t, 0, 17, 150);
   const out = interpolate(f, [s(b) - 8, s(b)], [0, 1], { ...clamp, easing: Easing.in(Easing.quad) });
   return (
-    <div style={{ position: "absolute", left: 36, top: 1120, width: w, height: h, borderRadius: 38, overflow: "hidden", background: "linear-gradient(165deg,#17306f 0%,#0c1a42 55%,#081230 100%)", border: "2px solid rgba(98,176,255,.35)", boxSizing: "border-box", boxShadow: "0 18px 44px rgba(5,10,30,.45)", opacity: Math.min(1, p * 1.6) * (1 - out), transform: `translateY(${(1 - p) * 120 + out * 60}px) scale(${0.94 + 0.06 * p})`, transformOrigin: "50% 100%" }}>
+    <div style={{ position: "absolute", left: 36, top, width: w, height: h, borderRadius: 38, overflow: "hidden", background: "linear-gradient(165deg,#17306f 0%,#0c1a42 55%,#081230 100%)", border: "2px solid rgba(98,176,255,.35)", boxSizing: "border-box", boxShadow: "0 18px 44px rgba(5,10,30,.45)", opacity: Math.min(1, p * 1.6) * (1 - out), transform: `translateY(${(1 - p) * 120 + out * 60}px) scale(${0.94 + 0.06 * p})`, transformOrigin: "50% 100%" }}>
       <svg width={w} height={h} style={{ position: "absolute", left: 0, top: 0 }}>{children(t, (x) => s(x) - s(a))}</svg>
     </div>
   );
 };
-const T: React.FC<{ x: number; y: number; size: number; fill?: string; anchor?: "start" | "middle" | "end"; o?: number; children: string }> = ({ x, y, size, fill = "white", anchor = "start", o = 1, children }) => (
+export const T: React.FC<{ x: number; y: number; size: number; fill?: string; anchor?: "start" | "middle" | "end"; o?: number; children: string }> = ({ x, y, size, fill = "white", anchor = "start", o = 1, children }) => (
   <text x={x} y={y} style={txt} fontSize={size} fill={fill} textAnchor={anchor} opacity={o} letterSpacing={-0.02 * size}>{N(children)}</text>
 );
 

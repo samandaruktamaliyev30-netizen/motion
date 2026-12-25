@@ -72,6 +72,7 @@ import { Oddiy72, ODDIY72_DURATION } from "./v72/Oddiy72";
 import { Motion73, MOTION73_DURATION } from "./v73/Motion73";
 import { Kino74, KINO74_DURATION } from "./v74/Kino74";
 import { Moy75, MOY75_DURATION } from "./v75/Moy75";
+import { Choy76, CHOY76_DURATION } from "./v76/Choy76";
 import { Salyut48, SALYUT48_DURATION } from "./v48/Salyut48";
 import { Gaz47, GAZ47_DURATION } from "./v47/Gaz47";
 import { Idish46, IDISH46_DURATION } from "./v46/Idish46";
@@ -176,6 +177,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="Motion73" component={Motion73} durationInFrames={MOTION73_DURATION} fps={30} width={1080} height={1920} />
       <Composition id="Kino74" component={Kino74} durationInFrames={KINO74_DURATION} fps={30} width={1080} height={1920} />
       <Composition id="Moy75" component={Moy75} durationInFrames={MOY75_DURATION} fps={30} width={1080} height={1920} />
+      <Composition id="Choy76" component={Choy76} durationInFrames={CHOY76_DURATION} fps={30} width={1080} height={1920} />
     </>
   );
 };
