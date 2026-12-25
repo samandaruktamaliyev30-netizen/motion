@@ -30,7 +30,7 @@ export const STEPS = [
 export const MEBEL = { from: at(28.07), to: at(31.9) };
 export const SHART = { from: at(31.9), to: 1026 };
 export const M = {
-  hook: { from: 0, to: 50 },
+  hook: { from: 0, to: at(3.62) }, // big headline over the first two sentences
   emas: { from: at(3.7), to: 246 },
   cta: { from: at(36.8), to: DURATION },
 };

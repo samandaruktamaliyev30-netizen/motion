@@ -82,18 +82,32 @@ export const Wipes: React.FC = () => {
   );
 };
 
-/* ───────── Hook (below the chin): "REMONT — POD KLYUCH?" ───────── */
+/* ───────── Hook (below the chin): big headline "REMONT POD KLYUCHDAN SO‘NG NIMAGA EGA BO‘LASIZ?" ───────── */
 export const Hook: React.FC = () => {
   const f = useCurrentFrame();
-  const pill = sp(f, 8, 12, 200);
-  const out = 1 - k(f, 44, 50);
+  const dur = M.hook.to - M.hook.from;
+  const out = 1 - k(f, dur - 6, dur);
+  const pill = sp(f, 6, 13, 190);
+  const q = sp(f, at(2.9), 10, 220);
+  const shine = interpolate(f, [at(2.3), at(2.3) + 22], [-40, 140], cl);
   return (
-    <Low style={{ opacity: out }}>
-      <Words text="REMONT" f={f} s={130} />
-      <div style={{ marginTop: 6, display: "flex", alignItems: "center", gap: 18, padding: "14px 34px 18px", borderRadius: 80, background: GOLDG, transform: `scale(${pill}) rotate(${(1 - pill) * -6}deg)` }}>
-        <KeyIcon size={74} rot={interpolate(f, [8, 30], [-60, 0], { ...cl, easing: EO })} />
-        <T s={96} w={900} c={INK}>{N("POD KLYUCH")}</T>
-        <T s={96} w={900} c={INK} style={{ opacity: k(f, 22, 28) }}>?</T>
+    <Low style={{ opacity: out, gap: 4 }}>
+      <Words text="REMONT" f={f} s={124} />
+      <div style={{ position: "relative", overflow: "hidden", display: "flex", alignItems: "center", gap: 16, padding: "10px 30px 16px", borderRadius: 70, background: GOLDG, transform: `scale(${pill}) rotate(${(1 - pill) * -5}deg)` }}>
+        <KeyIcon size={70} rot={interpolate(f, [6, 30], [-70, 0], { ...cl, easing: EO })} />
+        <T s={92} w={900} c={INK}>{N("POD KLYUCHDAN")}</T>
+      </div>
+      <div style={{ marginTop: 8 }}><Words text="SO‘NG NIMAGA" f={f} d={at(1.75)} s={104} /></div>
+      <div style={{ position: "relative", display: "flex", alignItems: "center", gap: 10 }}>
+        <span style={{ display: "inline-block", overflow: "hidden", paddingBottom: 10 }}>
+          <span style={{ display: "inline-block", transform: `translateY(${(1 - k(f, at(2.25), at(2.25) + 14)) * 110}%)`, fontFamily: INTER, fontWeight: 900, fontSize: 112, letterSpacing: -4, lineHeight: 1.02, background: GOLDG, WebkitBackgroundClip: "text", color: "transparent", position: "relative" }}>
+            {N("EGA BO‘LASIZ")}
+          </span>
+        </span>
+        <div style={{ width: 96, height: 96, borderRadius: 48, background: GOLDG, display: "flex", alignItems: "center", justifyContent: "center", transform: `scale(${q}) rotate(${(1 - q) * -90}deg)` }}>
+          <T s={76} w={900} c={INK}>?</T>
+        </div>
+        <div style={{ position: "absolute", top: 0, bottom: 0, left: `${shine}%`, width: "14%", background: "linear-gradient(90deg, transparent, rgba(255,255,255,0.5), transparent)", transform: "skewX(-20deg)", mixBlendMode: "overlay", pointerEvents: "none" }} />
       </div>
     </Low>
   );
