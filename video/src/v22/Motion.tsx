@@ -52,11 +52,6 @@ const Icon: React.FC<{ size: number; c?: string; w?: number; children: React.Rea
 const Low: React.FC<{ children: React.ReactNode; style?: React.CSSProperties }> = ({ children, style }) => (
   <div style={{ position: "absolute", top: LOW, left: 0, right: 0, display: "flex", flexDirection: "column", alignItems: "center", ...style }}>{children}</div>
 );
-const KeyIcon: React.FC<{ size: number; c?: string; rot?: number }> = ({ size, c = INK, rot = 0 }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" style={{ transform: `rotate(${rot}deg)` }}>
-    <circle cx="7.5" cy="15.5" r="4.5" /><path d="M10.7 12.3L20 3M16 7l3 3M14 9l2 2" />
-  </svg>
-);
 
 /* ───────── Lime wipe: a diagonal lime panel sweeps across and fully covers the frame in its middle third ───────── */
 export const Wipes: React.FC = () => {
@@ -82,32 +77,42 @@ export const Wipes: React.FC = () => {
   );
 };
 
-/* ───────── Hook (below the chin): big headline "REMONT POD KLYUCHDAN SO‘NG NIMAGA EGA BO‘LASIZ?" ───────── */
+/* ───────── Hook (below the chin): two-line headline in a gold frame — "REMONTDAN SO‘NG / NIMAGA EGA BO‘LASIZ?" ───────── */
 export const Hook: React.FC = () => {
   const f = useCurrentFrame();
   const dur = M.hook.to - M.hook.from;
   const out = 1 - k(f, dur - 6, dur);
-  const pill = sp(f, 6, 13, 190);
-  const q = sp(f, at(2.9), 10, 220);
-  const shine = interpolate(f, [at(2.3), at(2.3) + 22], [-40, 140], cl);
+  const box = sp(f, 0, 16, 160);
+  const line = k(f, 4, 22);
+  const q = sp(f, at(2.6), 10, 220);
+  const shine = interpolate(f, [at(2.2), at(2.2) + 24], [-30, 130], cl);
+  const corner = (pos: React.CSSProperties, b1: string, b2: string) => (
+    <div style={{ position: "absolute", width: 44 * line, height: 44 * line, ...pos, [b1]: `4px solid ${LIME}`, [b2]: `4px solid ${LIME}` }} />
+  );
   return (
-    <Low style={{ opacity: out, gap: 4 }}>
-      <Words text="REMONT" f={f} s={124} />
-      <div style={{ position: "relative", overflow: "hidden", display: "flex", alignItems: "center", gap: 16, padding: "10px 30px 16px", borderRadius: 70, background: GOLDG, transform: `scale(${pill}) rotate(${(1 - pill) * -5}deg)` }}>
-        <KeyIcon size={70} rot={interpolate(f, [6, 30], [-70, 0], { ...cl, easing: EO })} />
-        <T s={92} w={900} c={INK}>{N("POD KLYUCHDAN")}</T>
-      </div>
-      <div style={{ marginTop: 8 }}><Words text="SO‘NG NIMAGA" f={f} d={at(1.75)} s={104} /></div>
-      <div style={{ position: "relative", display: "flex", alignItems: "center", gap: 10 }}>
-        <span style={{ display: "inline-block", overflow: "hidden", paddingBottom: 10 }}>
-          <span style={{ display: "inline-block", transform: `translateY(${(1 - k(f, at(2.25), at(2.25) + 14)) * 110}%)`, fontFamily: INTER, fontWeight: 900, fontSize: 112, letterSpacing: -4, lineHeight: 1.02, background: GOLDG, WebkitBackgroundClip: "text", color: "transparent", position: "relative" }}>
-            {N("EGA BO‘LASIZ")}
-          </span>
-        </span>
-        <div style={{ width: 96, height: 96, borderRadius: 48, background: GOLDG, display: "flex", alignItems: "center", justifyContent: "center", transform: `scale(${q}) rotate(${(1 - q) * -90}deg)` }}>
-          <T s={76} w={900} c={INK}>?</T>
+    <Low style={{ opacity: out }}>
+      <div style={{ position: "relative", width: 960, padding: "34px 30px 38px", borderRadius: 30, background: "linear-gradient(150deg, rgba(28,27,24,0.88), rgba(12,12,13,0.86))", backdropFilter: "blur(14px)", boxShadow: "0 30px 80px rgba(0,0,0,0.6)", transform: `translateY(${(1 - box) * 90}px) scale(${0.9 + 0.1 * box})`, opacity: Math.min(1, box * 1.5), overflow: "hidden" }}>
+        {/* double gold frame */}
+        <div style={{ position: "absolute", inset: 0, borderRadius: 30, border: "2px solid rgba(226,190,122,0.75)", clipPath: `inset(0 ${(1 - line) * 50}% 0 ${(1 - line) * 50}%)` }} />
+        <div style={{ position: "absolute", inset: 12, borderRadius: 22, border: "1px solid rgba(226,190,122,0.35)" }} />
+        {corner({ left: 22, top: 22 }, "borderLeft", "borderTop")}
+        {corner({ right: 22, top: 22 }, "borderRight", "borderTop")}
+        {corner({ left: 22, bottom: 22 }, "borderLeft", "borderBottom")}
+        {corner({ right: 22, bottom: 22 }, "borderRight", "borderBottom")}
+        <div style={{ position: "relative", display: "flex", flexDirection: "column", alignItems: "center", gap: 6 }}>
+          <Words text="REMONTDAN SO‘NG" f={f} d={6} s={80} gap={6} />
+          <div style={{ position: "relative", display: "flex", alignItems: "center", gap: 14 }}>
+            <span style={{ display: "inline-block", overflow: "hidden", paddingBottom: 8 }}>
+              <span style={{ display: "inline-block", transform: `translateY(${(1 - k(f, at(1.75), at(1.75) + 16)) * 110}%)`, fontFamily: INTER, fontWeight: 900, fontSize: 70, letterSpacing: -2.5, lineHeight: 1.04, whiteSpace: "nowrap", background: GOLDG, WebkitBackgroundClip: "text", color: "transparent" }}>
+                {N("NIMAGA EGA BO‘LASIZ")}
+              </span>
+            </span>
+            <div style={{ flexShrink: 0, width: 70, height: 70, borderRadius: 35, background: GOLDG, display: "flex", alignItems: "center", justifyContent: "center", transform: `scale(${q}) rotate(${(1 - q) * -90}deg)` }}>
+              <T s={60} w={900} c={INK}>?</T>
+            </div>
+          </div>
         </div>
-        <div style={{ position: "absolute", top: 0, bottom: 0, left: `${shine}%`, width: "14%", background: "linear-gradient(90deg, transparent, rgba(255,255,255,0.5), transparent)", transform: "skewX(-20deg)", mixBlendMode: "overlay", pointerEvents: "none" }} />
+        <div style={{ position: "absolute", top: 0, bottom: 0, left: `${shine}%`, width: "16%", background: "linear-gradient(90deg, transparent, rgba(255,255,255,0.16), transparent)", transform: "skewX(-20deg)" }} />
       </div>
     </Low>
   );
