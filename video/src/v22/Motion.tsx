@@ -4,24 +4,26 @@ import { INTER } from "../shared/StyleCaptions";
 import { toNewAlphabet as N } from "../kiut2/alphabet";
 import { at, FULL, LOW, M, MEBEL, SHART, STEPS, WIPES } from "./timeline";
 
-/* Dark + lime kinetic style: near-black glass, electric lime accent, giant outlined step numbers,
-   words that slide up one by one, lime wipes that hide every cut. No red. */
+/* A.D.C palette kinetic style: near-black glass, gold accent (as the A.D.C logo), giant outlined step numbers,
+   words that slide up one by one, gold wipes that hide every cut. No red. */
 const cl = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 const EO = Easing.bezier(0.16, 1, 0.3, 1);
 const k = (f: number, a: number, b: number) => interpolate(f, [a, b], [0, 1], { ...cl, easing: EO });
 const sp = (f: number, d = 0, damping = 15, stiffness = 180) => spring({ frame: f - d, fps: 30, config: { damping, stiffness, mass: 0.7 } });
 const F = (p: string) => staticFile(`v22/${p}`);
 
-export const LIME = "#C8F03C";
-const INK = "#0E0F0C";
+export const LIME = "#E2BE7A"; // A.D.C gold (name kept for the accent role)
+const GOLD2 = "#B8893C";
+const GOLDG = `linear-gradient(135deg, #F6DFA6 0%, ${LIME} 45%, ${GOLD2} 100%)`;
+const INK = "#111113";
 const MUTED = "#A3A894";
 const AMBER = "#FFB547";
 
 const glass: React.CSSProperties = {
   position: "relative",
-  background: "linear-gradient(150deg, rgba(24,26,18,0.92), rgba(12,13,10,0.9))",
+  background: "linear-gradient(150deg, rgba(28,27,24,0.92), rgba(14,14,15,0.9))",
   backdropFilter: "blur(16px)",
-  border: "1.5px solid rgba(200,240,60,0.35)",
+  border: "1.5px solid rgba(226,190,122,0.4)",
   borderRadius: 28,
   boxShadow: "0 28px 70px rgba(0,0,0,0.55)",
   overflow: "hidden",
@@ -68,10 +70,10 @@ export const Wipes: React.FC = () => {
         const x = interpolate(p, [0, 1], [135, -135], { easing: Easing.inOut(Easing.sin) });
         return (
           <AbsoluteFill key={i} style={{ pointerEvents: "none" }}>
-            <div style={{ position: "absolute", top: -400, bottom: -400, left: `${x - 20}%`, width: "140%", background: LIME, transform: "skewX(-12deg)" }} />
+            <div style={{ position: "absolute", top: -400, bottom: -400, left: `${x - 20}%`, width: "140%", background: GOLDG, transform: "skewX(-12deg)" }} />
             <div style={{ position: "absolute", top: -400, bottom: -400, left: `${x - 34}%`, width: "16%", background: INK, opacity: 0.9, transform: "skewX(-12deg)" }} />
             <AbsoluteFill style={{ display: "flex", alignItems: "center", justifyContent: "center", opacity: p > 0.42 && p < 0.58 ? 1 : 0 }}>
-              <KeyIcon size={160} rot={(p - 0.5) * 120} />
+              <span style={{ fontFamily: "Bebas Neue", fontSize: 220, letterSpacing: 8, color: INK, lineHeight: 1 }}>A.D.C</span>
             </AbsoluteFill>
           </AbsoluteFill>
         );
@@ -88,7 +90,7 @@ export const Hook: React.FC = () => {
   return (
     <Low style={{ opacity: out }}>
       <Words text="REMONT" f={f} s={130} />
-      <div style={{ marginTop: 6, display: "flex", alignItems: "center", gap: 18, padding: "14px 34px 18px", borderRadius: 80, background: LIME, transform: `scale(${pill}) rotate(${(1 - pill) * -6}deg)` }}>
+      <div style={{ marginTop: 6, display: "flex", alignItems: "center", gap: 18, padding: "14px 34px 18px", borderRadius: 80, background: GOLDG, transform: `scale(${pill}) rotate(${(1 - pill) * -6}deg)` }}>
         <KeyIcon size={74} rot={interpolate(f, [8, 30], [-60, 0], { ...cl, easing: EO })} />
         <T s={96} w={900} c={INK}>{N("POD KLYUCH")}</T>
         <T s={96} w={900} c={INK} style={{ opacity: k(f, 22, 28) }}>?</T>
@@ -117,10 +119,10 @@ export const Emas: React.FC<{ dur: number }> = ({ dur }) => {
           const strike = k(f, at(t) - R.from + 12, at(t) - R.from + 24);
           return (
             <div key={i} style={{ marginTop: 20, display: "flex", alignItems: "center", gap: 18, opacity: Math.min(1, p * 1.4), transform: `translateX(${(1 - p) * 60}px)` }}>
-              <div style={{ width: 62, height: 62, borderRadius: 18, background: "rgba(200,240,60,0.12)", display: "flex", alignItems: "center", justifyContent: "center" }}><Icon size={36}>{ic}</Icon></div>
+              <div style={{ width: 62, height: 62, borderRadius: 18, background: "rgba(226,190,122,0.14)", display: "flex", alignItems: "center", justifyContent: "center" }}><Icon size={36}>{ic}</Icon></div>
               <div style={{ position: "relative" }}>
                 <T s={42} w={800} c={strike > 0.5 ? MUTED : "white"}>{N(l)}</T>
-                <div style={{ position: "absolute", left: -6, top: "52%", height: 6, width: `calc(${strike * 100}% + 12px)`, background: LIME, borderRadius: 3 }} />
+                <div style={{ position: "absolute", left: -6, top: "52%", height: 6, width: `calc(${strike * 100}% + 12px)`, background: GOLDG, borderRadius: 3 }} />
               </div>
             </div>
           );
@@ -165,7 +167,7 @@ const Rolls: React.FC<{ items: [string, number][] }> = ({ items }) => {
     </>
   );
 };
-const Shade: React.FC = () => <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(14,15,12,0.55) 0%, rgba(14,15,12,0) 22%, rgba(14,15,12,0) 45%, rgba(14,15,12,0.92) 100%)" }} />;
+const Shade: React.FC = () => <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(17,17,19,0.55) 0%, rgba(17,17,19,0) 22%, rgba(17,17,19,0) 45%, rgba(17,17,19,0.92) 100%)" }} />;
 
 /** progress rail at the top: QADAM n/5 + 5 segments */
 const Rail: React.FC<{ n: number; f: number }> = ({ n, f }) => (
@@ -174,7 +176,7 @@ const Rail: React.FC<{ n: number; f: number }> = ({ n, f }) => (
     <div style={{ flex: 1, display: "flex", gap: 10 }}>
       {[1, 2, 3, 4, 5].map((i) => (
         <div key={i} style={{ flex: 1, height: 8, borderRadius: 4, background: "rgba(255,255,255,0.22)", overflow: "hidden" }}>
-          <div style={{ width: `${i < n ? 100 : i === n ? k(f, 0, 20) * 100 : 0}%`, height: "100%", background: LIME }} />
+          <div style={{ width: `${i < n ? 100 : i === n ? k(f, 0, 20) * 100 : 0}%`, height: "100%", background: GOLDG }} />
         </div>
       ))}
     </div>
@@ -195,7 +197,7 @@ const StepTitle: React.FC<{ n: number; title: string; sub: string; f: number; ch
           {chips.map(([d, c], i) => {
             const p = sp(f, d, 12, 220);
             return (
-              <div key={i} style={{ display: "flex", alignItems: "center", gap: 10, padding: "12px 22px", borderRadius: 40, background: "rgba(200,240,60,0.14)", border: `2px solid ${LIME}`, transform: `scale(${p})`, opacity: Math.min(1, p * 1.5) }}>
+              <div key={i} style={{ display: "flex", alignItems: "center", gap: 10, padding: "12px 22px", borderRadius: 40, background: "rgba(226,190,122,0.14)", border: `2px solid ${LIME}`, transform: `scale(${p})`, opacity: Math.min(1, p * 1.5) }}>
                 <div style={{ width: 12, height: 12, borderRadius: 6, background: LIME }} />
                 <T s={34} w={800}>{N(c)}</T>
               </div>
@@ -212,22 +214,22 @@ const Wiring: React.FC<{ f: number }> = ({ f }) => {
   const p = (a: number) => k(f, a, a + 26);
   const L = 900;
   return (
-    <AbsoluteFill style={{ background: `radial-gradient(ellipse at 50% 30%, #1E2214 0%, ${INK} 70%)` }}>
-      <AbsoluteFill style={{ backgroundImage: "linear-gradient(rgba(200,240,60,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(200,240,60,0.06) 1px, transparent 1px)", backgroundSize: "54px 54px" }} />
+    <AbsoluteFill style={{ background: `radial-gradient(ellipse at 50% 30%, #22201B 0%, ${INK} 70%)` }}>
+      <AbsoluteFill style={{ backgroundImage: "linear-gradient(rgba(226,190,122,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(226,190,122,0.06) 1px, transparent 1px)", backgroundSize: "54px 54px" }} />
       <svg width="1080" height="1920" viewBox="0 0 1080 1920" style={{ position: "absolute" }}>
         {/* room outline */}
         <path d="M140 330 H940 V1000 H140 Z" stroke="rgba(255,255,255,0.35)" strokeWidth={4} fill="none" strokeDasharray={L * 3} strokeDashoffset={L * 3 * (1 - p(0))} />
         {/* electric line */}
         <path d="M140 450 H560 V560 M560 450 H860 V620" stroke={LIME} strokeWidth={8} fill="none" strokeLinecap="round" strokeDasharray={L} strokeDashoffset={L * (1 - p(12))} />
         {/* water pipe */}
-        <path d="M140 860 H420 V760 M420 860 H780 V720" stroke="#7FD8FF" strokeWidth={10} fill="none" strokeLinecap="round" strokeDasharray={L} strokeDashoffset={L * (1 - p(32))} />
+        <path d="M140 860 H420 V760 M420 860 H780 V720" stroke="#F4EBD8" strokeWidth={10} fill="none" strokeLinecap="round" strokeDasharray={L} strokeDashoffset={L * (1 - p(32))} />
         {/* comms */}
-        <path d="M940 380 H700 V700" stroke={AMBER} strokeWidth={6} fill="none" strokeDasharray="14 12" strokeDashoffset={-f * 2} opacity={p(62)} />
+        <path d="M940 380 H700 V700" stroke={GOLD2} strokeWidth={6} fill="none" strokeDasharray="14 12" strokeDashoffset={-f * 2} opacity={p(62)} />
         {[[560, 560], [860, 620]].map(([x, y], i) => (
           <g key={i} opacity={p(26 + i * 4)}><rect x={x - 26} y={y} width={52} height={52} rx={10} fill={INK} stroke={LIME} strokeWidth={4} /><circle cx={x - 8} cy={y + 26} r={4} fill={LIME} /><circle cx={x + 8} cy={y + 26} r={4} fill={LIME} /></g>
         ))}
         {[[420, 760], [780, 720]].map(([x, y], i) => (
-          <circle key={i} cx={x} cy={y} r={18} fill={INK} stroke="#7FD8FF" strokeWidth={6} opacity={p(48 + i * 4)} />
+          <circle key={i} cx={x} cy={y} r={18} fill={INK} stroke="#F4EBD8" strokeWidth={6} opacity={p(48 + i * 4)} />
         ))}
       </svg>
     </AbsoluteFill>
@@ -261,34 +263,65 @@ const Mebel: React.FC<{ f: number }> = ({ f }) => {
   );
 };
 
-/** contract: a document slides in, a line gets highlighted, a pen signs */
+/** contract: an elegant dark document with gold frame, ticked items, highlighted line, gold signature and A.D.C seal */
 const Shartnoma: React.FC<{ f: number }> = ({ f }) => {
-  const s = sp(f, 0, 15);
-  const hl = k(f, at(32.9) - SHART.from, at(33.4) - SHART.from);
-  const sign = k(f, at(33.3) - SHART.from, at(34.1) - SHART.from);
+  const s = sp(f, 0, 16, 140);
+  const r = (sec: number) => at(sec) - SHART.from;
+  const items = ["Demontaj va qora ishlar", "Kommunikatsiyalar", "Pardozlash", "Jihozlarni o‘rnatish"];
+  const hl = k(f, r(32.6), r(33.1));
+  const sign = k(f, r(33.0), r(33.9));
+  const seal = sp(f, r(33.6), 10, 200);
   return (
-    <AbsoluteFill style={{ background: `radial-gradient(ellipse at 50% 35%, #1E2214 0%, ${INK} 70%)` }}>
-      <div style={{ position: "absolute", top: 300, left: 0, right: 0, display: "flex", justifyContent: "center" }}>
-        <Words text="SHARTNOMADA" f={f} s={104} c={LIME} />
+    <AbsoluteFill style={{ background: `radial-gradient(ellipse at 50% 30%, #2A251B 0%, ${INK} 72%)` }}>
+      <div style={{ position: "absolute", top: 250, left: 0, right: 0, display: "flex", justifyContent: "center" }}>
+        <Words text="SHARTNOMADA" f={f} s={96} c={LIME} />
       </div>
-      <div style={{ position: "absolute", top: 440, left: 0, right: 0, display: "flex", justifyContent: "center", opacity: k(f, 8, 20) }}>
-        <T s={44} w={600} c={MUTED}>{N("aniqlab oling")}</T>
+      <div style={{ position: "absolute", top: 370, left: 0, right: 0, display: "flex", justifyContent: "center", opacity: k(f, 8, 20) }}>
+        <T s={40} w={600} c={MUTED}>{N("hammasini aniq yozib oling")}</T>
       </div>
-      <div style={{ position: "absolute", top: 560, left: 150, right: 150, height: 820, background: "#F4F6EE", borderRadius: 18, padding: "60px 56px", transform: `translateY(${(1 - s) * 400}px) rotate(${(1 - s) * 6 - 2}deg)`, boxShadow: "0 40px 90px rgba(0,0,0,0.6)" }}>
-        <T s={44} w={900} c={INK}>{N("SHARTNOMA")}</T>
-        {[0.9, 0.75, 0.85, 0.6].map((w, i) => (
-          <div key={i} style={{ marginTop: 26, height: 14, width: `${w * 100}%`, borderRadius: 7, background: "#D7DACD" }} />
-        ))}
-        <div style={{ position: "relative", marginTop: 40, padding: "14px 18px", borderRadius: 10 }}>
-          <div style={{ position: "absolute", inset: 0, width: `${hl * 100}%`, background: LIME, borderRadius: 10 }} />
-          <T s={36} w={800} c={INK} style={{ position: "relative" }}>{N("Mebel va texnika: kiradimi?")}</T>
+      <div style={{ position: "absolute", top: 500, left: 110, right: 110, transform: `translateY(${(1 - s) * 360}px) rotateX(${(1 - s) * 30}deg) rotate(${(1 - s) * -3}deg)`, opacity: Math.min(1, s * 1.4), transformOrigin: "50% 100%" }}>
+        <div style={{ position: "relative", background: "linear-gradient(160deg, #1E1D1A, #141414)", borderRadius: 22, padding: "46px 48px 52px", boxShadow: "0 50px 100px rgba(0,0,0,0.7)", border: "1.5px solid rgba(226,190,122,0.55)" }}>
+          <div style={{ position: "absolute", inset: 14, border: "1px solid rgba(226,190,122,0.3)", borderRadius: 14, pointerEvents: "none" }} />
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+            <span style={{ fontFamily: "Bebas Neue", fontSize: 84, letterSpacing: 6, lineHeight: 1, background: GOLDG, WebkitBackgroundClip: "text", color: "transparent" }}>A.D.C</span>
+            <div style={{ textAlign: "right" }}>
+              <div><T s={38} w={900} c="white" style={{ letterSpacing: 4 }}>{N("SHARTNOMA")}</T></div>
+              <div><T s={24} w={600} c={MUTED}>{N("Remont pod klyuch")}</T></div>
+            </div>
+          </div>
+          <div style={{ marginTop: 22, height: 2, background: `linear-gradient(90deg, transparent, ${LIME}, transparent)` }} />
+          {items.map((it, i) => {
+            const p = sp(f, 10 + i * 5, 14);
+            return (
+              <div key={i} style={{ marginTop: 22, display: "flex", alignItems: "center", gap: 18, opacity: p, transform: `translateX(${(1 - p) * 40}px)` }}>
+                <div style={{ width: 40, height: 40, borderRadius: 20, background: GOLDG, display: "flex", alignItems: "center", justifyContent: "center", transform: `scale(${sp(f, 14 + i * 5, 12, 220)})` }}>
+                  <Icon size={24} c={INK} w={3}><path d="M5 12.5l4.5 4.5L19 7.5" /></Icon>
+                </div>
+                <T s={36} w={700} c="white">{N(it)}</T>
+              </div>
+            );
+          })}
+          <div style={{ position: "relative", marginTop: 30, padding: "18px 22px", borderRadius: 14, border: "2px dashed rgba(226,190,122,0.6)" }}>
+            <div style={{ position: "absolute", inset: 0, width: `${hl * 100}%`, background: "rgba(226,190,122,0.22)", borderRadius: 12 }} />
+            <div style={{ position: "relative", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+              <T s={36} w={800} c={LIME}>{N("Mebel va maishiy texnika")}</T>
+              <T s={44} w={900} c={LIME}>?</T>
+            </div>
+          </div>
+          <div style={{ marginTop: 40, display: "flex", alignItems: "flex-end", justifyContent: "space-between" }}>
+            <div>
+              <svg width="330" height="100" viewBox="0 0 330 100">
+                <path d="M8 70 C 50 8, 80 96, 125 50 S 205 15, 235 60 S 300 76, 322 30" stroke={LIME} strokeWidth={5} fill="none" strokeLinecap="round" strokeDasharray={430} strokeDashoffset={430 * (1 - sign)} />
+              </svg>
+              <div style={{ width: 330, height: 2, background: "rgba(255,255,255,0.3)" }} />
+              <T s={22} w={600} c={MUTED}>{N("imzo")}</T>
+            </div>
+            <div style={{ width: 170, height: 170, borderRadius: 85, border: `5px solid ${LIME}`, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", transform: `scale(${2.4 - 1.4 * seal}) rotate(${-14 + (1 - seal) * 30}deg)`, opacity: seal, boxShadow: "inset 0 0 0 8px rgba(226,190,122,0.25)" }}>
+              <span style={{ fontFamily: "Bebas Neue", fontSize: 56, letterSpacing: 3, color: LIME, lineHeight: 1 }}>A.D.C</span>
+              <T s={16} w={700} c={LIME} style={{ letterSpacing: 3 }}>{N("TASDIQLANDI")}</T>
+            </div>
+          </div>
         </div>
-        {[0.8, 0.7].map((w, i) => (
-          <div key={i} style={{ marginTop: 26, height: 14, width: `${w * 100}%`, borderRadius: 7, background: "#D7DACD" }} />
-        ))}
-        <svg width="360" height="120" viewBox="0 0 360 120" style={{ position: "absolute", right: 50, bottom: 50 }}>
-          <path d="M10 80 C 60 10, 90 110, 140 60 S 220 20, 250 70 S 320 90, 350 40" stroke={INK} strokeWidth={5} fill="none" strokeLinecap="round" strokeDasharray={460} strokeDashoffset={460 * (1 - sign)} />
-        </svg>
       </div>
     </AbsoluteFill>
   );
@@ -322,7 +355,7 @@ export const VoiceOver: React.FC = () => {
       </Sequence>
       {/* 4 O'rnatish */}
       <Sequence {...seq(step(3).from, step(3).to)} layout="none">
-        <Rolls items={[["b_door.mp4", 66], ["b_room.mp4", step(3).to - step(3).from - 66]]} />
+        <Rolls items={[["b_door.mp4", 50], ["b_bath.mp4", 52], ["b_faucet.mp4", step(3).to - step(3).from - 102]]} />
         <Shade />
         <StepTitle n={4} title={step(3).title} sub={step(3).sub} f={f - rel(step(3).from)} chips={[[chipT(20.08, step(3).from), "Eshiklar"], [chipT(20.82, step(3).from), "Yoritish"], [chipT(21.56, step(3).from), "Santexnika jihozlari"]]} />
       </Sequence>
@@ -368,12 +401,12 @@ export const Cta: React.FC<{ dur: number }> = ({ dur }) => {
         <div style={{ flex: 1, height: 70, borderRadius: 35, background: "rgba(255,255,255,0.08)", display: "flex", alignItems: "center", padding: "0 26px" }}>
           {typed ? <T s={54} w={900} c={LIME} style={{ transform: `scale(${sp(f, 12, 10, 240)})` }}>+</T> : <T s={30} w={500} c={MUTED}>{N("Izoh qoldiring…")}</T>}
         </div>
-        <div style={{ width: 70, height: 70, borderRadius: 35, background: LIME, display: "flex", alignItems: "center", justifyContent: "center", transform: `scale(${f >= send && f < send + 5 ? 0.85 : 1})` }}>
+        <div style={{ width: 70, height: 70, borderRadius: 35, background: GOLDG, display: "flex", alignItems: "center", justifyContent: "center", transform: `scale(${f >= send && f < send + 5 ? 0.85 : 1})` }}>
           <Icon size={34} c={INK} w={2.6}><path d="M5 12h14M13 6l6 6-6 6" /></Icon>
         </div>
       </div>
       <div style={{ marginTop: 18, alignSelf: "center", opacity: sent, transform: `translateY(${(1 - sent) * 30}px) scale(${0.8 + 0.2 * sent})` }}>
-        <div style={{ padding: "14px 30px", borderRadius: 40, background: LIME, display: "flex", alignItems: "center", gap: 12 }}>
+        <div style={{ padding: "14px 30px", borderRadius: 40, background: GOLDG, display: "flex", alignItems: "center", gap: 12 }}>
           <T s={44} w={900} c={INK}>{N("“+” qoldiring")}</T>
         </div>
       </div>
