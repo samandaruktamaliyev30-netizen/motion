@@ -28,7 +28,7 @@ const PANEL_A = 0, PANEL_B = 47.62, TOP = 1090;
 const Hook = () => {
   const f = useCurrentFrame();
   if (f >= s(5.15)) return null;
-  const out = interpolate(f, [s(4.95), s(5.15)], [1, 0], clamp);
+  const out = interpolate(f, [s(4.9), s(5.1)], [1, 0], clamp);
   const strike = ez(f, s(3.7), s(4.1));
   const sheet = sp(f, 3);
   return (
@@ -90,8 +90,8 @@ const Scene: React.FC<{ a: number; b: number; title: React.ReactNode; children: 
   const f = useCurrentFrame();
   if (f < s(a) || f >= s(b) + 9) return null;
   const t = f - s(a);
-  const x = (1 - ez(t, 0, 13)) * 500 - interpolate(f, [s(b), s(b) + 9], [0, 500], { ...clamp, easing: Easing.in(Easing.quad) });
-  const o = Math.min(ez(t, 0, 8), 1 - interpolate(f, [s(b), s(b) + 8], [0, 1], clamp));
+  const x = (1 - ez(t, 5, 18)) * 500 - interpolate(f, [s(b), s(b) + 6], [0, 500], { ...clamp, easing: Easing.in(Easing.quad) });
+  const o = Math.min(ez(t, 6, 13), 1 - interpolate(f, [s(b), s(b) + 5], [0, 1], clamp));
   return (
     <div style={{ ...T, position: "absolute", left: 22, top: 30, width: 860, height: 355, transform: `translateX(${x}px)`, opacity: o }}>
       <div style={{ fontSize: 40, fontWeight: 900, letterSpacing: -0.5, whiteSpace: "nowrap" }}>{title}</div>
@@ -321,7 +321,7 @@ const Plate = () => {
 };
 
 const PHRASES = ([
-  [47.66, 50.2, "Shunga o'xshash ma'lumotlardan tez xabardor bo'lishni istasangiz,"],
+  [48.1, 50.2, "Shunga o'xshash ma'lumotlardan tez xabardor bo'lishni istasangiz,"],
   [50.25, 52.4, "obuna bo'lib qo'ying."],
 ] as [number, number, string][]).map(([a, b, text]) => ({ from: s(a), to: s(b), text }));
 
